@@ -30,6 +30,20 @@ As regras completas estão no [CONTRIBUTING.md](CONTRIBUTING.md). As que mais im
 - Todo PR com efeito visível ou relevante para quem mantém o projeto adiciona uma linha ao CHANGELOG.md, sob a data do merge.
 - Não faça merge sem o usuário pedir.
 
+## Explicar o backend
+
+Vale para qualquer pessoa que trabalhe no projeto. Toda implementação que mexe no backend (banco de dados, permissões, login, APIs, funções no servidor, integrações externas, configuração e segredos) termina com uma explicação **na conversa**, além da que vai no PR.
+
+Na conversa, a explicação é concisa e inteligível para quem não leu o código:
+
+- o que foi construído e para que serve;
+- por onde os dados passam e onde ficam guardados;
+- quem pode ver ou mudar o quê;
+- como testar ou conferir;
+- o que ficou frágil ou pendente.
+
+No PR, os mesmos pontos podem ser mais sucintos.
+
 ## Decisões
 
 Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a proposta contradiz uma decisão registrada, diga isso e pergunte antes de seguir. Decisões novas de tecnologia, hospedagem, organização ou convenção ganham uma nota lá.
