@@ -1,0 +1,7 @@
+# Changelog
+
+O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
+
+## 2026-12-17
+
+- Documentação inicial do projeto: README, CLAUDE.md, guia de contribuição, template de pull request, changelog e registro de decisões

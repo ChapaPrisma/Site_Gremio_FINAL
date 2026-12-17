@@ -1,0 +1,41 @@
+# Registro de decisões
+
+Uma nota curta por decisão: o que foi decidido, por quê e o que muda por causa disso. Serve para que "por que é assim?" tenha resposta mesmo depois que quem decidiu já tiver saído.
+
+## Quando registrar
+
+Quando é uma decisão que alguém vai querer entender ou rediscutir depois: tecnologia, hospedagem, organização do projeto, convenções. Detalhes de implementação ficam na seção **Decisões** do pull request.
+
+Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque a antiga como **substituída**, com o link da nova.
+
+## Decisões
+
+| Nº | Decisão | Data | Situação |
+|---|---|---|---|
+| [0001](0001-comecar-do-zero.md) | Começar o site do zero | 2026-12-17 | Em vigor |
+| [0002](0002-idioma-do-codigo.md) | Código em inglês, comentários em português | 2026-12-17 | Em vigor |
+| [0003](0003-fluxo-de-contribuicao.md) | Fluxo de contribuição: PRs sem revisão obrigatória e changelog desde o início | 2026-12-17 | Em vigor |
+
+## Modelo
+
+Copie para `NNNN-titulo-curto.md`, com o próximo número livre:
+
+```markdown
+# NNNN. Título da decisão
+
+- **Data:** AAAA-MM-DD
+- **Situação:** Em vigor | Substituída por [NNNN](NNNN-....md)
+- **Decidido por:** quem decidiu
+
+## Contexto
+
+O que estava acontecendo e qual pergunta precisava de resposta.
+
+## Decisão
+
+O que foi decidido.
+
+## Consequências
+
+O que muda por causa disso, inclusive o que fica mais difícil.
+```
