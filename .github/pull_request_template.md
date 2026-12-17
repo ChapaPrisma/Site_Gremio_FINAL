@@ -33,6 +33,15 @@ Se mudou o registro de decisões, ponha o link da nota.
 
 -
 
+## App
+
+<!--
+Como esta mudança fica no app (ver docs/app.md): o que ela facilita, o que vai exigir retrabalho.
+Atualize a linha da funcionalidade no tracker. Se não afeta o app, "não se aplica".
+-->
+
+-
+
 ## Changelog
 
 <!-- A linha adicionada ao CHANGELOG.md, ou "não se aplica" e o motivo. -->

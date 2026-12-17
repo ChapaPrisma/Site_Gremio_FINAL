@@ -40,6 +40,10 @@ Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a prop
 - Nada de dados pessoais de estudantes no repositório (LGPD).
 - Nada de segredos (chaves, tokens, senhas) no repositório.
 
+## App
+
+O site vai virar um app para iOS e Android ([decisão 0005](docs/decisoes/0005-site-vira-app.md)). Toda implementação segue os princípios de [docs/app.md](docs/app.md), mesmo antes de existir app. Ao mexer numa funcionalidade, atualize a linha dela no tracker e preencha a seção **App** do PR. Se algo só puder ser feito de um jeito que atrapalhe o app, diga isso ao usuário antes de seguir.
+
 ## Login
 
 Antes de mexer em login, sessão ou permissões, leia [docs/seguranca/login-google.md](docs/seguranca/login-google.md). Visitante não precisa de login; permissões são por entidade e checadas no servidor.
