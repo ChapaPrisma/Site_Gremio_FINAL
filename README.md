@@ -44,6 +44,7 @@ README.md                          este arquivo
 CLAUDE.md                          instruções para agentes de IA
 CONTRIBUTING.md                    como contribuir: branches, commits e pull requests
 CHANGELOG.md                       o que mudou no site, por data
+docs/escopo.md                     as funcionalidades pensadas para o site
 docs/decisoes/                     registro de decisões: o que foi decidido e por quê
 .github/pull_request_template.md   o resumo que todo pull request preenche
 ```
