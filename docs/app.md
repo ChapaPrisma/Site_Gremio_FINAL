@@ -1,6 +1,6 @@
 # Transição para app
 
-O site deve virar um app ([decisão 0005](decisoes/0005-site-vira-app.md)). Este arquivo acompanha essa transição: como fazer cada coisa para que ela funcione também no app, como está cada funcionalidade e o que ainda falta decidir.
+O site deve virar um app, com versão para **iOS e Android** ([decisão 0005](decisoes/0005-site-vira-app.md)). Este arquivo acompanha essa transição: como fazer cada coisa para que ela funcione também no app, como está cada funcionalidade e o que ainda falta decidir.
 
 Todo PR que mexe numa funcionalidade atualiza a linha dela no [tracker](#tracker) e preenche a seção **App** do resumo.
 
@@ -8,10 +8,12 @@ Todo PR que mexe numa funcionalidade atualiza a linha dela no [tracker](#tracker
 
 Ainda não definida. A escolha pesa na tecnologia do site, então convém decidir as duas juntas.
 
+Como o app terá versão para iOS e Android, **o PWA sozinho não basta**: a App Store não publica PWA. Ele pode servir como etapa intermediária. Sobram a casca nativa e o nativo multiplataforma, e os dois geram as duas versões a partir de um só código.
+
 | Forma | Como é | A favor | Contra |
 |---|---|---|---|
 | **PWA** | O próprio site, instalável na tela inicial | Mesmo código, sem lojas | No iPhone, recursos limitados e notificação só com o site instalado; fora das lojas, menos gente descobre |
-| **Casca nativa** (ex.: Capacitor) | O código do site dentro de um app publicado nas lojas | Reaproveita quase tudo; acessa recursos nativos por plugins | Desempenho e aparência de site; login com Google exige cuidados (ver abaixo) |
+| **Casca nativa** (ex.: Capacitor) | O código do site dentro de um app publicado nas lojas | Reaproveita quase tudo; acessa recursos nativos por plugins | Desempenho e aparência de site; login com Google exige cuidados (ver abaixo). A Apple costuma recusar app que é só o site embrulhado: ele precisa oferecer algo de app, como notificações ou uso sem internet. |
 | **App nativo multiplataforma** (ex.: React Native, Flutter) | Uma interface nova, que usa o mesmo backend | Desempenho e experiência de app de verdade | Uma segunda interface para manter. Se o site for em React, o React Native reaproveita o conhecimento. |
 
 ## Princípios para toda implementação
@@ -28,6 +30,7 @@ Valem desde já, mesmo antes de existir app.
 8. **Funcionar sem internet no que se consulta na rua.** Cardápio, guias e mapas devem ter cache.
 9. **Recursos do aparelho atrás de uma camada própria.** Localização, câmera e compartilhamento mudam entre site e app; o resto do código não deve depender de como cada um funciona.
 10. **Conteúdo de terceiros substituível.** Player do YouTube e mapas embutidos funcionam diferente no app: prefira um componente que dê para trocar, ou um link.
+11. **Duas plataformas.** iOS e Android diferem em notificações, permissões, gesto de voltar e aparência. O que for específico de plataforma fica isolado, como os recursos do aparelho.
 
 ## Tracker
 
@@ -57,13 +60,16 @@ Se o app for para as lojas, são precisos:
 - **Apple Developer Program**, com anuidade, para a App Store.
 - **Conta de desenvolvedor do Google Play**, com taxa única.
 
-As duas devem ficar numa **conta institucional do Grêmio**, como o Google Cloud, e entrar na tabela "Serviços e acessos" do [README](../README.md#serviços-e-acessos).
+Gerar a versão para iOS exige um Mac (Xcode) ou um serviço de build na nuvem.
+
+As duas contas devem ficar numa **conta institucional do Grêmio**, como o Google Cloud, e entrar na tabela "Serviços e acessos" do [README](../README.md#serviços-e-acessos).
 
 ## Decisões em aberto
 
 | Decisão | Opções | Definido |
 |---|---|---|
-| Forma do app | PWA / casca nativa / nativo multiplataforma | |
+| Plataformas | iOS / Android | iOS e Android |
+| Forma do app | Casca nativa / nativo multiplataforma (PWA só como etapa intermediária) | |
 | Quando começar o app | | |
 | O que entra na primeira versão do app | | |
 | Contas nas lojas | Quem paga e quem administra | |
