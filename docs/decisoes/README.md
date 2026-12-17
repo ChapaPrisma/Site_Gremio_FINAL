@@ -15,6 +15,7 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 | [0001](0001-comecar-do-zero.md) | Começar o site do zero | 2026-12-17 | Em vigor |
 | [0002](0002-idioma-do-codigo.md) | Código em inglês, comentários em português | 2026-12-17 | Em vigor |
 | [0003](0003-fluxo-de-contribuicao.md) | Fluxo de contribuição: PRs sem revisão obrigatória e changelog desde o início | 2026-12-17 | Em vigor |
+| [0004](0004-modelo-de-acesso.md) | Modelo de acesso: login opcional, qualquer conta Google e papéis por entidade | 2026-12-17 | Em vigor |
 
 ## Modelo
 

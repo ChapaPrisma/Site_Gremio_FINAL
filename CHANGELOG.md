@@ -4,5 +4,6 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-17
 
+- Cuidados do login com Google e o modelo de acesso: login opcional, qualquer conta Google, @usp.br como selo e papéis por entidade (#2)
 - Lista das funcionalidades pensadas para o site, agrupadas pelo que cada uma exige (#1)
 - Documentação inicial do projeto: README, CLAUDE.md, guia de contribuição, template de pull request, changelog e registro de decisões
