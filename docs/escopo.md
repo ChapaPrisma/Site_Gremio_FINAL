@@ -2,7 +2,7 @@
 
 As funcionalidades pensadas para o site. É uma lista para ter em mente, não um compromisso: itens marcados como **em avaliação** ainda podem sair, e outros podem entrar.
 
-Os itens estão agrupados pelo que exigem para funcionar, porque isso define a tecnologia e a ordem em que fazem sentido.
+Os itens estão agrupados pelo que exigem para funcionar, porque isso define a tecnologia e a ordem em que fazem sentido. Como o site deve virar um app, cada item também tem uma linha no [tracker do app](app.md#tracker).
 
 ## 1. Conteúdo
 

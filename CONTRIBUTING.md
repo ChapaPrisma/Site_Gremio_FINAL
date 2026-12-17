@@ -47,6 +47,7 @@ O título do PR, em português, diz o efeito da mudança: "Página de eventos co
 | **Decisões** | As escolhas que importam e a alternativa descartada. Marque com *(decidido por humano)* as que uma pessoa tomou. Sem a marca, a escolha foi feita durante a implementação. |
 | **Como verificar** | Passos para ver funcionando; prints de antes e depois quando o efeito é visual. |
 | **Fora do escopo e riscos** | O que ficou para depois e o que pode quebrar. |
+| **App** | Como a mudança fica no app: o que facilita e o que vai exigir retrabalho. A linha da funcionalidade no [tracker](docs/app.md#tracker) é atualizada. |
 | **Changelog** | A linha adicionada ao CHANGELOG.md. |
 
 ## Changelog

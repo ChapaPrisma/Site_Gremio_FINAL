@@ -132,6 +132,8 @@ O Google informa **quem** é a pessoa. Quem decide **o que** ela pode fazer é o
 - [ ] Fazer o logout encerrar a sessão de verdade, não só mudar de tela.
 - [ ] Ter como bloquear um usuário e derrubar a sessão dele. Remover o acesso no Google não encerra sozinho a sessão no nosso app.
 
+O cookie vale para o site. No app, a sessão fica num token em armazenamento seguro do aparelho, e o login não pode acontecer dentro de uma webview embutida (ver [app.md](../app.md)).
+
 ## 7. Privacidade (LGPD)
 
 - [ ] Guardar só o necessário, em geral `sub`, nome e e-mail.

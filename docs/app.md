@@ -1,0 +1,69 @@
+# Transição para app
+
+O site deve virar um app ([decisão 0005](decisoes/0005-site-vira-app.md)). Este arquivo acompanha essa transição: como fazer cada coisa para que ela funcione também no app, como está cada funcionalidade e o que ainda falta decidir.
+
+Todo PR que mexe numa funcionalidade atualiza a linha dela no [tracker](#tracker) e preenche a seção **App** do resumo.
+
+## Formas de fazer o app
+
+Ainda não definida. A escolha pesa na tecnologia do site, então convém decidir as duas juntas.
+
+| Forma | Como é | A favor | Contra |
+|---|---|---|---|
+| **PWA** | O próprio site, instalável na tela inicial | Mesmo código, sem lojas | No iPhone, recursos limitados e notificação só com o site instalado; fora das lojas, menos gente descobre |
+| **Casca nativa** (ex.: Capacitor) | O código do site dentro de um app publicado nas lojas | Reaproveita quase tudo; acessa recursos nativos por plugins | Desempenho e aparência de site; login com Google exige cuidados (ver abaixo) |
+| **App nativo multiplataforma** (ex.: React Native, Flutter) | Uma interface nova, que usa o mesmo backend | Desempenho e experiência de app de verdade | Uma segunda interface para manter. Se o site for em React, o React Native reaproveita o conhecimento. |
+
+## Princípios para toda implementação
+
+Valem desde já, mesmo antes de existir app.
+
+1. **Celular primeiro.** O layout é pensado para a tela pequena e para o toque; o computador vem depois.
+2. **Dados e regras ficam no backend.** O app vai consumir a mesma fonte. Uma regra que só existe na página (um cálculo, uma checagem de permissão) teria de ser reescrita no app.
+3. **Lógica separada da interface.** O que não é tela (formatar o cardápio, montar o calendário) fica em módulos que outro front-end consiga reaproveitar.
+4. **Cada tela tem um endereço estável.** Um link para uma página do site deve poder abrir a mesma tela no app.
+5. **Login que funcione fora do navegador.** No app, o login com Google abre no navegador do sistema ou no SDK nativo: o Google bloqueia login dentro de webview embutida. A sessão no site usa cookie; no app, um token em armazenamento seguro. A ferramenta de login escolhida precisa suportar os dois (ver [login-google.md](seguranca/login-google.md)).
+6. **Preferências salvas no servidor, não no navegador.** O que a pessoa acompanha precisa estar igual no site e no app.
+7. **Notificações por um serviço central.** Uma mesma notificação deve poder sair por mais de um canal (push do navegador, push do app, e-mail), sem que cada funcionalidade saiba qual.
+8. **Funcionar sem internet no que se consulta na rua.** Cardápio, guias e mapas devem ter cache.
+9. **Recursos do aparelho atrás de uma camada própria.** Localização, câmera e compartilhamento mudam entre site e app; o resto do código não deve depender de como cada um funciona.
+10. **Conteúdo de terceiros substituível.** Player do YouTube e mapas embutidos funcionam diferente no app: prefira um componente que dê para trocar, ou um link.
+
+## Tracker
+
+Situação: **não iniciado**, **no site** (feito no site, sem cuidado específico para o app), **pronto para app** (segue os princípios e não deve precisar de retrabalho) ou **no app**.
+
+| Funcionalidade | Situação | Cuidados para o app |
+|---|---|---|
+| Login com Google | Não iniciado | Navegador do sistema ou SDK nativo; token em armazenamento seguro; cliente OAuth próprio para Android e iOS |
+| Cardápio dos bandejões | Não iniciado | Cache para uso sem internet; candidato a notificação diária |
+| Situação das salas | Não iniciado | |
+| Ônibus ao vivo | Não iniciado | Atualização em tempo real e localização; cuidado com o consumo de bateria |
+| Páginas de conteúdo (cursos e CAs, tradições, extensão, Minerva, ingressante, recepção, contato, parcerias) | Não iniciado | Conteúdo numa fonte única que o app também leia, e não escrito direto no HTML |
+| Fujas | Não iniciado | Player do YouTube embutido é mais difícil no app; link para o app do YouTube é a alternativa |
+| Transparência de contas e de RDs | Não iniciado | Documentos (PDF) abrem de outro jeito no celular |
+| Calendário | Não iniciado | Exportar para o calendário do celular |
+| Publicação pelas entidades | Não iniciado | Talvez só no site: publicar pode não precisar estar no app |
+| Notificações | Não iniciado | No site, push do navegador (no iPhone, só com o site instalado na tela inicial); no app, push nativo |
+| Mapa de problemas | Não iniciado | Localização; bibliotecas de mapa diferem entre site e app |
+| Ex-alunos | Não iniciado | Envio de foto pela câmera ou galeria |
+| Vagas de estágio | Não iniciado | |
+| Loja | Não iniciado | Confirmar as regras das lojas de apps para pagamento de produtos físicos |
+
+## Lojas de apps
+
+Se o app for para as lojas, são precisos:
+
+- **Apple Developer Program**, com anuidade, para a App Store.
+- **Conta de desenvolvedor do Google Play**, com taxa única.
+
+As duas devem ficar numa **conta institucional do Grêmio**, como o Google Cloud, e entrar na tabela "Serviços e acessos" do [README](../README.md#serviços-e-acessos).
+
+## Decisões em aberto
+
+| Decisão | Opções | Definido |
+|---|---|---|
+| Forma do app | PWA / casca nativa / nativo multiplataforma | |
+| Quando começar o app | | |
+| O que entra na primeira versão do app | | |
+| Contas nas lojas | Quem paga e quem administra | |
