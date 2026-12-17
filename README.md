@@ -8,7 +8,7 @@ Site do Grêmio Politécnico da USP.
 
 | Gestão | Responsáveis | Contato |
 |---|---|---|
-| *a preencher* | *a preencher* | *a preencher* |
+| *Prisma* | *Diretoria de TECH* | *11941122488* |
 
 ### Serviços e acessos
 
