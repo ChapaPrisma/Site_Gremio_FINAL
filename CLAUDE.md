@@ -39,3 +39,7 @@ Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a prop
 - **Não invente fatos sobre o Grêmio**: nomes, cargos, gestões, valores, datas, contatos, horários, endereços. Se a informação não foi dada, use um marcador visível (`[A PREENCHER: ...]`) e avise o usuário.
 - Nada de dados pessoais de estudantes no repositório (LGPD).
 - Nada de segredos (chaves, tokens, senhas) no repositório.
+
+## Login
+
+Antes de mexer em login, sessão ou permissões, leia [docs/seguranca/login-google.md](docs/seguranca/login-google.md). Visitante não precisa de login; permissões são por entidade e checadas no servidor.

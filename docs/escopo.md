@@ -33,7 +33,7 @@ Informações que vêm de outros sistemas e são atualizadas automaticamente.
 
 ## 3. Conteúdo publicado pelas entidades
 
-Exige login e permissões por entidade: cada uma edita só o que é dela.
+Exige login e permissões por entidade: cada uma edita só o que é dela (ver [login](seguranca/login-google.md)).
 
 - **Calendário**: eventos, atlética, PS, datas de matrícula, provas etc.
 - **Publicação pelas entidades**: grupos de extensão, atlética e CAs colocam datas importantes e resultados de jogos.

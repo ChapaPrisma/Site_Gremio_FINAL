@@ -19,6 +19,7 @@ Tudo de que o site depende fora deste repositório. Sem esta lista, a próxima g
 | GitHub (`ChapaPrisma/Site_Gremio_FINAL`) | Código e histórico | *a preencher* |
 | Hospedagem | *a definir* | *a preencher* |
 | Domínio | *a definir* | *a preencher* |
+| Google Cloud (login com Google) | Credenciais do login; deve ficar numa conta institucional do Grêmio, com pelo menos 2 administradores | *a preencher* |
 
 ### Passagem de gestão
 
@@ -45,6 +46,7 @@ CLAUDE.md                          instruções para agentes de IA
 CONTRIBUTING.md                    como contribuir: branches, commits e pull requests
 CHANGELOG.md                       o que mudou no site, por data
 docs/escopo.md                     as funcionalidades pensadas para o site
+docs/seguranca/                    cuidados de segurança, como o login com Google
 docs/decisoes/                     registro de decisões: o que foi decidido e por quê
 .github/pull_request_template.md   o resumo que todo pull request preenche
 ```
