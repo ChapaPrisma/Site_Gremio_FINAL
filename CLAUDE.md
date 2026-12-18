@@ -81,4 +81,4 @@ Estas regras evitam que o site pareça "gerado por IA". Um pedido explícito de 
 
 ### Antes de dar uma página como pronta
 
-12. Rode a skill **`/anti-slop`** na página e corrija os itens `[bug]` e `[IA]` que ela apontar no que esta tarefa criou ou alterou.
+12. Rode a skill **`/anti-slop`** ([como instalar](docs/design/anti-slop.md)) na página e corrija os itens `[bug]` e `[IA]` que ela apontar no que esta tarefa criou ou alterou.

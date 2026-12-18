@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-17
 
+- Guia para instalar e usar a skill anti-slop junto com as regras de design do CLAUDE.md (#7)
 - Agentes de IA passam a explicar na conversa, ao fim de cada implementação, tudo o que mexe no backend (#4)
 - Transição para app (iOS e Android): princípios que toda implementação segue, tracker por funcionalidade e seção App no template de PR (#3)
 - Cuidados do login com Google e o modelo de acesso: login opcional, qualquer conta Google, @usp.br como selo e papéis por entidade (#2)

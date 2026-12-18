@@ -16,6 +16,10 @@ Cada PR resolve uma coisa só. Se o resumo precisa de um "e também…", são do
 
 Prefira PRs pequenos. Se o diff não dá para entender em uns dez minutos, divida. Quando um PR grande for inevitável (a estrutura inicial do projeto, por exemplo), explique no resumo por que ele não foi dividido.
 
+## Páginas e interface
+
+Antes de dar uma página como pronta, rode a skill `anti-slop` e corrija o que ela apontar. Ela funciona junto com as regras de UI e texto do CLAUDE.md. Como instalar e usar: [docs/design/anti-slop.md](docs/design/anti-slop.md).
+
 ## Branches
 
 `tipo/descricao-curta`, em inglês:
