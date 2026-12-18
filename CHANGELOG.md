@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
+- Títulos de página não quebram mais no meio da palavra em celular pequeno (#16)
 - Página própria para endereços que não existem, e título e descrição em cada página, para buscadores e para a prévia de links compartilhados (#15)
 - Toda mudança passa a entrar por pull request, inclusive as muito pequenas, como já exige a regra do GitHub (#14)
 - Passo a passo para criar as credenciais do login com Google no Google Cloud e no Supabase (#11)
