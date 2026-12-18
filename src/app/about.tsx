@@ -30,8 +30,8 @@ export default function AboutScreen() {
         <Link href={repositoryUrl}>
           <ThemedText type="linkPrimary">ChapaPrisma/Site_Gremio_FINAL</ThemedText>
         </Link>
-        . Toda mudança que não seja muito pequena entra por pull request, com um resumo e uma linha
-        no changelog.
+        . Toda mudança entra por pull request, com um resumo, e as que importam para quem usa ou
+        mantém o site ganham uma linha no changelog.
       </ThemedText>
 
       <ThemedText type="subtitle" role="heading" aria-level={2}>
