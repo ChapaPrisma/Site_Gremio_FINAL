@@ -39,7 +39,7 @@ Situação: **não iniciado**, **no site** (feito no site, sem cuidado específi
 | Funcionalidade | Situação | Cuidados para o app |
 |---|---|---|
 | Login com Google | Não iniciado | Navegador do sistema ou SDK nativo; token em armazenamento seguro; cliente OAuth próprio para Android e iOS |
-| Cardápio dos bandejões | Não iniciado | Cache para uso sem internet; candidato a notificação diária |
+| Cardápio dos bandejões | Pronto para app (tela provisória, sem identidade visual) | Feito: dados no backend, lógica em `src/lib/menus.ts` e cópia no aparelho para uso sem internet. Pendente: notificação diária |
 | Situação das salas | Não iniciado | |
 | Ônibus ao vivo | Não iniciado | Atualização em tempo real e localização; cuidado com o consumo de bateria |
 | Páginas de conteúdo (cursos e CAs, tradições, extensão, Minerva, ingressante, recepção, contato, parcerias) | Não iniciado | Conteúdo numa fonte única que o app também leia, e não escrito direto no HTML |

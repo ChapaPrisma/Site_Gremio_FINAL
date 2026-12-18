@@ -23,6 +23,9 @@ export default function AppTabs() {
           <TabTrigger name="index" href="/" asChild>
             <NavLink>Início</NavLink>
           </TabTrigger>
+          <TabTrigger name="menu" href="/menu" asChild>
+            <NavLink>Cardápio</NavLink>
+          </TabTrigger>
           <TabTrigger name="features" href="/features" asChild>
             <NavLink>Funcionalidades</NavLink>
           </TabTrigger>
@@ -36,7 +39,8 @@ export default function AppTabs() {
   );
 }
 
-type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
+type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'>;
 
 function NavLink({ children, isFocused, ...props }: NavLinkProps) {
   return (

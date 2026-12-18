@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const pages = [
   { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
+  { path: 'menu', name: 'cardapio', h1: 'Cardápio', title: 'Cardápio · Grêmio Politécnico' },
   {
     path: 'features',
     name: 'funcionalidades',
@@ -102,6 +103,37 @@ test('funcionalidades: a lista vem do banco', async ({ page }) => {
   // Cada grupo é um h2; o estado de erro não tem nenhum.
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   await expect(page.getByText('Não foi possível carregar a lista')).toHaveCount(0);
+});
+
+test('cardápio: os quatro bandejões, com dias para escolher', async ({ page }) => {
+  await page.goto('menu');
+  for (const name of ['Central', 'Física', 'Químicas', 'Prefeitura']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+  await expect(page.getByText('Não foi possível carregar o cardápio')).toHaveCount(0);
+
+  // Trocar de dia mostra o cardápio daquele dia.
+  const days = page.getByRole('tab');
+  if ((await days.count()) > 1) {
+    await days.nth(1).click();
+    await expect(days.nth(1)).toHaveAttribute('aria-selected', 'true');
+  }
+});
+
+test('cardápio: sem internet, mostra a cópia guardada', async ({ page, context }) => {
+  await page.goto('menu');
+  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+
+  // Corta só o acesso ao banco: o site continua carregando, o Supabase não responde.
+  await context.route('**/rest/v1/**', (route) => route.abort());
+  await page.reload();
+  // A cópia aparece na hora; o aviso, só depois que o Supabase desiste de tentar de novo
+  // (3 novas tentativas, esperando 1, 2 e 4 s).
+  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+  await expect(page.getByText('Sem conexão: mostrando o cardápio salvo')).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
 });
 
 test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {
