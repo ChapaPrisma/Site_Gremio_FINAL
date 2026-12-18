@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
+- Passo a passo para criar as credenciais do login com Google no Google Cloud e no Supabase (#11)
 - Regras de design e skill anti-slop apontam para a estrutura nova do projeto, e não mais para arquivos do site antigo (#10)
 - Primeira versão do site no ar, em Expo com Supabase: um código só para site e apps, com publicação automática a cada merge (#9)
 
