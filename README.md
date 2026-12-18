@@ -2,7 +2,7 @@
 
 Site do Grêmio Politécnico da USP.
 
-> **Em construção.** A tecnologia e a hospedagem ainda não foram definidas. As seções marcadas como *a definir* serão preenchidas conforme as decisões forem tomadas e registradas em [docs/decisoes/](docs/decisoes/).
+> **Em construção.** No ar em https://chapaprisma.github.io/Site_Gremio_FINAL/. Um único código em Expo (React Native) gera o site e, depois, os apps de iOS e Android; o backend é o Supabase ([decisão 0006](docs/decisoes/0006-stack.md)).
 
 ## Quem mantém
 
@@ -17,7 +17,9 @@ Tudo de que o site depende fora deste repositório. Sem esta lista, a próxima g
 | Serviço | Para quê | Quem tem acesso |
 |---|---|---|
 | GitHub (`ChapaPrisma/Site_Gremio_FINAL`) | Código e histórico | *a preencher* |
-| Hospedagem | *a definir* | *a preencher* |
+| Supabase (projeto `site-gremio`, organização "site do grêmio-adms-contas") | Banco de dados, login, arquivos e funções do servidor | *a preencher* |
+| GitHub Pages (neste repositório) | Hospedagem do site, publicado pelo GitHub Actions | Quem administra o repositório |
+| Expo / EAS | Compilar e publicar os apps (ainda não criado) | *a preencher* |
 | Domínio | *a definir* | *a preencher* |
 | Google Cloud (login com Google) | Credenciais do login; deve ficar numa conta institucional do Grêmio, com pelo menos 2 administradores | *a preencher* |
 
@@ -32,15 +34,49 @@ Quando o site mudar de mãos:
 
 ## Rodar localmente
 
-*A definir com a tecnologia.*
+Precisa de [Node.js](https://nodejs.org/) 24 ou mais novo.
+
+> Não clone o repositório dentro do OneDrive, Dropbox ou Google Drive: a pasta `node_modules` tem dezenas de milhares de arquivos, e a sincronização trava a instalação.
+
+1. Instale as dependências:
+   ```sh
+   npm install
+   ```
+2. Crie um arquivo `.env.local` na raiz, com a URL e a chave publicável do Supabase. Elas ficam no painel do Supabase, em Project Settings > API Keys, ou com quem mantém o projeto. O arquivo não vai para o Git.
+   ```sh
+   EXPO_PUBLIC_SUPABASE_URL=https://<projeto>.supabase.co
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+3. Rode:
+   ```sh
+   npx expo start
+   ```
+   - **Site:** aperte `w` para abrir no navegador.
+   - **Celular:** instale o app **Expo Go** e leia o QR code (no iPhone, pela câmera). O celular precisa estar no mesmo Wi-Fi; se não estiver, use `npx expo start --tunnel`.
+
+Antes de abrir um PR, rode as checagens:
+
+```sh
+npx tsc --noEmit
+npx expo lint
+```
 
 ## Publicar
 
-*A definir com a hospedagem.*
+- **Site:** todo merge na `main` dispara o GitHub Actions ([.github/workflows/deploy-web.yml](.github/workflows/deploy-web.yml)), que gera o site com `npx expo export -p web` e publica no GitHub Pages. A URL e a chave publicável do Supabase vêm das variáveis do repositório (Settings > Secrets and variables > Actions > Variables).
+- **Apps:** ainda não publicados. Serão compilados pelo EAS (ver [docs/app.md](docs/app.md)).
+- **Banco de dados:** toda mudança é uma migração em `supabase/migrations/`, aplicada no Supabase e versionada aqui.
 
 ## Estrutura
 
 ```
+src/app/                           as telas; cada arquivo é uma rota (ex.: features.tsx → /features)
+src/components/                    componentes; arquivos .web.tsx são a versão só da web
+src/lib/                           acesso a dados e lógica que site e app compartilham
+src/constants/theme.ts             cores, fontes e espaçamentos (tokens)
+assets/                            ícones e imagens
+supabase/migrations/               o SQL de cada mudança no banco, em ordem
+.github/workflows/                 publicação do site
 README.md                          este arquivo
 CLAUDE.md                          instruções para agentes de IA
 CONTRIBUTING.md                    como contribuir: branches, commits e pull requests
@@ -56,7 +92,7 @@ docs/design/                       guias de design, como o da skill anti-slop
 
 ## Convenções
 
-- Código (nomes de variáveis, funções, arquivos e classes) em **inglês**.
+- Código (nomes de variáveis, funções, arquivos, classes e rotas) em **inglês**.
 - Comentários, commits, pull requests, documentação e conteúdo do site em **português**.
 
 ## Como contribuir

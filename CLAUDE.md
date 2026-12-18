@@ -6,12 +6,36 @@ Site do Grêmio Politécnico da USP, começado do zero em dezembro de 2026. Não
 
 Atualize esta seção quando algo mudar.
 
-- **Tecnologia e hospedagem: não definidas.** Não crie estrutura de projeto, não instale dependências e não escolha framework sem o usuário pedir.
-- **Identidade visual:** aguardando a referência do usuário.
+- **Stack:** Expo SDK 58 (React Native, Expo Router, TypeScript) e Supabase ([decisão 0006](docs/decisoes/0006-stack.md)). Site em GitHub Pages; apps ainda não publicados.
+- **Identidade visual:** aguardando a referência do usuário. Cores e ícones ainda são os do template do Expo.
+- **Login:** aguardando as credenciais do Google (ver [login-google.md](docs/seguranca/login-google.md)).
 
 ## Comandos
 
-*A definir com a tecnologia.*
+```sh
+npm install                 # dependências
+npx expo start              # servidor de desenvolvimento (w abre o site; QR code abre no Expo Go)
+npx expo install <pacote>   # SEMPRE no lugar de npm install <pacote>: escolhe a versão compatível com o SDK
+npx expo export -p web      # gera o site estático em dist/
+npx tsc --noEmit            # checagem de tipos
+npx expo lint               # lint
+```
+
+Rode `npx tsc --noEmit` e `npx expo lint` antes de dar uma tarefa como pronta.
+
+## Expo
+
+- **Não confie na memória:** o Expo muda a cada SDK. Antes de mexer em API ou configuração do Expo, do Expo Router ou do React Native, consulte a documentação da versão instalada (`https://docs.expo.dev/versions/v58.0.0/` e `https://docs.expo.dev/llms.txt`). Na prova de conceito, um `+html.tsx` escrito de memória tirou o JavaScript do site.
+- Telas ficam em `src/app/` (cada arquivo é uma rota, com nome em inglês). Componentes, hooks e lógica ficam fora de `src/app/`.
+- Onde web e celular precisam ser diferentes, crie `nome.web.tsx` ao lado de `nome.tsx`. Não force a mesma tela nos dois.
+- As pastas `ios/` e `android/` são geradas: nunca crie nem edite à mão. Configure pelo `app.json`.
+- O Expo Go só tem os módulos nativos que vêm com ele. Uma biblioteca com código nativo próprio exige um development build.
+
+## Supabase
+
+- Toda mudança no banco é uma migração em `supabase/migrations/AAAAMMDDHHMMSS_descricao.sql`, aplicada no projeto e commitada. Nada de mudar o banco pelo painel sem registrar.
+- Toda tabela exposta tem **RLS ativo** e políticas explícitas. Depois de mudar o banco, rode o verificador de segurança do Supabase.
+- O app usa só a chave **publicável** (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). A chave secreta nunca vai para o app nem para o Git.
 
 ## Idioma
 

@@ -11,6 +11,7 @@ O site é feito por e para estudantes brasileiros, mas a maior parte do ecossist
 ## Decisão
 
 - Código em inglês: nomes de variáveis, funções, arquivos, componentes e classes CSS, além dos nomes de branch.
+- As rotas do site, que viram as URLs, também ficam em inglês (`/features`, `/about`). Confirmado em 2026-12-18.
 - Em português: comentários no código, mensagens de commit, pull requests, documentação e todo o conteúdo do site.
 
 *Motivo: a registrar.*
