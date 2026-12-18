@@ -36,10 +36,12 @@ Rode `npx tsc --noEmit` e `npx expo lint` antes de dar uma tarefa como pronta. S
 ## Supabase
 
 - Toda mudança no banco é uma migração em `supabase/migrations/AAAAMMDDHHMMSS_descricao.sql`, aplicada no projeto e commitada. Nada de mudar o banco pelo painel sem registrar.
+- O número do arquivo é a versão que o Supabase registrou ao aplicar (`select version from supabase_migrations.schema_migrations`). Aplicou pelo conector? Renomeie o arquivo para essa versão.
 - Toda tabela exposta tem **RLS ativo** e políticas explícitas. Depois de mudar o banco, rode o verificador de segurança do Supabase.
 - O app usa só a chave **publicável** (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). A chave secreta nunca vai para o app nem para o Git.
 - Dados de outros sistemas (como o cardápio da USP) são buscados pelo servidor e gravados no banco; o app nunca chama a fonte direto. Funções e registros internos ficam no schema `private`.
 - Toda mudança no backend atualiza [docs/backend.md](docs/backend.md): o que existe, de onde vêm os dados, quem lê e escreve, e como conferir.
+- Toda dependência ou fonte externa nova ganha uma seção em [docs/pontos-de-falha.md](docs/pontos-de-falha.md): o que pode mudar, como aparece e por onde começar. Quando algo quebrar ou for atualizado, comece por lá.
 
 ## Idioma
 
