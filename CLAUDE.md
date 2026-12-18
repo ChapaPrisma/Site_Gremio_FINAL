@@ -46,7 +46,7 @@ Rode `npx tsc --noEmit` e `npx expo lint` antes de dar uma tarefa como pronta.
 
 As regras completas estão no [CONTRIBUTING.md](CONTRIBUTING.md). As que mais importam:
 
-- Nada vai direto para a `main`, exceto mudanças muito pequenas (erro de digitação, link quebrado, ajuste de texto sem efeito em layout ou comportamento). Na dúvida, abra um PR.
+- **Toda mudança entra por PR**, inclusive as muito pequenas: o GitHub recusa push direto na `main` ([decisão 0007](docs/decisoes/0007-tudo-por-pr.md)).
 - Branch `tipo/descricao-curta` (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`).
 - Um PR, uma intenção. Se o trabalho crescer para outra direção, divida em mais PRs.
 - Preencha o template de PR para um dev que não acompanhou a conversa: o efeito importa mais que o código.

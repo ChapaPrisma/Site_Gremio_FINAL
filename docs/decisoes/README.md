@@ -14,10 +14,11 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 |---|---|---|---|
 | [0001](0001-comecar-do-zero.md) | Começar o site do zero | 2026-12-17 | Em vigor |
 | [0002](0002-idioma-do-codigo.md) | Código em inglês, comentários em português | 2026-12-17 | Em vigor |
-| [0003](0003-fluxo-de-contribuicao.md) | Fluxo de contribuição: PRs sem revisão obrigatória e changelog desde o início | 2026-12-17 | Em vigor |
+| [0003](0003-fluxo-de-contribuicao.md) | Fluxo de contribuição: PRs sem revisão obrigatória e changelog desde o início | 2026-12-17 | Em vigor, exceto o item substituído pela 0007 |
 | [0004](0004-modelo-de-acesso.md) | Modelo de acesso: login opcional, qualquer conta Google e papéis por entidade | 2026-12-17 | Em vigor |
 | [0005](0005-site-vira-app.md) | O site vai virar um app | 2026-12-17 | Em vigor |
 | [0006](0006-stack.md) | Stack: Expo (React Native) e Supabase, num código só para site e apps | 2026-12-18 | Em vigor |
+| [0007](0007-tudo-por-pr.md) | Toda mudança entra por pull request, sem exceção | 2026-12-18 | Em vigor |
 
 ## Modelo
 

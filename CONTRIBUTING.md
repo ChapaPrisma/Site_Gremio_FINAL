@@ -4,9 +4,9 @@ Com IA, escrever código ficou rápido. O que continua lento é entender o que m
 
 ## Quando abrir um pull request
 
-Toda mudança entra por pull request (PR), **exceto as muito pequenas**: erro de digitação, link quebrado ou ajuste de texto que não muda layout nem comportamento. Essas podem ir direto para a `main`, com uma mensagem de commit clara.
+**Toda mudança entra por pull request (PR), sem exceção** ([decisão 0007](docs/decisoes/0007-tudo-por-pr.md)). O GitHub recusa push direto na `main`.
 
-Na dúvida, abra um PR.
+Para uma mudança muito pequena (erro de digitação, link quebrado, ajuste de texto que não muda layout nem comportamento), o resumo pode ter uma linha em **O quê**, com "não se aplica" nas outras seções.
 
 **Revisão:** por enquanto ninguém revisa os PRs, e quem abre faz o merge. O PR serve como registro do que mudou. Isso pode mudar quando houver uma equipe.
 
@@ -56,7 +56,7 @@ O título do PR, em português, diz o efeito da mudança: "Página de eventos co
 
 ## Changelog
 
-Todo PR com efeito visível no site, ou relevante para quem mantém o projeto, adiciona uma linha ao [CHANGELOG.md](CHANGELOG.md), sob a data do merge (crie a data se ela ainda não existir). As mudanças muito pequenas, que vão direto para a `main`, não entram.
+Todo PR com efeito visível no site, ou relevante para quem mantém o projeto, adiciona uma linha ao [CHANGELOG.md](CHANGELOG.md), sob a data do merge (crie a data se ela ainda não existir). As mudanças muito pequenas não entram.
 
 A linha é escrita para quem usa ou mantém o site e termina com o número do PR:
 
