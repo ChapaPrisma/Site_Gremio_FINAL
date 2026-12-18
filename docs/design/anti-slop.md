@@ -36,6 +36,6 @@ Nesse caso o Claude não lê o CLAUDE.md do repositório. Cole a seção "Regras
 
 Ferramentas que não leem skills do Claude podem usar o mesmo conteúdo: inclua o `SKILL.md` e a seção de regras do CLAUDE.md nas instruções do projeto ou na conversa, e peça a revisão no fim.
 
-## Limitação atual
+## Estrutura do projeto
 
-As regras e a skill foram escritas a partir do site antigo e citam caminhos dele (`assets/css/tokens.css`, `assets/js/ramificacoes.js`, `python -m http.server`). Este site começou do zero ([decisão 0001](../decisoes/0001-comecar-do-zero.md)), então esses caminhos ainda não existem. Vale o princípio de cada regra; os caminhos serão ajustados quando a tecnologia for definida.
+As regras e a skill foram escritas a partir do site antigo e adaptadas à estrutura do projeto ([decisão 0006](../decisoes/0006-stack.md)): os tokens ficam em `src/constants/theme.ts`, a navegação nos arquivos de abas em `src/components/`, e as verificações rodam com `npx expo`. Se a estrutura mudar, atualize as duas partes juntas.
