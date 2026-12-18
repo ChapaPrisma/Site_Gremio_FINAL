@@ -17,11 +17,12 @@ npm install                 # dependências
 npx expo start              # servidor de desenvolvimento (w abre o site; QR code abre no Expo Go)
 npx expo install <pacote>   # SEMPRE no lugar de npm install <pacote>: escolhe a versão compatível com o SDK
 npm run build:web           # gera o site estático em dist/, pronto para o GitHub Pages
+npm run test:web            # testes no navegador (Playwright) sobre dist/; prints em screenshots/web/
 npx tsc --noEmit            # checagem de tipos
 npx expo lint               # lint
 ```
 
-Rode `npx tsc --noEmit` e `npx expo lint` antes de dar uma tarefa como pronta.
+Rode `npx tsc --noEmit` e `npx expo lint` antes de dar uma tarefa como pronta. Se a tarefa mexe em tela, rode também `npm run build:web` e `npm run test:web` e **olhe os prints**: teste passando não garante que a página está boa. Página nova ganha uma entrada em `pages` no [e2e/web.spec.ts](e2e/web.spec.ts). O GitHub Actions roda tudo isso em cada PR ([check.yml](.github/workflows/check.yml)).
 
 ## Expo
 

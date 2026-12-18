@@ -1,0 +1,152 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Confere o site exportado (dist/) num navegador de verdade: o que o CLAUDE.md
+// pede antes de dar uma página como pronta e o checklist de entrega do PR.
+
+const pages = [
+  { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
+  {
+    path: 'features',
+    name: 'funcionalidades',
+    h1: 'Funcionalidades',
+    title: 'Funcionalidades · Grêmio Politécnico',
+  },
+  { path: 'about', name: 'sobre', h1: 'Sobre', title: 'Sobre · Grêmio Politécnico' },
+];
+
+// Larguras da regra 9 do CLAUDE.md: celular pequeno, notebook e monitor.
+const widths = [375, 1024, 1440];
+
+// Guarda erros do console e exceções da página para checar no fim do teste.
+// expectedNotFound: endereço cujo 404 é esperado (a própria página 404), que o navegador
+// também registra como erro no console.
+function collectErrors(page: Page, expectedNotFound?: RegExp) {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    if (expectedNotFound?.test(message.location().url) && message.text().includes('404')) return;
+    errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  return errors;
+}
+
+// Elementos que passam da borda direita da tela: rolagem horizontal ou conteúdo cortado.
+function elementsPastRightEdge(page: Page) {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll('#root *'))
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && box.right > window.innerWidth + 1;
+      })
+      .slice(0, 5)
+      .map((element) => `${element.tagName} "${element.textContent?.slice(0, 40)}"`),
+  );
+}
+
+// Palavras quebradas no meio, como "Funcionalidade" numa linha e "s" na outra: o navegador
+// quebra a palavra quando ela não cabe na largura, e nada passa da borda.
+function wordsSplitAcrossLines(page: Page) {
+  return page.evaluate(() => {
+    const split: string[] = [];
+    const root = document.getElementById('root');
+    if (!root) return split;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
+        if (lines.size > 1) split.push(match[0]);
+      }
+    }
+    return split.slice(0, 5);
+  });
+}
+
+for (const info of pages) {
+  test.describe(`página ${info.name}`, () => {
+    test('HTML estático tem idioma, título, descrição e um h1', async ({ request }) => {
+      const response = await request.get(info.path);
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('<html lang="pt-BR"');
+      expect(html).toContain(`<title>${info.title}</title>`);
+      expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/);
+      expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(1);
+    });
+
+    for (const width of widths) {
+      test(`em ${width} px: sem erros, nada passando da tela nem palavra quebrada`, async ({
+        page,
+      }) => {
+        const errors = collectErrors(page);
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(info.path);
+        await expect(page.getByRole('heading', { level: 1, name: info.h1 })).toBeVisible();
+        await expect(page).toHaveTitle(info.title);
+        await page.waitForLoadState('networkidle');
+
+        await page.screenshot({ path: `screenshots/web/${info.name}-${width}.png` });
+        expect(await elementsPastRightEdge(page)).toEqual([]);
+        expect(await wordsSplitAcrossLines(page)).toEqual([]);
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
+
+test('funcionalidades: a lista vem do banco', async ({ page }) => {
+  await page.goto('features');
+  // Cada grupo é um h2; o estado de erro não tem nenhum.
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await expect(page.getByText('Não foi possível carregar a lista')).toHaveCount(0);
+});
+
+test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('');
+  await page.getByRole('navigation').getByRole('link', { name: 'Sobre' }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();
+  await expect(page).toHaveTitle('Sobre · Grêmio Politécnico');
+});
+
+test('teclado: a primeira tecla Tab chega num link do cabeçalho', async ({ page }) => {
+  await page.goto('');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('Tab');
+  const focused = page.locator(':focus');
+  await expect(focused).toHaveAttribute('href', /.+/);
+});
+
+test('endereço inexistente mostra a página 404 própria', async ({ page }) => {
+  const errors = collectErrors(page, /\/nao-existe$/);
+  const response = await page.goto('nao-existe');
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle('Página não encontrada · Grêmio Politécnico');
+  await page.screenshot({ path: 'screenshots/web/404-1280.png' });
+
+  await page.getByRole('link', { name: 'Voltar para o início' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Site do Grêmio Politécnico' }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('produção sem source maps e sem a página _sitemap do Expo', async ({ request }) => {
+  expect((await request.get('_sitemap')).status()).toBe(404);
+
+  // Source map exposto entrega o código-fonte original; o JavaScript não pode apontar para um.
+  const html = await (await request.get('')).text();
+  const scripts = [...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map((match) => match[1]);
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const src of scripts) {
+    const js = await (await request.get(new URL(src, 'http://localhost:4173').href)).text();
+    expect(js, src).not.toContain('sourceMappingURL');
+  }
+});

@@ -59,7 +59,11 @@ Antes de abrir um PR, rode as checagens:
 ```sh
 npx tsc --noEmit
 npx expo lint
+npm run build:web                    # gera o site em dist/
+npm run test:web                     # abre o site num navegador e confere as páginas
 ```
+
+Na primeira vez, baixe o navegador dos testes com `npx playwright install chromium`. Os testes conferem título, descrição e um único h1 por página, erros no console, a página 404 e se algo passa da borda da tela em 375, 1024 e 1440 px. Os prints ficam em `screenshots/web/`. As mesmas checagens rodam em todo PR, no GitHub Actions ([check.yml](.github/workflows/check.yml)), e os prints ficam como artefato da execução.
 
 ## Publicar
 
@@ -77,7 +81,8 @@ src/constants/theme.ts             cores, fontes e espaçamentos (tokens)
 assets/                            ícones e imagens
 supabase/migrations/               o SQL de cada mudança no banco, em ordem
 scripts/                           scripts do build, como o ajuste da pasta dist/ para o GitHub Pages
-.github/workflows/                 publicação do site
+.github/workflows/                 publicação do site e checagens de cada PR
+e2e/                               testes do site num navegador (Playwright)
 README.md                          este arquivo
 CLAUDE.md                          instruções para agentes de IA
 CONTRIBUTING.md                    como contribuir: branches, commits e pull requests
