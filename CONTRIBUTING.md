@@ -20,6 +20,12 @@ Prefira PRs pequenos. Se o diff não dá para entender em uns dez minutos, divid
 
 Antes de dar uma página como pronta, rode a skill `anti-slop` e corrija o que ela apontar. Ela funciona junto com as regras de UI e texto do CLAUDE.md. Como instalar e usar: [docs/design/anti-slop.md](docs/design/anti-slop.md).
 
+Rode também `npm run build:web` e `npm run test:web` e olhe os prints das páginas: o teste pega erro e conteúdo que passa da tela, mas não diz se a página ficou boa.
+
+## Skills e plugins
+
+Só use skills e plugins de agente que estejam aprovados em [docs/skills-aprovadas.md](docs/skills-aprovadas.md). Para usar um novo, leia-o inteiro e registre-o lá num PR, seguindo o passo a passo da página.
+
 ## Branches
 
 `tipo/descricao-curta`, em inglês:
@@ -50,6 +56,7 @@ O título do PR, em português, diz o efeito da mudança: "Página de eventos co
 | **Por quê** | O problema ou pedido que levou a ela. |
 | **Decisões** | As escolhas que importam e a alternativa descartada. Marque com *(decidido por humano)* as que uma pessoa tomou. Sem a marca, a escolha foi feita durante a implementação. |
 | **Como verificar** | Passos para ver funcionando; prints de antes e depois quando o efeito é visual. |
+| **Entrega** | O checklist do que foi conferido antes do PR: checagens, prints, celular, acessibilidade, dados e segredos. Fica só o que se aplica. |
 | **Fora do escopo e riscos** | O que ficou para depois e o que pode quebrar. |
 | **App** | Como a mudança fica no app: o que facilita e o que vai exigir retrabalho. A linha da funcionalidade no [tracker](docs/app.md#tracker) é atualizada. |
 | **Changelog** | A linha adicionada ao CHANGELOG.md. |
