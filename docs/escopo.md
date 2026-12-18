@@ -23,7 +23,7 @@ O backend vem primeiro, e as funcionalidades entram **das que têm menos depend�
 | Ordem | Funcionalidade | Depende de | Situação |
 |---|---|---|---|
 | 1 | Cardápio | Página pública de cardápio da USP | Feito (#20) |
-| 2 | Páginas de conteúdo e apoio ao ingressante | Textos do Grêmio | |
+| 2 | Páginas de conteúdo e apoio ao ingressante | Textos do Grêmio | Estrutura feita (#23); textos a preencher |
 | 3 | Fujas (comum e agêntico) | Armazenamento de arquivos; o agêntico, de um servidor MCP | |
 | 4 | Atlética | Login e papéis por entidade, para a atlética publicar | |
 | 5 | Login com Google | Credenciais do Google Cloud | Aguardando as credenciais |

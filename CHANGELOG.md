@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
+- Aba Guia, com o guia do ingressante (semana de recepção, documentos, bandejões e salas), cursos e CAs, tradições, extensão, Minerva, parcerias e contato. Os textos ainda estão a preencher e podem ser editados sem atualizar o app (#23)
 - Guia do que pode quebrar quando uma dependência ou uma fonte externa muda, com o sintoma, a peça provável e por onde começar a investigar (#22)
 - Usos principais do site e do app e a ordem de implementação das funcionalidades, das que têm menos dependências para as que têm mais (#21)
 - Cardápio dos bandejões Central, Física, Químicas e Prefeitura, buscado da USP a cada 3 horas, com cópia no aparelho para abrir sem internet (#20)

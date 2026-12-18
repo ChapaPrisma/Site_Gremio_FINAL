@@ -51,3 +51,56 @@ select private.sync_menus();
 - A conversão para JSON põe aspas em tudo que parece nome de campo (`,nome:`). Um item de cardápio com uma vírgula colada a uma palavra e dois-pontos (como `arroz,feijão:`) quebraria a conversão daquele restaurante. Até hoje, os itens vêm separados por `<br>`.
 - Endereço, horários e como chegar a cada restaurante não vêm por essa rota. Entram como conteúdo do Grêmio (apoio ao ingressante).
 - Café da manhã não aparece: essa rota só publica almoço e jantar.
+
+## Páginas de conteúdo
+
+**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas), cursos e CAs, tradições, extensão, Minerva, parcerias e contato. Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
+
+**Por onde passa:**
+
+1. Cada página é uma linha de `public.pages`, com o texto em Markdown.
+2. Site e app buscam **todas** as páginas de uma vez ([src/lib/pages.ts](../src/lib/pages.ts)) e guardam uma cópia no aparelho. Assim, uma visita ao guia já deixa todas as páginas disponíveis sem internet.
+3. No build do site, a mesma busca gera um HTML por página, com título e descrição ([src/app/guide/[slug].tsx](../src/app/guide/[slug].tsx)). O texto em si chega do banco depois que a página abre.
+
+**Tabela:**
+
+| Coluna | O que guarda |
+|---|---|
+| `slug` | O endereço: `bandejoes` vira `/guide/bandejoes`. Só minúsculas, números e hífen |
+| `parent_slug` | A página de cima. Vazio nas páginas da primeira tela do guia |
+| `position` | A ordem entre as páginas irmãs |
+| `title`, `description` | O título e um resumo de pelo menos 20 caracteres, que aparece na lista do guia, nos buscadores e na prévia de links |
+| `body` | O texto, em Markdown |
+| `updated_at` | Muda sozinho a cada edição. A página mostra "Atualizado em" |
+
+Qualquer pessoa lê. Pela API ninguém escreve: por enquanto, só quem tem acesso ao painel do Supabase. Com o login, cada entidade vai editar as suas páginas.
+
+**Como editar um texto:** no painel do Supabase, *Table Editor* > `pages`, edite a linha. A mudança vale na hora no site e no app. O HTML com título e descrição de uma página **nova** só sai no build seguinte, a cada merge na `main`.
+
+**Markdown aceito** ([src/lib/markdown.ts](../src/lib/markdown.ts)):
+
+```markdown
+## Seção
+### Subseção
+Linhas seguidas formam um parágrafo; uma linha em branco separa parágrafos.
+- item de lista, com **negrito**
+- [link para outro site](https://exemplo.com), [e-mail](mailto:alguem@exemplo.com) ou [página do site](/menu)
+```
+
+Um link com outro tipo de endereço aparece como texto, para que um texto editado no banco não consiga rodar código no site. O que o Grêmio ainda não informou fica como `[A PREENCHER: ...]`, visível.
+
+**Como conferir:**
+
+```sql
+-- A árvore do guia
+select coalesce(parent_slug, '(primeira tela)') as acima, position, slug, title
+from public.pages order by parent_slug nulls first, position;
+-- O que ainda falta preencher
+select slug from public.pages where body like '%[A PREENCHER%';
+```
+
+**Frágil ou pendente:**
+
+- Não há histórico de edições: uma edição errada só se desfaz reescrevendo o texto.
+- Apagar uma página que tem páginas abaixo dá erro, de propósito. Mude ou apague primeiro as de baixo.
+- Mudar o `slug` de uma página quebra os links antigos para ela, inclusive os de outros textos.
