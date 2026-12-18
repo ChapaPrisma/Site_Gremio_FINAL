@@ -4,6 +4,33 @@ As funcionalidades pensadas para o site. É uma lista para ter em mente, não um
 
 Os itens estão agrupados pelo que exigem para funcionar, porque isso define a tecnologia e a ordem em que fazem sentido. Como o site deve virar um app, cada item também tem uma linha no [tracker do app](app.md#tracker).
 
+## Usos principais
+
+O que se espera que traga mais gente, em ordem. É uma primeira leitura: a lista e a ordem devem mudar conforme o uso real, e esta seção muda junto.
+
+1. **Cardápio dos bandejões**, sobretudo no app: abrir para ver o que tem em cada bandejão. Pouca gente abriria o site só para isso, porque o Cardápio+ já existe.
+2. **Atlética**: datas, resultados e classificação das modalidades.
+3. **Salas**: ver a disponibilidade e reservar. Aqui o importante é a precisão. A fonte será o USPolis, que a diretoria está tentando tornar confiável.
+4. **Apoio aos ingressantes**: onde ficam os bandejões, a semana de recepção e o resto do que um bixo não sabe.
+5. **Fujas**: conteúdos, vídeos e coletâneas de arquivos Markdown, que servem de material de estudo para pessoas ou de dados para quem quiser estudar com uma IA. Duas formas: o fuja comum, para ler, e o "agêntico", para baixar os arquivos ou usar um MCP do Grêmio e estudar com a própria IA e os próprios tokens.
+6. **Loja**: venda de artigos para alunos e ex-alunos, talvez com um desconto leve para bixos.
+7. As demais funcionalidades desta página.
+
+## Ordem de implementação
+
+O backend vem primeiro, e as funcionalidades entram **das que têm menos dependências para as que têm mais**. As que quase não dependem de nada são feitas de modo que a tela possa ser refeita por inteiro quando a identidade visual e o design chegarem: os dados e a lógica ficam no backend e em `src/lib/`, e a tela é provisória. O layout das informações em cada tela também deve mudar.
+
+| Ordem | Funcionalidade | Depende de | Situação |
+|---|---|---|---|
+| 1 | Cardápio | Página pública de cardápio da USP | Feito (#20) |
+| 2 | Páginas de conteúdo e apoio ao ingressante | Textos do Grêmio | |
+| 3 | Fujas (comum e agêntico) | Armazenamento de arquivos; o agêntico, de um servidor MCP | |
+| 4 | Atlética | Login e papéis por entidade, para a atlética publicar | |
+| 5 | Login com Google | Credenciais do Google Cloud | Aguardando as credenciais |
+| 6 | Salas | USPolis confiável e uma forma de acessá-lo | Depende da diretoria |
+| 7 | Loja | Login, pagamento e regras de desconto | |
+| 8 | Notificações | App publicado nas lojas | |
+
 ## 1. Conteúdo
 
 Páginas que alguém escreve e atualiza de vez em quando.
@@ -17,7 +44,7 @@ Páginas que alguém escreve e atualiza de vez em quando.
   - como chegar e comer nos bandejões;
   - como descobrir no USPolis em qual sala vai ser a aula.
 - **Semana de recepção**: uma página própria.
-- **Fujas**: material de estudo, com links para vídeos no YouTube. Um player embutido seria mais difícil no app.
+- **Fujas**: material de estudo, com links para vídeos no YouTube. Um player embutido seria mais difícil no app. Além do fuja comum, um "agêntico": coletâneas em Markdown para baixar ou usar por um MCP do Grêmio, para quem quiser estudar com a própria IA.
 - **Contato**
 - **Conexão com empresas**: parcerias, mostrando o que já foi feito e como uma empresa pode entrar em contato.
 - **Transparência de contas**
@@ -50,7 +77,7 @@ Exigem cadastro, banco de dados e, em alguns casos, moderação e cuidados com d
 
 ## 5. Loja
 
-- **Loja de artigos do Grêmio**
+- **Loja de artigos do Grêmio**, para alunos e ex-alunos, talvez com um desconto leve para bixos.
 - **Pagar de antemão e retirar no Triedro**: **em avaliação**.
 
 Pagamento é a parte com mais implicações legais e financeiras. Dá para começar só com o catálogo e o pagamento por fora.
