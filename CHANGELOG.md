@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
+- Página própria para endereços que não existem, e título e descrição em cada página, para buscadores e para a prévia de links compartilhados (#15)
 - Toda mudança passa a entrar por pull request, inclusive as muito pequenas, como já exige a regra do GitHub (#14)
 - Passo a passo para criar as credenciais do login com Google no Google Cloud e no Supabase (#11)
 - Regras de design e skill anti-slop apontam para a estrutura nova do projeto, e não mais para arquivos do site antigo (#10)

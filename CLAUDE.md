@@ -7,7 +7,7 @@ Site do Grêmio Politécnico da USP, começado do zero em dezembro de 2026. Não
 Atualize esta seção quando algo mudar.
 
 - **Stack:** Expo SDK 58 (React Native, Expo Router, TypeScript) e Supabase ([decisão 0006](docs/decisoes/0006-stack.md)). Site em GitHub Pages; apps ainda não publicados.
-- **Identidade visual:** aguardando a referência do usuário. Cores e ícones ainda são os do template do Expo.
+- **Identidade visual:** aguardando a referência do usuário. Cores, ícones e favicon ainda são os do template do Expo; falta a imagem de compartilhamento (`og:image`).
 - **Login:** aguardando as credenciais do Google (ver [login-google.md](docs/seguranca/login-google.md)).
 
 ## Comandos
@@ -16,7 +16,7 @@ Atualize esta seção quando algo mudar.
 npm install                 # dependências
 npx expo start              # servidor de desenvolvimento (w abre o site; QR code abre no Expo Go)
 npx expo install <pacote>   # SEMPRE no lugar de npm install <pacote>: escolhe a versão compatível com o SDK
-npx expo export -p web      # gera o site estático em dist/
+npm run build:web           # gera o site estático em dist/, pronto para o GitHub Pages
 npx tsc --noEmit            # checagem de tipos
 npx expo lint               # lint
 ```
@@ -30,6 +30,7 @@ Rode `npx tsc --noEmit` e `npx expo lint` antes de dar uma tarefa como pronta.
 - Onde web e celular precisam ser diferentes, crie `nome.web.tsx` ao lado de `nome.tsx`. Não force a mesma tela nos dois.
 - As pastas `ios/` e `android/` são geradas: nunca crie nem edite à mão. Configure pelo `app.json`.
 - O Expo Go só tem os módulos nativos que vêm com ele. Uma biblioteca com código nativo próprio exige um development build.
+- **Toda página tem título e descrição.** A rota declara um `page` e exporta `generateMetadata = () => pageMetadata(page)`, que o build grava no HTML; dentro da tela, `<PageHead title={page.title} />` atualiza o título da aba na navegação. Os dois vêm de [page-head.tsx](src/components/page-head.tsx). O `Head` sozinho não entra no HTML estático do SDK 58.
 
 ## Supabase
 

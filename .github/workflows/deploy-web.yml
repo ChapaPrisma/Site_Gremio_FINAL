@@ -25,7 +25,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx expo export -p web
+      - run: npm run build:web
         env:
           # Chave publicável: não é segredo, mas fica nas variáveis do repositório, e não no código.
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
