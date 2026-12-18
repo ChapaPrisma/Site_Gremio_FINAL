@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
+- Todo PR passa a ser conferido num navegador antes do merge: erros, página 404, título de cada página e nada passando da tela no celular, com prints das páginas (#17)
 - Títulos de página não quebram mais no meio da palavra em celular pequeno (#16)
 - Página própria para endereços que não existem, e título e descrição em cada página, para buscadores e para a prévia de links compartilhados (#15)
 - Toda mudança passa a entrar por pull request, inclusive as muito pequenas, como já exige a regra do GitHub (#14)

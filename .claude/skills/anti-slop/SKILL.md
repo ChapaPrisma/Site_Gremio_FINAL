@@ -62,12 +62,11 @@ Esses exemplos são padrões a evitar; não suponha que eles ainda estão no sit
 
 ## 3. Verificações concretas
 
-1. Sirva o site localmente, em segundo plano (`npx expo start --web`, ou `npx expo export -p web` seguido de `npx expo serve`), e abra a página. Não emule "reduzir movimento": isso desliga as animações e esconde o problema.
-2. Em cada largura (375, 1024 e 1440 px), rode no console:
+1. Sirva o site localmente, em segundo plano (`npm run build:web` seguido de `node scripts/serve-pages.mjs`, que abre em `http://localhost:4173/Site_Gremio_FINAL/`; ou `npx expo start --web`), e abra a página. Não emule "reduzir movimento": isso desliga as animações e esconde o problema.
+2. Rode `npm run test:web`. Ele confere, em 375, 1024 e 1440 px, se algum elemento passa da borda direita da tela (rolagem horizontal ou conteúdo cortado) e salva prints em `screenshots/web/`. Falha nessa checagem → `[bug]`. Olhe os prints. Para conferir à mão no console, use os elementos, e não o `document`, porque no React Native Web quem rola é um elemento interno:
    ```js
-   document.documentElement.scrollWidth > innerWidth
+   [...document.querySelectorAll('#root *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)
    ```
-   `true` = rolagem horizontal → `[bug]`.
 3. Recarregue a página e, antes de rolar, liste o que está invisível na tela:
    ```js
    [...document.querySelectorAll('#root *')].filter(e => getComputedStyle(e).opacity === '0' && e.getBoundingClientRect().top < innerHeight)
