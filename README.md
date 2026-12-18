@@ -8,7 +8,7 @@ Site do Grêmio Politécnico da USP.
 
 | Gestão | Responsáveis | Contato |
 |---|---|---|
-| *Prisma* | *Diretoria de TECH* | *11941122488* |
+| *Prisma* | *Diretoria de TECH* | *chapa.poli.prisma@gmail.com* |
 
 ### Serviços e acessos
 
