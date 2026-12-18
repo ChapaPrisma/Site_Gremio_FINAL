@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
+- Cardápio dos bandejões Central, Física, Químicas e Prefeitura, buscado da USP a cada 3 horas, com cópia no aparelho para abrir sem internet (#20)
 - Checklist de entrega no template de PR e lista das skills e plugins aprovados para o projeto, com o passo a passo para aprovar um novo (#18)
 - Todo PR passa a ser conferido num navegador antes do merge: erros, página 404, título de cada página e nada passando da tela no celular, com prints das páginas (#17)
 - Títulos de página não quebram mais no meio da palavra em celular pequeno (#16)
