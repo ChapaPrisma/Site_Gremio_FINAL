@@ -97,4 +97,4 @@ docs/design/                       guias de design, como o da skill anti-slop
 
 ## Como contribuir
 
-Leia o [CONTRIBUTING.md](CONTRIBUTING.md). Em resumo: toda mudança que não seja muito pequena entra por pull request, com um resumo que qualquer dev entenda sem ler o código, e com uma linha no changelog.
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md). Em resumo: toda mudança entra por pull request, com um resumo que qualquer dev entenda sem ler o código, e com uma linha no changelog.
