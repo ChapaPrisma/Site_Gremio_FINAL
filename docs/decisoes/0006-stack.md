@@ -38,4 +38,4 @@ Antes de decidir, uma prova de conceito ([PR #8](https://github.com/ChapaPrisma/
 - O Expo muda bastante a cada versão. Código e configuração seguem a documentação da versão instalada, e não a memória: na prova de conceito, um arquivo escrito de memória tirou o JavaScript do site.
 - O GitHub Pages não dá prévia por PR. Se isso fizer falta, ou quando houver domínio próprio, a hospedagem deve ser revista.
 - O plano gratuito do Supabase pausa o projeto depois de uma semana sem uso.
-- O app ainda não foi testado num celular pela equipe.
+- O app foi testado num celular pela equipe em 2026-12-18, depois da decisão.
