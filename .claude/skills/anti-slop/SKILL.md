@@ -20,12 +20,12 @@ Passe por cada categoria. Para cada problema, anote: tag, local (arquivo + seç�
 - Mais de 2 grades de cards na página?
 - Cards numerados (1, 2, 3, 4)?
 - Cards com vários links que levam ao mesmo lugar? Basta um.
-- O mesmo bloco de links foi repetido à mão em mais de uma seção? (índice, trilha e mapa do rodapé vindos do registro estão ok)
+- O mesmo bloco de links foi repetido à mão em mais de uma seção? (a navegação dos arquivos de abas está ok)
 
 ### Visual
-- Alguma cor, fonte, sombra ou arredondamento fora de `assets/css/tokens.css`?
+- Alguma cor, fonte, espaçamento ou arredondamento fora de `src/constants/theme.ts`?
 - Sombra e animação de hover coerentes entre elementos do mesmo tipo?
-- Indicadores decorativos que sugerem estado falso (bolinha ou cor sem significado)? O estado real do registro (`no-ar`, `em-construcao`) está ok.
+- Indicadores decorativos que sugerem estado falso (bolinha ou cor sem significado)? Um estado real, vindo dos dados, está ok.
 - Card com espaço vazio grande entre o texto e o botão?
 
 ### Animação
@@ -62,7 +62,7 @@ Esses exemplos são padrões a evitar; não suponha que eles ainda estão no sit
 
 ## 3. Verificações concretas
 
-1. Sirva o site localmente, em segundo plano (`python -m http.server 8000`), e abra a página. Não emule "reduzir movimento": isso desliga as animações e esconde o problema.
+1. Sirva o site localmente, em segundo plano (`npx expo start --web`, ou `npx expo export -p web` seguido de `npx expo serve`), e abra a página. Não emule "reduzir movimento": isso desliga as animações e esconde o problema.
 2. Em cada largura (375, 1024 e 1440 px), rode no console:
    ```js
    document.documentElement.scrollWidth > innerWidth
@@ -70,12 +70,14 @@ Esses exemplos são padrões a evitar; não suponha que eles ainda estão no sit
    `true` = rolagem horizontal → `[bug]`.
 3. Recarregue a página e, antes de rolar, liste o que está invisível na tela:
    ```js
-   [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).opacity === '0' && e.getBoundingClientRect().top < innerHeight)
+   [...document.querySelectorAll('#root *')].filter(e => getComputedStyle(e).opacity === '0' && e.getBoundingClientRect().top < innerHeight)
    ```
    Algo com texto nessa lista, ainda invisível após 1 s → `[bug]`.
 4. Pegue o texto da página (`document.body.innerText`) e procure números e frases repetidos.
 
-Se não for possível abrir um navegador, faça a revisão pelo código (HTML/CSS) e diga quais verificações ficaram sem rodar.
+5. No celular (Expo Go), confira se algum texto ou botão fica cortado numa tela pequena.
+
+Se não for possível abrir um navegador ou um celular, faça a revisão pelo código (componentes e estilos) e diga quais verificações ficaram sem rodar.
 
 ## 4. Saída
 
@@ -90,6 +92,6 @@ Liste os problemas assim:
 
 Depois:
 - **Corrija** os `[bug]` e `[IA]` no que esta tarefa criou ou alterou.
-- Problemas que já existiam antes, ou em arquivos gerados (ex.: `fuja-provas-gerado.css`, páginas das matérias P2/P3), vão para a lista do usuário, sem editar.
+- Problemas que já existiam antes, ou em arquivos gerados (`dist/`, `ios/`, `android/`), vão para a lista do usuário, sem editar.
 - **Liste para o usuário decidir** os `[UX]` e `[conteúdo]` (mudam o que a página diz ou faz).
 - Se uma correção conflitar com um pedido explícito do usuário, siga o pedido e avise.
