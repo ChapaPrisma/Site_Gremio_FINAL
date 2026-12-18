@@ -63,7 +63,7 @@ npx expo lint
 
 ## Publicar
 
-- **Site:** todo merge na `main` dispara o GitHub Actions ([.github/workflows/deploy-web.yml](.github/workflows/deploy-web.yml)), que gera o site com `npx expo export -p web` e publica no GitHub Pages. A URL e a chave publicável do Supabase vêm das variáveis do repositório (Settings > Secrets and variables > Actions > Variables).
+- **Site:** todo merge na `main` dispara o GitHub Actions ([.github/workflows/deploy-web.yml](.github/workflows/deploy-web.yml)), que gera o site com `npm run build:web` (o export do Expo mais um ajuste para o GitHub Pages, como a página 404) e publica no GitHub Pages. A URL e a chave publicável do Supabase vêm das variáveis do repositório (Settings > Secrets and variables > Actions > Variables).
 - **Apps:** ainda não publicados. Serão compilados pelo EAS (ver [docs/app.md](docs/app.md)).
 - **Banco de dados:** toda mudança é uma migração em `supabase/migrations/`, aplicada no Supabase e versionada aqui.
 
@@ -76,6 +76,7 @@ src/lib/                           acesso a dados e lógica que site e app compa
 src/constants/theme.ts             cores, fontes e espaçamentos (tokens)
 assets/                            ícones e imagens
 supabase/migrations/               o SQL de cada mudança no banco, em ordem
+scripts/                           scripts do build, como o ajuste da pasta dist/ para o GitHub Pages
 .github/workflows/                 publicação do site
 README.md                          este arquivo
 CLAUDE.md                          instruções para agentes de IA

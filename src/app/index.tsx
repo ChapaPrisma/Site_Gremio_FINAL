@@ -1,11 +1,20 @@
 import { Link } from 'expo-router';
 
+import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+
+const page: PageInfo = {
+  description:
+    'Site do Grêmio Politécnico da USP, em construção. O mesmo código vai gerar os apps de iOS e Android.',
+};
+
+export const generateMetadata = () => pageMetadata(page);
 
 export default function HomeScreen() {
   return (
     <Screen>
+      <PageHead />
       <ThemedText type="title" role="heading" aria-level={1}>
         Site do Grêmio Politécnico
       </ThemedText>

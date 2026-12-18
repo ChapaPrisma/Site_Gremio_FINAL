@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { fetchFeatureGroups, type FeatureGroup } from '@/lib/features';
 
+const page: PageInfo = {
+  title: 'Funcionalidades',
+  description:
+    'O que o site e o app do Grêmio Politécnico devem ter, agrupado pelo que cada item exige.',
+};
+
+export const generateMetadata = () => pageMetadata(page);
+
 type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; groups: FeatureGroup[] };
+  { status: 'loading' } | { status: 'error' } | { status: 'ready'; groups: FeatureGroup[] };
 
 export default function FeaturesScreen() {
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -26,6 +33,7 @@ export default function FeaturesScreen() {
 
   return (
     <Screen>
+      <PageHead title={page.title} />
       <ThemedText type="title" role="heading" aria-level={1}>
         Funcionalidades
       </ThemedText>
