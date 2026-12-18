@@ -55,6 +55,7 @@ As regras completas estão no [CONTRIBUTING.md](CONTRIBUTING.md). As que mais im
 - Em **Decisões**, marque *(decidido por humano)* só o que o usuário decidiu. Não marque as suas próprias escolhas.
 - Todo PR com efeito visível ou relevante para quem mantém o projeto adiciona uma linha ao CHANGELOG.md, sob a data do merge.
 - Não faça merge sem o usuário pedir.
+- Só use skills e plugins da [lista aprovada](docs/skills-aprovadas.md). Não instale nenhum fora dela; se um parecer útil, proponha ao usuário e registre-o lá depois de lê-lo.
 
 ## Explicar o backend
 

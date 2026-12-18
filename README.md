@@ -92,6 +92,7 @@ docs/app.md                        a transição do site para app: princípios e
 docs/seguranca/                    cuidados de segurança, como o login com Google
 docs/decisoes/                     registro de decisões: o que foi decidido e por quê
 docs/design/                       guias de design, como o da skill anti-slop
+docs/skills-aprovadas.md           as skills e plugins de agente que podem ser usados, e como aprovar um novo
 .claude/skills/                    skills do Claude Code do projeto (ver docs/design/anti-slop.md)
 .github/pull_request_template.md   o resumo que todo pull request preenche
 ```
