@@ -6,7 +6,7 @@ Todo PR que mexe numa funcionalidade atualiza a linha dela no [tracker](#tracker
 
 ## Formas de fazer o app
 
-Ainda não definida. A escolha pesa na tecnologia do site, então convém decidir as duas juntas.
+**Escolhida: nativo multiplataforma, com Expo (React Native)**, no mesmo código do site ([decisão 0006](decisoes/0006-stack.md)). A tabela abaixo fica como registro das opções.
 
 Como o app terá versão para iOS e Android, **o PWA sozinho não basta**: a App Store não publica PWA. Ele pode servir como etapa intermediária. Sobram a casca nativa e o nativo multiplataforma, e os dois geram as duas versões a partir de um só código.
 
@@ -69,7 +69,7 @@ As duas contas devem ficar numa **conta institucional do Grêmio**, como o Googl
 | Decisão | Opções | Definido |
 |---|---|---|
 | Plataformas | iOS / Android | iOS e Android |
-| Forma do app | Casca nativa / nativo multiplataforma (PWA só como etapa intermediária) | |
+| Forma do app | Casca nativa / nativo multiplataforma (PWA só como etapa intermediária) | Nativo multiplataforma, com Expo (React Native), no mesmo código do site |
 | Quando começar o app | | |
 | O que entra na primeira versão do app | | |
 | Contas nas lojas | Quem paga e quem administra | |

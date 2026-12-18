@@ -2,6 +2,10 @@
 
 O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
 
+## 2026-12-18
+
+- Primeira versão do site no ar, em Expo com Supabase: um código só para site e apps, com publicação automática a cada merge (#9)
+
 ## 2026-12-17
 
 - Guia para instalar e usar a skill anti-slop junto com as regras de design do CLAUDE.md (#7)

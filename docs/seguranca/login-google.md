@@ -2,7 +2,7 @@
 
 O usuário entra com a conta Google dele e o nosso app nunca vê a senha. Isso elimina boa parte do risco, mas não todo: as credenciais do app, a sessão e as permissões continuam sendo responsabilidade nossa.
 
-> Este documento não depende de tecnologia. Ainda falta definir a stack e a ferramenta de login (ver "Decisões em aberto").
+> A parte geral deste documento não depende de tecnologia. No projeto, a stack é Expo com Supabase Auth ([decisão 0006](../decisoes/0006-stack.md)).
 
 ## Os 5 que não podem falhar
 
@@ -166,8 +166,8 @@ O cookie vale para o site. No app, a sessão fica num token em armazenamento seg
 | Decisão | Opções | Definido |
 |---|---|---|
 | Quem pode entrar | Qualquer conta / convidados / só um domínio | Qualquer conta Google; @usp.br vira selo de aluno verificado |
-| Ferramenta de login | Supabase Auth / Firebase Auth / Auth.js / outra | |
-| Tecnologia do front-end | React / Angular / outra | |
+| Ferramenta de login | Supabase Auth / Firebase Auth / Auth.js / outra | Supabase Auth ([decisão 0006](../decisoes/0006-stack.md)) |
+| Tecnologia do front-end | React / Angular / outra | Expo (React Native), para site, iOS e Android |
 | Níveis de acesso | Ex.: usuário e administrador | Papéis por entidade (ver "Papéis") |
 | Quem administra o Google Cloud | Pelo menos 2 pessoas | Conta institucional do Grêmio, com pelo menos 2 administradores |
 | Quem não tem conta Google | Não atender / oferecer outro login | Adiado. Se for preciso, link por e-mail, sem unir contas pelo e-mail automaticamente |
