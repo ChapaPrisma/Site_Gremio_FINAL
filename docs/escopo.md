@@ -6,7 +6,7 @@ Os itens estão agrupados pelo que exigem para funcionar, porque isso define a t
 
 ## Usos principais
 
-O que se espera que traga mais gente, em ordem:
+O que se espera que traga mais gente, em ordem. É uma primeira leitura: a lista e a ordem devem mudar conforme o uso real, e esta seção muda junto.
 
 1. **Cardápio dos bandejões**, sobretudo no app: abrir para ver o que tem em cada bandejão. Pouca gente abriria o site só para isso, porque o Cardápio+ já existe.
 2. **Atlética**: datas, resultados e classificação das modalidades.
@@ -18,7 +18,7 @@ O que se espera que traga mais gente, em ordem:
 
 ## Ordem de implementação
 
-O backend vem primeiro, e as funcionalidades entram **das que têm menos dependências para as que têm mais**. As que quase não dependem de nada são feitas de modo que a tela possa ser refeita por inteiro quando a identidade visual e o design chegarem: os dados e a lógica ficam no backend e em `src/lib/`, e a tela é provisória.
+O backend vem primeiro, e as funcionalidades entram **das que têm menos dependências para as que têm mais**. As que quase não dependem de nada são feitas de modo que a tela possa ser refeita por inteiro quando a identidade visual e o design chegarem: os dados e a lógica ficam no backend e em `src/lib/`, e a tela é provisória. O layout das informações em cada tela também deve mudar.
 
 | Ordem | Funcionalidade | Depende de | Situação |
 |---|---|---|---|
