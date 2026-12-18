@@ -49,6 +49,8 @@ docs/escopo.md                     as funcionalidades pensadas para o site
 docs/app.md                        a transição do site para app: princípios e tracker
 docs/seguranca/                    cuidados de segurança, como o login com Google
 docs/decisoes/                     registro de decisões: o que foi decidido e por quê
+docs/design/                       guias de design, como o da skill anti-slop
+.claude/skills/                    skills do Claude Code do projeto (ver docs/design/anti-slop.md)
 .github/pull_request_template.md   o resumo que todo pull request preenche
 ```
 
