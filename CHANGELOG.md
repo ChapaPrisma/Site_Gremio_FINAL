@@ -4,7 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-18
 
-- Primeira versão do site no ar, em Expo com Supabase: um código só para site e apps, com publicação automática a cada merge (#PR)
+- Primeira versão do site no ar, em Expo com Supabase: um código só para site e apps, com publicação automática a cada merge (#9)
 
 ## 2026-12-17
 
