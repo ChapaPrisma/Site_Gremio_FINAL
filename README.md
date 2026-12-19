@@ -90,6 +90,7 @@ CHANGELOG.md                       o que mudou no site, por data
 docs/escopo.md                     as funcionalidades pensadas para o site
 docs/app.md                        a transição do site para app: princípios e tracker
 docs/backend.md                    o que existe no Supabase, de onde vêm os dados e como conferir
+docs/pontos-de-falha.md            o que pode quebrar quando algo muda, e por onde começar a investigar
 docs/seguranca/                    cuidados de segurança, como o login com Google
 docs/decisoes/                     registro de decisões: o que foi decidido e por quê
 docs/design/                       guias de design, como o da skill anti-slop
