@@ -27,6 +27,8 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | O `tsc` diz que uma rota "não é atribuível" | [Expo e Expo Router](#expo-e-expo-router) (rotas tipadas) |
 | O Expo Go no celular se recusa a abrir o projeto | [Expo Go e celular](#expo-go-e-celular) |
 | O teste de "nada passa da borda" ou de "palavra partida" falha | Mudança de layout ou de fonte. Veja os prints no artefato do CI |
+| Uma página do guia some, ou o build falha ao gerar as páginas do guia | [Páginas de conteúdo](#páginas-de-conteúdo) |
+| Um link ou uma formatação num texto do guia aparece como texto puro | [Páginas de conteúdo](#páginas-de-conteúdo) (Markdown fora do aceito) |
 | O Supabase CLI tenta recriar tabelas que já existem | [Plataforma Supabase](#plataforma-supabase) (nomes das migrações) |
 
 ## Por peça
@@ -114,6 +116,19 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - `.gte('menus.date', hoje)` filtra os cardápios **dentro** de cada restaurante: um restaurante sem cardápio continua vindo, com a lista vazia. Uma mudança nesse comportamento faria restaurantes sumirem da tela.
 
 **Por onde começar:** o teste do cardápio em [e2e/web.spec.ts](../e2e/web.spec.ts). No navegador, a aba Rede mostra o pedido a `/rest/v1/restaurants` e a resposta.
+
+### Páginas de conteúdo
+
+**Do que depende:** da tabela `public.pages`, do leitor de Markdown próprio ([src/lib/markdown.ts](../src/lib/markdown.ts)) e, no build do site, de `generateStaticParams` e `generateMetadata` em [src/app/guide/[slug].tsx](../src/app/guide/[slug].tsx), que buscam as páginas no Supabase.
+
+**O que pode mudar e quebrar:**
+
+- **O build depende do banco.** Com o Supabase fora do ar ou pausado, o build do site falha ao listar as páginas.
+- **Página nova sem HTML próprio.** Ela abre normalmente, mas até o build seguinte o endereço responde com o código 404, e buscadores não a encontram. Rodar o fluxo de publicação de novo (*Actions* > deploy-web > *Run workflow*) resolve.
+- **Markdown fora do subconjunto.** Tabelas, imagens, listas numeradas e links com endereço que não seja `https://`, `mailto:` ou `/rota` aparecem como texto. Isso é de propósito, para um texto no banco não rodar código no site. Para aceitar mais, mude `src/lib/markdown.ts` e os testes em `e2e/markdown.spec.ts`.
+- **Mudança de Expo Router.** O build hoje espera `generateStaticParams` assíncrono e passa os parâmetros da rota para `generateMetadata(request, params)`. Se isso mudar, os testes do guia falham.
+
+**Por onde começar:** `npx playwright test -g "guia|markdown"` e a consulta da árvore do guia em [backend.md](backend.md#páginas-de-conteúdo).
 
 ### Expo e Expo Router
 

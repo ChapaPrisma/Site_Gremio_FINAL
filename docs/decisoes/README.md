@@ -19,6 +19,7 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 | [0005](0005-site-vira-app.md) | O site vai virar um app | 2026-12-17 | Em vigor |
 | [0006](0006-stack.md) | Stack: Expo (React Native) e Supabase, num código só para site e apps | 2026-12-18 | Em vigor |
 | [0007](0007-tudo-por-pr.md) | Toda mudança entra por pull request, sem exceção | 2026-12-18 | Em vigor |
+| [0008](0008-conteudo-no-banco.md) | Textos das páginas de conteúdo ficam no banco, em Markdown | 2026-12-18 | Em vigor |
 
 ## Modelo
 

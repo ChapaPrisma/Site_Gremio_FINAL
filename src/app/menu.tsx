@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
@@ -6,13 +6,13 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useCachedData } from '@/hooks/use-cached-data';
 import {
   fetchWeekMenus,
   readCachedWeekMenus,
   todayInSaoPaulo,
   type Meal,
   type RestaurantDay,
-  type WeekMenus,
 } from '@/lib/menus';
 
 // Tela provisória: mostra tudo o que o backend entrega, sem identidade visual.
@@ -27,38 +27,11 @@ export const generateMetadata = () => pageMetadata(page);
 
 const mealNames: Record<Meal, string> = { lunch: 'Almoço', dinner: 'Jantar' };
 
-type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; week: WeekMenus; offline: boolean };
-
 export default function MenuScreen() {
-  const [state, setState] = useState<State>({ status: 'loading' });
+  const state = useCachedData(fetchWeekMenus, readCachedWeekMenus);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    let fresh = false;
-    // Mostra a cópia guardada na hora e troca pela versão do banco quando ela chega.
-    readCachedWeekMenus().then((cached) => {
-      if (active && !fresh && cached) setState({ status: 'ready', week: cached, offline: false });
-    });
-    fetchWeekMenus()
-      .then((week) => {
-        fresh = true;
-        if (active) setState({ status: 'ready', week, offline: false });
-      })
-      .catch(async () => {
-        const cached = await readCachedWeekMenus();
-        if (!active) return;
-        setState(cached ? { status: 'ready', week: cached, offline: true } : { status: 'error' });
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const days = state.status === 'ready' ? state.week.days : [];
+  const days = state.status === 'ready' ? state.data.days : [];
   const day = days.find((item) => item.date === selectedDate) ?? days[0];
 
   return (
@@ -108,9 +81,9 @@ export default function MenuScreen() {
         <RestaurantMenu key={restaurant.restaurantId} restaurant={restaurant} />
       ))}
 
-      {state.status === 'ready' && state.week.checkedAt && (
+      {state.status === 'ready' && state.data.checkedAt && (
         <ThemedText type="small" themeColor="textSecondary">
-          Conferido na USP em {formatDateTime(state.week.checkedAt)}.
+          Conferido na USP em {formatDateTime(state.data.checkedAt)}.
         </ThemedText>
       )}
     </Screen>

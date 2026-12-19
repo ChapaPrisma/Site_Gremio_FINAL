@@ -13,6 +13,16 @@ const pages = [
     title: 'Funcionalidades · Grêmio Politécnico',
   },
   { path: 'about', name: 'sobre', h1: 'Sobre', title: 'Sobre · Grêmio Politécnico' },
+  { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
+  // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
+  // título e descrição, e nenhum h1.
+  {
+    path: 'guide/bandejoes',
+    name: 'guia-bandejoes',
+    h1: 'Bandejões',
+    title: 'Bandejões · Grêmio Politécnico',
+    h1InStaticHtml: false,
+  },
 ];
 
 // Larguras da regra 9 do CLAUDE.md: celular pequeno, notebook e monitor.
@@ -68,14 +78,14 @@ function wordsSplitAcrossLines(page: Page) {
 
 for (const info of pages) {
   test.describe(`página ${info.name}`, () => {
-    test('HTML estático tem idioma, título, descrição e um h1', async ({ request }) => {
+    test('HTML estático tem idioma, título, descrição e o h1 esperado', async ({ request }) => {
       const response = await request.get(info.path);
       expect(response.status()).toBe(200);
       const html = await response.text();
       expect(html).toContain('<html lang="pt-BR"');
       expect(html).toContain(`<title>${info.title}</title>`);
       expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/);
-      expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(1);
+      expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(info.h1InStaticHtml === false ? 0 : 1);
     });
 
     for (const width of widths) {
@@ -134,6 +144,36 @@ test('cardápio: sem internet, mostra a cópia guardada', async ({ page, context
     timeout: 15_000,
   });
   await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+});
+
+test('guia: do primeiro nível até uma página, com links e volta', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('guide');
+  await page.getByRole('link', { name: 'Guia do ingressante' }).click();
+  await expect(page).toHaveURL(/\/guide\/ingressante$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia do ingressante' })).toBeVisible();
+  await expect(page).toHaveTitle('Guia do ingressante · Grêmio Politécnico');
+
+  await page.getByRole('link', { name: 'Bandejões' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Bandejões' })).toBeVisible();
+  // O Markdown vira seções, lista e links.
+  await expect(page.getByRole('heading', { level: 2, name: 'Onde ficam' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Central' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cardápio', exact: true }).last()).toHaveAttribute(
+    'href',
+    /\/Site_Gremio_FINAL\/menu$/,
+  );
+
+  await page.getByRole('link', { name: '← Guia do ingressante' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia do ingressante' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('guia: página que não existe avisa e leva ao guia', async ({ page }) => {
+  await page.goto('guide/pagina-que-nao-existe');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
+  ).toBeVisible();
 });
 
 test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {

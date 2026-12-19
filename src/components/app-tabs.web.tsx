@@ -26,6 +26,9 @@ export default function AppTabs() {
           <TabTrigger name="menu" href="/menu" asChild>
             <NavLink>Cardápio</NavLink>
           </TabTrigger>
+          <TabTrigger name="guide" href="/guide" asChild>
+            <NavLink>Guia</NavLink>
+          </TabTrigger>
           <TabTrigger name="features" href="/features" asChild>
             <NavLink>Funcionalidades</NavLink>
           </TabTrigger>
