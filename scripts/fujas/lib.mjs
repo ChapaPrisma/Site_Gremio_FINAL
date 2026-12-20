@@ -1,28 +1,28 @@
 // Peças comuns aos scripts do Fuja: ler o Markdown de um arquivo, extrair o texto do PDF e
 // reduzir os dois a uma contagem de letras e números que dá para comparar.
 // O padrão do Markdown está em docs/fujas.md.
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 /** Separa o cabeçalho (front matter) do corpo. O cabeçalho é YAML simples: chave: valor, listas em [a, b]. */
 export function parseMarkdown(source) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n/);
-  if (!match) throw new Error("falta o cabeçalho entre --- e ---");
+  if (!match) throw new Error('falta o cabeçalho entre --- e ---');
   const meta = {};
-  for (const line of match[1].split("\n")) {
+  for (const line of match[1].split('\n')) {
     const kv = line.match(/^([a-z_]+):\s*(.*)$/);
     if (!kv) continue;
     let value = kv[2].trim();
-    if (value.startsWith("["))
+    if (value.startsWith('['))
       value = value
         .slice(1, -1)
-        .split(",")
+        .split(',')
         .map((v) => v.trim())
         .filter(Boolean);
     else if (/^".*"$/.test(value)) value = value.slice(1, -1);
-    else if (value === "true" || value === "false") value = value === "true";
+    else if (value === 'true' || value === 'false') value = value === 'true';
     else if (/^\d+$/.test(value)) value = Number(value);
-    else if (value === "null") value = null;
+    else if (value === 'null') value = null;
     meta[kv[1]] = value;
   }
   return { meta, body: source.slice(match[0].length) };
@@ -30,11 +30,11 @@ export function parseMarkdown(source) {
 
 /** Texto do PDF, uma string por página. Precisa do pdftotext (poppler) no PATH. */
 export function pdfPages(pdfPath) {
-  const text = execFileSync("pdftotext", ["-enc", "UTF-8", pdfPath, "-"], {
+  const text = execFileSync('pdftotext', ['-enc', 'UTF-8', pdfPath, '-'], {
     maxBuffer: 64 * 1024 * 1024,
-  }).toString("utf8");
-  const pages = text.replace(/\r\n/g, "\n").split("\f");
-  if (pages.at(-1).trim() === "") pages.pop();
+  }).toString('utf8');
+  const pages = text.replace(/\r\n/g, '\n').split('\f');
+  if (pages.at(-1).trim() === '') pages.pop();
   return pages;
 }
 
@@ -52,26 +52,26 @@ const PDF_BOILERPLATE = [
 
 /** Texto do PDF sem o que é do modelo (marca, rodapé, créditos). `firstPageTitle` também sai da página 1. */
 export function cleanPdfText(pages, { firstPageTitle, codigo } = {}) {
-  let text = pages.join("\n");
+  let text = pages.join('\n');
   // Linhas de cabeçalho começam pelo código da disciplina ("4323204 · P3 2024 · RESOLUÇÃO", às vezes
   // com as letras espaçadas); quando o nome do bloco é longo, o fim ("· RESOLUÇÃO") cai na linha de baixo.
   // A palavra PRISMA, do lado, às vezes sai embaralhada com o código ("PRISM4A323204·P3BLOCO").
   // A palavra PRISMA, do lado, às vezes sai intercalada com o código ("P4R3I S2 3M2A0 4 · P3 BLOCO"):
   // tira as letras P, R, I, S, M, A, nessa ordem, do trecho antes do primeiro "·".
   const squash = (line) => {
-    const sq = line.replace(/\s/g, "");
-    const dot = sq.indexOf("·");
+    const sq = line.replace(/\s/g, '');
+    const dot = sq.indexOf('·');
     if (dot < 0) return sq;
-    let head = "";
+    let head = '';
     let k = 0;
     for (const ch of sq.slice(0, dot)) {
-      if (k < 6 && ch === "PRISMA"[k]) k++;
+      if (k < 6 && ch === 'PRISMA'[k]) k++;
       else head += ch;
     }
     return k === 6 || k === 0 ? head + sq.slice(dot) : sq;
   };
   const isHeader = (line) => codigo && squash(line).startsWith(`${codigo}·`);
-  const lines = text.split("\n");
+  const lines = text.split('\n');
   const kept = [];
   for (let i = 0; i < lines.length; i++) {
     if (!isHeader(lines[i])) {
@@ -79,172 +79,163 @@ export function cleanPdfText(pages, { firstPageTitle, codigo } = {}) {
       continue;
     }
     // Continuação do cabeçalho na linha seguinte: maiúsculas terminando em "· RESOLUÇÃO" ou "· ENUNCIADO".
-    const next = lines[i + 1] ?? "";
-    if (
-      /(^|·)(RESOLUÇÃO|ENUNCIADO)$/.test(next.replace(/\s/g, "")) &&
-      next === next.toUpperCase()
-    )
+    const next = lines[i + 1] ?? '';
+    if (/(^|·)(RESOLUÇÃO|ENUNCIADO)$/.test(next.replace(/\s/g, '')) && next === next.toUpperCase())
       i++;
   }
-  text = kept.join("\n");
-  if (firstPageTitle)
-    text = text.replace(
-      new RegExp(`^${escapeRegExp(firstPageTitle)}$`, "m"),
-      "",
-    );
-  for (const re of PDF_BOILERPLATE) text = text.replace(re, "");
+  text = kept.join('\n');
+  if (firstPageTitle) text = text.replace(new RegExp(`^${escapeRegExp(firstPageTitle)}$`, 'm'), '');
+  for (const re of PDF_BOILERPLATE) text = text.replace(re, '');
   // O número grande antes de "Questão N" é decoração.
-  text = text.replace(/^(\d+) (Questão \1)\b/gm, "$2");
-  return text.replace(/­/g, ""); // hífen opcional de quebra de linha
+  text = text.replace(/^(\d+) (Questão \1)\b/gm, '$2');
+  return text.replace(/­/g, ''); // hífen opcional de quebra de linha
 }
 
 const GREEK = {
-  alpha: "α",
-  beta: "β",
-  gamma: "γ",
-  delta: "δ",
-  epsilon: "ε",
-  varepsilon: "ε",
-  zeta: "ζ",
-  eta: "η",
-  theta: "θ",
-  vartheta: "θ",
-  iota: "ι",
-  kappa: "κ",
-  lambda: "λ",
-  mu: "μ",
-  nu: "ν",
-  xi: "ξ",
-  pi: "π",
-  rho: "ρ",
-  varrho: "ρ",
-  sigma: "σ",
-  tau: "τ",
-  upsilon: "υ",
-  phi: "φ",
-  varphi: "φ",
-  chi: "χ",
-  psi: "ψ",
-  omega: "ω",
-  Gamma: "Γ",
-  Delta: "Δ",
-  Theta: "Θ",
-  Lambda: "Λ",
-  Xi: "Ξ",
-  Pi: "Π",
-  Sigma: "Σ",
-  Phi: "Φ",
-  Psi: "Ψ",
-  Omega: "Ω",
-  hbar: "ℏ",
-  ell: "ℓ",
-  partial: "∂",
-  nabla: "∇",
+  alpha: 'α',
+  beta: 'β',
+  gamma: 'γ',
+  delta: 'δ',
+  epsilon: 'ε',
+  varepsilon: 'ε',
+  zeta: 'ζ',
+  eta: 'η',
+  theta: 'θ',
+  vartheta: 'θ',
+  iota: 'ι',
+  kappa: 'κ',
+  lambda: 'λ',
+  mu: 'μ',
+  nu: 'ν',
+  xi: 'ξ',
+  pi: 'π',
+  rho: 'ρ',
+  varrho: 'ρ',
+  sigma: 'σ',
+  tau: 'τ',
+  upsilon: 'υ',
+  phi: 'φ',
+  varphi: 'φ',
+  chi: 'χ',
+  psi: 'ψ',
+  omega: 'ω',
+  Gamma: 'Γ',
+  Delta: 'Δ',
+  Theta: 'Θ',
+  Lambda: 'Λ',
+  Xi: 'Ξ',
+  Pi: 'Π',
+  Sigma: 'Σ',
+  Phi: 'Φ',
+  Psi: 'Ψ',
+  Omega: 'Ω',
+  hbar: 'ℏ',
+  ell: 'ℓ',
+  partial: '∂',
+  nabla: '∇',
 };
 // Comandos cujo nome aparece escrito no PDF (cos, sen, exp...).
 const NAMED = [
-  "arccos",
-  "arcsin",
-  "arctan",
-  "cos",
-  "sin",
-  "tan",
-  "cot",
-  "sec",
-  "csc",
-  "cosh",
-  "sinh",
-  "tanh",
-  "exp",
-  "ln",
-  "log",
-  "lim",
-  "max",
-  "min",
-  "det",
-  "dim",
-  "ker",
-  "deg",
-  "sup",
-  "inf",
-  "arg",
-  "Re",
-  "Im",
+  'arccos',
+  'arcsin',
+  'arctan',
+  'cos',
+  'sin',
+  'tan',
+  'cot',
+  'sec',
+  'csc',
+  'cosh',
+  'sinh',
+  'tanh',
+  'exp',
+  'ln',
+  'log',
+  'lim',
+  'max',
+  'min',
+  'det',
+  'dim',
+  'ker',
+  'deg',
+  'sup',
+  'inf',
+  'arg',
+  'Re',
+  'Im',
 ];
 // Comandos que viram um símbolo impresso.
 const SYMBOL_COMMANDS = {
-  le: "≤",
-  leq: "≤",
-  ge: "≥",
-  geq: "≥",
-  ne: "≠",
-  neq: "≠",
-  approx: "≈",
-  sqrt: "√",
-  int: "∫",
-  iint: "∬",
-  oint: "∮",
-  sum: "∑",
-  prod: "∏",
-  infty: "∞",
-  Rightarrow: "⇒",
-  implies: "⇒",
-  Leftrightarrow: "⇔",
-  iff: "⇔",
-  to: "→",
-  rightarrow: "→",
-  leftarrow: "←",
-  mapsto: "↦",
-  langle: "⟨",
-  rangle: "⟩",
-  cdot: "⋅",
-  times: "×",
-  pm: "±",
-  mp: "∓",
-  perp: "⟂",
-  parallel: "∥",
-  in: "∈",
-  notin: "∉",
-  subset: "⊂",
-  subseteq: "⊆",
-  cup: "∪",
-  cap: "∩",
-  forall: "∀",
-  exists: "∃",
-  neg: "¬",
-  land: "∧",
-  lor: "∨",
-  oplus: "⊕",
-  circ: "∘",
-  degree: "°",
-  mid: "|",
-  vert: "|",
-  lvert: "|",
-  rvert: "|",
-  Vert: "‖",
-  lVert: "‖",
-  rVert: "‖",
-  equiv: "≡",
-  propto: "∝",
-  sim: "∼",
-  cong: "≅",
+  le: '≤',
+  leq: '≤',
+  ge: '≥',
+  geq: '≥',
+  ne: '≠',
+  neq: '≠',
+  approx: '≈',
+  sqrt: '√',
+  int: '∫',
+  iint: '∬',
+  oint: '∮',
+  sum: '∑',
+  prod: '∏',
+  infty: '∞',
+  Rightarrow: '⇒',
+  implies: '⇒',
+  Leftrightarrow: '⇔',
+  iff: '⇔',
+  to: '→',
+  rightarrow: '→',
+  leftarrow: '←',
+  mapsto: '↦',
+  langle: '⟨',
+  rangle: '⟩',
+  cdot: '⋅',
+  times: '×',
+  pm: '±',
+  mp: '∓',
+  perp: '⟂',
+  parallel: '∥',
+  in: '∈',
+  notin: '∉',
+  subset: '⊂',
+  subseteq: '⊆',
+  cup: '∪',
+  cap: '∩',
+  forall: '∀',
+  exists: '∃',
+  neg: '¬',
+  land: '∧',
+  lor: '∨',
+  oplus: '⊕',
+  circ: '∘',
+  degree: '°',
+  mid: '|',
+  vert: '|',
+  lvert: '|',
+  rvert: '|',
+  Vert: '‖',
+  lVert: '‖',
+  rVert: '‖',
+  equiv: '≡',
+  propto: '∝',
+  sim: '∼',
+  cong: '≅',
 };
 // Símbolos que o conferidor conta, além de letras e algarismos: um sinal trocado aparece na diferença.
-export const COUNTED_SYMBOLS = new Set(
-  "−+=<>≤≥≠≈√∫∬∮∑∏∞⇒⇔→←⟨⟩×±∓⟂∥∈∉⊂⊆∪∩∀∃|‖≡∝′″°%",
-);
+export const COUNTED_SYMBOLS = new Set('−+=<>≤≥≠≈√∫∬∮∑∏∞⇒⇔→←⟨⟩×±∓⟂∥∈∉⊂⊆∪∩∀∃|‖≡∝′″°%');
 
 /** LaTeX de uma fórmula reduzido aos caracteres que o PDF mostra (sem a estrutura). */
 export function latexToChars(tex) {
   return tex
     .replace(
       /\\(?:text|mathrm|operatorname|mathbf|mathit|textbf|boldsymbol|mathbb|mathcal)\{([^{}]*)\}/g,
-      " $1 ",
+      ' $1 ',
     )
-    .replace(/\\begin\{array\}\{[a-z|]*\}/g, " ")
-    .replace(/\\(begin|end)\{[a-z*]+\}/g, " ")
-    .replace(/\\%/g, "%")
-    .replace(/\\\|/g, " ‖ ")
+    .replace(/\\begin\{array\}\{[a-z|]*\}/g, ' ')
+    .replace(/\\(begin|end)\{[a-z*]+\}/g, ' ')
+    .replace(/\\%/g, '%')
+    .replace(/\\\|/g, ' ‖ ')
     .replace(/\\([A-Za-z]+)/g, (all, name) =>
       GREEK[name]
         ? ` ${GREEK[name]} `
@@ -252,55 +243,53 @@ export function latexToChars(tex) {
           ? ` ${name} `
           : SYMBOL_COMMANDS[name]
             ? ` ${SYMBOL_COMMANDS[name]} `
-            : " ",
+            : ' ',
     )
-    .replace(/''/g, "″")
-    .replace(/'/g, "′")
-    .replace(/-/g, "−")
-    .replace(/[{}^_&\\$]/g, " ");
+    .replace(/''/g, '″')
+    .replace(/'/g, '′')
+    .replace(/-/g, '−')
+    .replace(/[{}^_&\\$]/g, ' ');
 }
 
 /** Corpo do Markdown reduzido ao texto que deve aparecer no PDF. */
 export function markdownToText(body) {
   const prose = body
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/^# .*$/m, " ") // o título do arquivo é montado a partir do cabeçalho do PDF
-    .replace(/^## Origem$/gm, " ")
-    .replace(/^### Enunciado$/gm, " ")
-    .replace(/\*\*Tópicos:\*\*/g, " ")
-    .replace(/\*\*Nota do transcritor\.\*\*/g, " N. do T. ")
-    .replace(/\*\*Origem:\*\*/g, " ")
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/^# .*$/m, ' ') // o título do arquivo é montado a partir do cabeçalho do PDF
+    .replace(/^## Origem$/gm, ' ')
+    .replace(/^### Enunciado$/gm, ' ')
+    .replace(/\*\*Tópicos:\*\*/g, ' ')
+    .replace(/\*\*Nota do transcritor\.\*\*/g, ' N. do T. ')
+    .replace(/\*\*Origem:\*\*/g, ' ')
     // Figura: a descrição é nossa e não conta; contam só os rótulos e a legenda impressos no PDF,
     // escritos entre aspas depois de "Rótulos:" e "Legenda:".
     .replace(
       /^> \*\*Figura[^\n]*$/gm,
       (line) =>
-        [...line.matchAll(/(?:Rótulos|Legenda): "([^"]*)"/g)]
-          .map((m) => m[1])
-          .join(" ") || " ",
+        [...line.matchAll(/(?:Rótulos|Legenda): "([^"]*)"/g)].map((m) => m[1]).join(' ') || ' ',
     );
   // Fora das fórmulas, tira a marcação do Markdown; dentro, converte o LaTeX.
   return prose
     .split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/)
     .map((part, i) =>
       i % 2
-        ? latexToChars(part.replace(/^\$\$?|\$?\$$/g, ""))
+        ? latexToChars(part.replace(/^\$\$?|\$?\$$/g, ''))
         : part
-            .replace(/\*\*|`/g, " ")
-            .replace(/^#+ /gm, " ")
-            .replace(/^> ?/gm, " ")
-            .replace(/^- /gm, " "),
+            .replace(/\*\*|`/g, ' ')
+            .replace(/^#+ /gm, ' ')
+            .replace(/^> ?/gm, ' ')
+            .replace(/^- /gm, ' '),
     )
-    .join(" ");
+    .join(' ');
 }
 
 /** Normaliza para comparar: letras matemáticas viram letras comuns, tudo minúsculo. */
 function normalize(text) {
   return text
-    .normalize("NFKC")
-    .replace(/ϕ/g, "φ")
-    .replace(/ħ/g, "ℏ")
-    .replace(/(\p{Script=Greek})’/gu, "$1′") // "ψ’" no texto corrido do PDF é derivada
+    .normalize('NFKC')
+    .replace(/ϕ/g, 'φ')
+    .replace(/ħ/g, 'ℏ')
+    .replace(/(\p{Script=Greek})’/gu, '$1′') // "ψ’" no texto corrido do PDF é derivada
     .toLowerCase();
 }
 
@@ -320,11 +309,10 @@ export function wordCounts(text) {
   // "r e s p o s t a" → "resposta": junta 3 ou mais pedaços de 1 ou 2 letras separados por um espaço.
   const collapsed = normalize(text).replace(
     /(?<!\p{L})\p{L}{1,2}(?: \p{L}{1,2}){2,}(?!\p{L})/gu,
-    (m) => m.replace(/ /g, ""),
+    (m) => m.replace(/ /g, ''),
   );
   for (const w of collapsed.match(/[\p{L}ℏ]+/gu) ?? []) {
-    if (w.length >= 3 && /^[a-zà-ÿ]+$/.test(w))
-      counts.set(w, (counts.get(w) ?? 0) + 1);
+    if (w.length >= 3 && /^[a-zà-ÿ]+$/.test(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
   }
   return counts;
 }
@@ -341,18 +329,17 @@ export function diffCounts(a, b) {
   return { onlyA, onlyB };
 }
 
-export const readText = (path) =>
-  readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+export const readText = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 
 function escapeRegExp(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 const words = (text) =>
   text
-    .normalize("NFKC")
+    .normalize('NFKC')
     .toLowerCase()
-    .replace(/\$\$[\s\S]*?\$\$|\$[^$\n]*\$/g, " ")
+    .replace(/\$\$[\s\S]*?\$\$|\$[^$\n]*\$/g, ' ')
     .match(/[a-zà-ÿ]{3,}/g) ?? [];
 
 /** As palavras de `needle` aparecem em ordem em `hay`, com no máximo `gap` palavras entre uma e outra? */
@@ -386,8 +373,7 @@ export function locatePages(snippets, pdfPath) {
     const w = words(snippet);
     for (let take = Math.min(6, w.length); take >= 2; take--) {
       const found = pages.findIndex(
-        (p, i) =>
-          i >= current && inOrder(p, w.slice(0, take), take > 2 ? 4 : 0),
+        (p, i) => i >= current && inOrder(p, w.slice(0, take), take > 2 ? 4 : 0),
       );
       if (found >= 0) {
         current = found;
@@ -404,7 +390,7 @@ export function frontMatter(fields) {
     .filter(([, v]) => v !== undefined)
     .map(
       ([k, v]) =>
-        `${k}: ${Array.isArray(v) ? `[${v.join(", ")}]` : typeof v === "string" && /^\d+$/.test(v) ? `"${v}"` : v}`,
+        `${k}: ${Array.isArray(v) ? `[${v.join(', ')}]` : typeof v === 'string' && /^\d+$/.test(v) ? `"${v}"` : v}`,
     );
-  return `---\n${lines.join("\n")}\n---\n`;
+  return `---\n${lines.join('\n')}\n---\n`;
 }
