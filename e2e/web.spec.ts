@@ -223,7 +223,7 @@ test('endereço inexistente mostra a página 404 própria', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-test('produção sem source maps e sem a página _sitemap do Expo', async ({ request }) => {
+test('produção sem source maps e sem a página _sitemap do Expo', async ({ request, baseURL }) => {
   expect((await request.get('_sitemap')).status()).toBe(404);
 
   // Source map exposto entrega o código-fonte original; o JavaScript não pode apontar para um.
@@ -231,7 +231,7 @@ test('produção sem source maps e sem a página _sitemap do Expo', async ({ req
   const scripts = [...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map((match) => match[1]);
   expect(scripts.length).toBeGreaterThan(0);
   for (const src of scripts) {
-    const js = await (await request.get(new URL(src, 'http://localhost:4173').href)).text();
+    const js = await (await request.get(new URL(src, baseURL).href)).text();
     expect(js, src).not.toContain('sourceMappingURL');
   }
 });
