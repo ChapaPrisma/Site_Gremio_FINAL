@@ -42,7 +42,7 @@ Situação: **não iniciado**, **no site** (feito no site, sem cuidado específi
 | Cardápio dos bandejões | Pronto para app (tela provisória, sem identidade visual) | Feito: dados no backend, lógica em `src/lib/menus.ts` e cópia no aparelho para uso sem internet. Pendente: notificação diária |
 | Situação das salas | Não iniciado | |
 | Ônibus ao vivo | Não iniciado | Atualização em tempo real e localização; cuidado com o consumo de bateria |
-| Páginas de conteúdo (cursos e CAs, tradições, extensão, Minerva, ingressante, recepção, contato, parcerias) | Pronto para app (tela provisória, textos a preencher) | Feito: textos em `public.pages`, lógica em `src/lib/pages.ts` e `src/lib/markdown.ts`, cópia no aparelho para ler sem internet e aba Guia com pilha de telas (gesto de voltar). Pendente: editar pelo app, com login |
+| Páginas de conteúdo (cursos e CAs, tradições, extensão, Minerva, ingressante, recepção, contato, parcerias, O Grêmio e suas páginas, festas, esportes e cultura) | Pronto para app (tela provisória, textos a preencher) | Feito: textos em `public.pages`, lógica em `src/lib/pages.ts` e `src/lib/markdown.ts`, cópia no aparelho para ler sem internet e aba Guia com pilha de telas (gesto de voltar). Pendente: editar pelo app, com login |
 | Fujas | Não iniciado (PDFs no Storage; Markdown em conversão, ver [fujas.md](fujas.md)) | Player do YouTube embutido é mais difícil no app; link para o app do YouTube é a alternativa. PDF abre de outro jeito no celular |
 | Transparência de contas e de RDs | Não iniciado | Documentos (PDF) abrem de outro jeito no celular |
 | Calendário | Não iniciado | Exportar para o calendário do celular |
