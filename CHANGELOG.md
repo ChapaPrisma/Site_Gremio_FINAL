@@ -4,7 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-19
 
-- Fuja: padrão de arquivos (todo material tem PDF para pessoas e Markdown para IAs), scripts para converter e conferir um contra o outro, e as primeiras matérias convertidas, Física IV (P3) e Cálculo II (P2) (#PR)
+- Fuja: padrão de arquivos (todo material tem PDF para pessoas e Markdown para IAs), scripts para converter e conferir um contra o outro, e as primeiras matérias convertidas, Física IV (P3) e Cálculo II (P2) (#24)
 
 ## 2026-12-18
 
