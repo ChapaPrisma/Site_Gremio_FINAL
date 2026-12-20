@@ -4,7 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-20
 
-- Os 336 PDFs do Fuja estão no Supabase Storage, prontos para a tela do Fuja: qualquer pessoa baixa, sem login (#PR)
+- Os 336 PDFs do Fuja estão no Supabase Storage, prontos para a tela do Fuja: qualquer pessoa baixa, sem login (#25)
 
 ## 2026-12-19
 
