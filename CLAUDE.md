@@ -2,6 +2,8 @@
 
 Site do Grêmio Politécnico da USP, começado do zero em dezembro de 2026. Não use o site antigo (repositório `Site_gremio_poli`) como referência de código nem de conteúdo ([decisão 0001](docs/decisoes/0001-comecar-do-zero.md)).
 
+**Na branch `feat/migracao-site-antigo` vale o contrário:** o site antigo é a base da migração, por decisão do usuário. Siga [docs/migracao.md](docs/migracao.md). Se a branch virar a principal, atualize esta regra e a decisão 0001.
+
 ## Estado atual
 
 Atualize esta seção quando algo mudar.
