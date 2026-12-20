@@ -19,7 +19,8 @@ export default function HomeScreen() {
         Site do Grêmio Politécnico
       </ThemedText>
       <ThemedText>
-        Em construção. O mesmo código gera este site e os apps de iOS e Android, que virão depois.
+        O Grêmio Politécnico representa os alunos da Escola Politécnica da USP. Este site está em
+        construção; o mesmo código gera os apps de iOS e Android, que virão depois.
       </ThemedText>
 
       <ThemedText type="subtitle" role="heading" aria-level={2}>
