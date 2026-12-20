@@ -27,7 +27,7 @@ fujas/<materia>/<p2|p3>/
 ```
 
 - **Markdown e `dados.json`** ficam no repositório.
-- **PDFs** ficam fora do git ([.gitignore](../.gitignore)), porque os créditos trazem nomes de estudantes (regra de dados pessoais do [CLAUDE.md](../CLAUDE.md#conteúdo)). Eles vão para o Supabase Storage, onde um arquivo pode ser apagado a pedido de quem aparece nele. **Pendente:** o envio ainda não foi feito.
+- **PDFs** ficam fora do git ([.gitignore](../.gitignore)), porque os créditos trazem nomes de estudantes (regra de dados pessoais do [CLAUDE.md](../CLAUDE.md#conteúdo)). Eles ficam no Supabase Storage, no bucket `fujas`, onde um arquivo pode ser apagado a pedido de quem aparece nele. Como enviar e trocar: [backend.md](backend.md#pdfs-do-fuja).
 - Para conferir um Markdown, o PDF dele precisa estar na mesma pasta, com o nome que o campo `pdf` indica.
 
 O nome do arquivo segue o do PDF: `<código>-<ano>-<prova>_<versão>` nas provas por ano, `<código>-bloco-<assunto>_<versão>` nos blocos, `<código>-<prova>-avulsas_<versão>` no simulado e `<código>-<prova>-guia` nos guias.

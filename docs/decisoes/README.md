@@ -21,7 +21,7 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 | [0007](0007-tudo-por-pr.md) | Toda mudança entra por pull request, sem exceção | 2026-12-18 | Em vigor |
 | [0008](0008-conteudo-no-banco.md) | Textos das páginas de conteúdo ficam no banco, em Markdown | 2026-12-18 | Em vigor |
 | [0009](0009-material-do-fuja-reaproveitado.md) | Material do Fuja do site antigo é reaproveitado | 2026-12-19 | Em vigor |
-| [0010](0010-fujas-pdf-e-markdown.md) | Todo material do Fuja tem PDF e Markdown | 2026-12-19 | Em vigor (onde ficam os PDFs: proposta) |
+| [0010](0010-fujas-pdf-e-markdown.md) | Todo material do Fuja tem PDF e Markdown | 2026-12-19 | Em vigor |
 
 ## Modelo
 

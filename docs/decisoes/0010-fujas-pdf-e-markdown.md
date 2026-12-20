@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-19
 - **Situação:** Em vigor
-- **Decidido por:** a regra do PDF e do Markdown, humano. Onde cada arquivo fica é proposta do Claude e ainda depende de confirmação do usuário.
+- **Decidido por:** a regra do PDF e do Markdown, humano. Onde cada arquivo fica foi proposta do Claude, confirmada pelo usuário em 2026-12-20 ao autorizar o envio dos PDFs ao Storage.
 
 ## Contexto
 
@@ -12,7 +12,7 @@ O Fuja tem duas formas no [escopo](../escopo.md): o fuja comum, para ler, e o ag
 
 **Regra (decidido por humano):** todo material do Fuja existe em dois formatos, o PDF para pessoas e o Markdown otimizado para IAs. Material novo só entra com os dois; se chegar um só, o outro é gerado a partir dele, seguindo o padrão de [docs/fujas.md](../fujas.md).
 
-**Onde ficam (proposta):**
+**Onde ficam:**
 
 - O Markdown e os metadados (`dados.json`) ficam no repositório, em `fujas/<matéria>/<prova>/`. Mudança passa por PR, tem histórico e é conferida contra o PDF por script.
 - Os PDFs ficam no Supabase Storage, fora do git. Os créditos trazem nomes de estudantes, e o [CLAUDE.md](../../CLAUDE.md#conteúdo) não admite dados pessoais no repositório; no Storage, um arquivo pode ser apagado a pedido.

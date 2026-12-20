@@ -104,3 +104,38 @@ select slug from public.pages where body like '%[A PREENCHER%';
 - Não há histórico de edições: uma edição errada só se desfaz reescrevendo o texto.
 - Apagar uma página que tem páginas abaixo dá erro, de propósito. Mude ou apague primeiro as de baixo.
 - Mudar o `slug` de uma página quebra os links antigos para ela, inclusive os de outros textos.
+
+## PDFs do Fuja
+
+**O que é:** os 336 PDFs do Fuja (provas, blocos, simulados e guias), guardados no Supabase Storage. O Markdown de cada um fica no repositório. Por que assim: [decisão 0010](decisoes/0010-fujas-pdf-e-markdown.md). O padrão dos arquivos está em [fujas.md](fujas.md).
+
+**Onde ficam:** no bucket `fujas`, criado pela migração `create_fujas_bucket`, com o mesmo caminho do repositório:
+
+```text
+https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/<matéria>/<p2|p3>/<arquivo>.pdf
+```
+
+**Quem pode o quê:**
+
+- Qualquer pessoa baixa um PDF pelo endereço dele, sem login.
+- Pela API pública ninguém lista, envia, troca nem apaga arquivos: o bucket não tem política em `storage.objects`. A lista de arquivos vem do repositório (`fujas/**`), não do Storage.
+- O bucket só aceita PDF, até 10 MB por arquivo.
+
+**Cache:** cada arquivo vai com `Cache-Control: max-age=86400`. Um PDF corrigido com o mesmo nome pode levar até um dia para chegar a quem já o baixou ou ao cache do Supabase.
+
+**Como enviar ou trocar um PDF:** pelo painel (*Storage* > `fujas`) ou pela linha de comando, logado com uma conta da organização (`npx supabase login`). Pela linha de comando, três cuidados que já deram problema:
+
+- **O destino é o bucket, não a pasta.** `cp -r calculo-2 ss:///fujas` cria `fujas/calculo-2/...`; `cp -r calculo-2 ss:///fujas/calculo-2` cria `fujas/calculo-2/calculo-2/...`.
+- **Caminho relativo, e rodando fora da pasta dos PDFs.** Um caminho começando por `C:` é lido como endereço remoto. E o comando cria uma pasta `supabase/.temp` onde roda: se for dentro da pasta enviada, ela sobe junto.
+- **No Git Bash do Windows,** rode antes `export MSYS_NO_PATHCONV=1`. Sem isso, o `ss:///` vira um caminho de arquivo.
+
+```sh
+# de uma pasta com <pdfs>/<matéria>/<p2|p3>/*.pdf, só PDFs (o bucket recusa .md e .json)
+npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqgviw --experimental \
+  --cache-control "max-age=86400" --content-type application/pdf --yes
+```
+
+**Para apagar a pedido** (alguém que aparece nos créditos): apague o arquivo em *Storage* > `fujas` e avise quem mantém o Fuja para trocar o PDF por uma versão sem o nome.
+
+**Cota:** 170 MB ocupam cerca de 17% do 1 GB do plano gratuito. O que pode apertar é o tráfego de download, dividido com o resto da organização; veja em *Organization* > *Usage*.
+

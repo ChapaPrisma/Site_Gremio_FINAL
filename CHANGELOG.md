@@ -2,6 +2,10 @@
 
 O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
 
+## 2026-12-20
+
+- Os 336 PDFs do Fuja estão no Supabase Storage, prontos para a tela do Fuja: qualquer pessoa baixa, sem login (#PR)
+
 ## 2026-12-19
 
 - Fuja: padrão de arquivos (todo material tem PDF para pessoas e Markdown para IAs), scripts para converter e conferir um contra o outro, e as primeiras matérias convertidas, Física IV (P3) e Cálculo II (P2) (#24)

@@ -50,3 +50,6 @@ example
 
 # PDFs do Fuja: ficam no Supabase Storage, não no git (trazem nomes de estudantes nos créditos). Ver docs/fujas.md.
 fujas/**/*.pdf
+
+# Estado local da linha de comando do Supabase.
+supabase/.temp/
