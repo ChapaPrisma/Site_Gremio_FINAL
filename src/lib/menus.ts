@@ -1,3 +1,4 @@
+import { todayInSaoPaulo } from './calendar';
 import { readItem, writeItem } from './storage';
 import { supabase } from './supabase';
 
@@ -37,10 +38,9 @@ export type WeekMenus = {
 const cacheKey = 'menus:week';
 const mealOrder: Meal[] = ['lunch', 'dinner'];
 
-// Hoje no fuso de São Paulo, como AAAA-MM-DD. O cardápio é do campus, não do aparelho.
-export function todayInSaoPaulo(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(now);
-}
+// Hoje no fuso de São Paulo: o cardápio é do campus, não do aparelho. Mora em calendar.ts,
+// que a Agenda também usa.
+export { todayInSaoPaulo };
 
 type Row = {
   id: number;
