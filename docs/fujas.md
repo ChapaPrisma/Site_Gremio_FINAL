@@ -117,3 +117,14 @@ Ele compara o Markdown com o texto do PDF, sem marca, rodapé e créditos, conta
 **Não pega troca de ordem:** como conta caracteres, não vê um expoente trocado de lugar (`x^2 y^3` por `x^3 y^2`) nem duas frases invertidas. Por isso, depois que ele passa, alguém lê o Markdown ao lado do PDF. Na conversão a partir do Typst, o risco é menor, porque as fórmulas saem da fonte e não de digitação.
 
 A fonte Typst pode ser mais velha que o PDF publicado: o PDF manda. Quando o conferidor aponta diferença num arquivo convertido, a correção vem do PDF.
+
+## Para depois: o fuja agêntico
+
+Decidido em 2026-12-20: o fuja comum (PDFs para baixar e a tela) vem primeiro, e o fuja agêntico fica para depois. O que falta dele:
+
+- **Converter as outras 20 matérias para Markdown.** O piloto (Física IV P3 e Cálculo II P2) fixou o padrão. Na P2, quase tudo tem a fonte Typst e sai pelo `typst-para-md.mjs`. Na P3, as resoluções e os guias são escritos à mão. Enquanto isso, essas matérias têm só o PDF, uma exceção à regra acima.
+- **Entregar o Markdown para as IAs**, de dois jeitos: baixar a coletânea de uma matéria, ou ler pelo MCP do Grêmio (servidor que a IA da pessoa consulta, usando os tokens dela).
+- **Decidir de onde o app e o MCP leem o Markdown**: arquivos publicados com o site ou cópia no Storage.
+- **Gerar PDF a partir do Markdown**, para o material que chegar só em Markdown. Para isso, o modelo Typst (`fdn.typ`) precisa entrar no repositório.
+- **Rodar a conferência na CI.** Hoje ela precisa dos PDFs no computador.
+

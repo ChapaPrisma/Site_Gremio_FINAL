@@ -24,7 +24,7 @@ O backend vem primeiro, e as funcionalidades entram **das que têm menos depend�
 |---|---|---|---|
 | 1 | Cardápio | Página pública de cardápio da USP | Feito (#20) |
 | 2 | Páginas de conteúdo e apoio ao ingressante | Textos do Grêmio | Estrutura feita (#23); textos a preencher |
-| 3 | Fujas (comum e agêntico) | Armazenamento de arquivos; o agêntico, de um servidor MCP | |
+| 3 | Fujas (comum e agêntico) | Armazenamento de arquivos; o agêntico, de um servidor MCP | Comum em andamento (#24); o agêntico fica para depois ([lista](fujas.md#para-depois-o-fuja-agêntico)) |
 | 4 | Atlética | Login e papéis por entidade, para a atlética publicar | |
 | 5 | Login com Google | Credenciais do Google Cloud | Aguardando as credenciais |
 | 6 | Salas | USPolis confiável e uma forma de acessá-lo | Depende da diretoria |
