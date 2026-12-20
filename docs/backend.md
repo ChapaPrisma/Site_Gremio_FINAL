@@ -97,7 +97,11 @@ select coalesce(parent_slug, '(primeira tela)') as acima, position, slug, title
 from public.pages order by parent_slug nulls first, position;
 -- O que ainda falta preencher
 select slug from public.pages where body like '%[A PREENCHER%';
+-- O que veio do site antigo e ainda precisa ser confirmado
+select slug from public.pages where body like '%[A CONFERIR%';
 ```
+
+**Textos do site antigo (só na branch de migração):** a migração [20261220225239_guia_textos_site_antigo.sql](../supabase/migrations/20261220225239_guia_textos_site_antigo.sql) reescreve os textos do guia do ingressante, de cursos e CAs, tradições, extensão e Minerva a partir do site antigo, e cria as páginas de matrícula, bolsas, BichUSP, InterUSP e IntegraPoli. Ela **não está aplicada em produção**, porque a `main` lê a mesma tabela: só deve ser aplicada quando a branch `feat/migracao-site-antigo` virar a principal. Pode rodar mais de uma vez (insere ou reescreve pelo `slug`) e não mexe em `parcerias` nem em `contato`. Ao aplicar, renomeie o arquivo para a versão que o Supabase registrar.
 
 **Frágil ou pendente:**
 
