@@ -1,0 +1,119 @@
+# Fujas: arquivos, padrão e conversão
+
+O Fuja é o material de estudo para as provas: provas antigas transcritas, com e sem resolução, blocos de questões por assunto, simulados e guias de estudo. Cada material existe em dois formatos, um para pessoas e outro para IAs ([decisão 0010](decisoes/0010-fujas-pdf-e-markdown.md)).
+
+## A regra: todo material tem PDF e Markdown
+
+- **PDF**, para pessoas: é o que se baixa e imprime.
+- **Markdown**, para IAs: o mesmo conteúdo em texto, com as fórmulas em LaTeX e as figuras descritas. É o que o fuja agêntico entrega (baixar a coletânea ou ler pelo MCP do Grêmio).
+
+Quando chegar material novo para o Fuja, ele só entra com os dois. Se veio só um, o outro é gerado a partir dele, seguindo este padrão:
+
+| Chegou | O que fazer |
+|---|---|
+| PDF com a fonte Typst | Converter a fonte com `typst-para-md.mjs`, conferir com o PDF e corrigir à mão o que o conferidor apontar |
+| PDF sem a fonte | Escrever à mão o Markdown das resoluções de cada ano e dos guias, olhando o PDF; gerar o resto com `derivar.mjs` |
+| Só o Markdown | Gerar o PDF no modelo do Fuja. **Pendente:** o modelo Typst (`fdn.typ`) ainda não está neste repositório e não existe gerador de PDF a partir do Markdown. Até existir, o material fica incompleto e não é publicado |
+
+Os dois arquivos dizem a mesma coisa. Quem corrige um corrige o outro no mesmo PR.
+
+## Onde ficam
+
+```text
+fujas/<materia>/<p2|p3>/
+  dados.json                         taxonomia, questões, blocos (do site antigo, sem nomes)
+  MAT2454-2024-P2_resolucao.md       Markdown, no git
+  MAT2454-2024-P2_resolucao.pdf      PDF, fora do git
+```
+
+- **Markdown e `dados.json`** ficam no repositório.
+- **PDFs** ficam fora do git ([.gitignore](../.gitignore)), porque os créditos trazem nomes de estudantes (regra de dados pessoais do [CLAUDE.md](../CLAUDE.md#conteúdo)). Eles vão para o Supabase Storage, onde um arquivo pode ser apagado a pedido de quem aparece nele. **Pendente:** o envio ainda não foi feito.
+- Para conferir um Markdown, o PDF dele precisa estar na mesma pasta, com o nome que o campo `pdf` indica.
+
+O nome do arquivo segue o do PDF: `<código>-<ano>-<prova>_<versão>` nas provas por ano, `<código>-bloco-<assunto>_<versão>` nos blocos, `<código>-<prova>-avulsas_<versão>` no simulado e `<código>-<prova>-guia` nos guias.
+
+## O padrão do Markdown
+
+### Cabeçalho
+
+```yaml
+---
+arquivo: 4323204-2024-P3_resolucao        # nome do arquivo, sem extensão
+pdf: 4323204-2024-P3_resolucao.pdf        # o PDF correspondente
+materia: Física IV
+codigo: "4323204"                         # entre aspas quando só tem algarismos
+prova: P3
+conjunto: prova                           # prova | bloco | avulsas | guia | antigas
+versao: resolucao                         # enunciado | resolucao | guia
+ano: 2024                                 # só nas provas por ano
+em_revisao: true                          # repete a faixa "Resolução em revisão" do PDF
+questoes: [4323204-2024-P3-Q1, 4323204-2024-P3-Q2, 4323204-2024-P3-Q3]
+---
+```
+
+### Corpo
+
+```markdown
+# Física IV · 4323204 · P3 2024 · Resolução
+
+> **Resolução em revisão.** Ainda não foi conferida por um segundo revisor e pode conter erros.
+
+Parágrafo de introdução do PDF (data, formato da prova, de onde veio o enunciado).
+
+<!-- página 1 -->
+## Questão 1 · 3,0 pontos
+
+<!-- questao: 4323204-2024-P3-Q1 -->
+
+**Tópicos:** Poços finitos · Condições de contorno
+
+### Enunciado
+
+Texto, com itens **(a)** (1,0 ponto) ... e alternativas em lista: - **a)** ...
+
+### Resolução · padrão P-CONTORNO
+
+**Ideia-chave.** ...
+
+Passos da resolução.
+
+**Resposta.** ...
+
+**Armadilha.** ...
+
+**Checagem.** ...
+
+## Origem
+
+Prova original: arquivo compartilhado por alunos no Polishare. ...
+```
+
+- **Avisos:** no enunciado, `> Versão para treinar: ...` no lugar da faixa de revisão.
+- **Página:** `<!-- página N -->` antes de cada questão, com a página do PDF em que ela começa. Serve para citar o PDF.
+- **Questão:** o marcador `<!-- questao: ID -->` leva o id que o `dados.json` usa. Nos blocos e no simulado, `**Origem:**` diz de que prova a questão veio, com o rótulo do PDF.
+- **Nota do transcritor:** `**Nota do transcritor.**` onde o PDF tem "N. do T.".
+- **Fórmulas:** LaTeX entre `$...$` (no texto) e `$$...$$` (em destaque). Palavras com `\text{}`.
+- **Figuras:** `> **Figura.** descrição do que se vê.` Se a figura tem texto impresso no PDF (não dentro de uma imagem), ele vai entre aspas: `Rótulos: "..."` e `Legenda: "..."`. Num enunciado, a descrição não entrega a resposta.
+- **`## Origem`:** o aviso de origem do PDF, quando houver (as P3 têm).
+- **Guias:** seções `## Escopo · ...`, cada uma depois de `<!-- página N -->`; cartões em `###`; armadilhas como `**Armadilha — Título.** texto`.
+- **Fica de fora:** marca, cabeçalho e rodapé de página, QR code, contato (`@prisma.poli`) e créditos com nomes.
+
+## Scripts
+
+Estão em [scripts/fujas/](../scripts/fujas/). Precisam do Node e do `pdftotext` (pacote poppler) no PATH.
+
+| Script | O que faz |
+|---|---|
+| `typst-para-md.mjs <pasta da fonte> <pasta do fuja>` | Converte `prova.typ` (modelo `fdn.typ`) num rascunho do Markdown de resolução por ano, com as páginas tiradas do PDF publicado. Avisa o que não reconheceu; figuras saem como `[DESCREVER: ...]` |
+| `derivar.mjs <pasta do fuja>` | A partir das resoluções por ano, gera os enunciados, os blocos e o simulado. A composição dos blocos vem do `dados.json` ou, se ele não tiver, do próprio PDF do bloco |
+| `conferir.mjs [pastas ou arquivos]` | Confere estrutura e conteúdo de cada Markdown contra o PDF. Sai com erro se algo não bate |
+
+Ordem: converter ou escrever as resoluções por ano e o guia → `derivar.mjs` → `conferir.mjs` → corrigir → segunda leitura.
+
+### O que o conferidor pega e o que não pega
+
+Ele compara o Markdown com o texto do PDF, sem marca, rodapé e créditos, contando **letras, algarismos e sinais** (`− + = < > ≤ ≥ √ ∫ ⟂ ′`, entre outros). Uma palavra a mais ou a menos, um número trocado, um sinal de menos perdido ou um `≤` virando `<` aparecem na diferença. Também confere a estrutura: cabeçalho, marcadores de página e de questão, `## Origem` nas P3 e enunciado sem resolução.
+
+**Não pega troca de ordem:** como conta caracteres, não vê um expoente trocado de lugar (`x^2 y^3` por `x^3 y^2`) nem duas frases invertidas. Por isso, depois que ele passa, alguém lê o Markdown ao lado do PDF. Na conversão a partir do Typst, o risco é menor, porque as fórmulas saem da fonte e não de digitação.
+
+A fonte Typst pode ser mais velha que o PDF publicado: o PDF manda. Quando o conferidor aponta diferença num arquivo convertido, a correção vem do PDF.

@@ -130,6 +130,19 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 **Por onde começar:** `npx playwright test -g "guia|markdown"` e a consulta da árvore do guia em [backend.md](backend.md#páginas-de-conteúdo).
 
+### Conversão e conferência do Fuja
+
+**Do que depende:** do `pdftotext` (pacote poppler), dos scripts em [scripts/fujas/](../scripts/fujas/) e do modelo com que os PDFs foram feitos (cabeçalho, rodapé, créditos e títulos de questão). O padrão está em [fujas.md](fujas.md).
+
+**O que pode mudar e quebrar:**
+
+- **Modelo de PDF novo.** O conferidor tira do texto do PDF o cabeçalho, o rodapé e os créditos por expressões regulares (`PDF_BOILERPLATE` e `cleanPdfText` em `lib.mjs`). Um rodapé com outra frase aparece como "caracteres só no PDF" em todos os arquivos daquele modelo.
+- **Versão nova do `pdftotext`.** Pode mudar a ordem em que o texto sai (frações, índices) ou a quebra de linha. A contagem de caracteres não depende da ordem, mas a busca das páginas (`locatePages`) e o corte da introdução dos blocos dependem.
+- **Comando Typst sem regra.** O `typst-para-md.mjs` só conhece o subconjunto que o modelo `fdn.typ` usa e avisa ("aviso: ...") o que não reconheceu. Aviso ignorado é texto perdido.
+- **Arquivo sem PDF ao lado.** O conferidor acusa "PDF não está na pasta": os PDFs não estão no git e precisam ser baixados antes.
+
+**Por onde começar:** `node scripts/fujas/conferir.mjs fujas/<matéria>/<prova>`. Se todos os arquivos de um modelo falham com os mesmos caracteres, o problema está na limpeza do PDF, não nos Markdowns.
+
 ### Expo e Expo Router
 
 **Do que depende:** do Expo SDK 58. Ao atualizar o SDK, leia as notas da versão e use `npx expo install --fix` para alinhar as bibliotecas.

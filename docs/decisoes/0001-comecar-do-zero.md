@@ -1,7 +1,7 @@
 # 0001. Começar o site do zero
 
 - **Data:** 2026-12-17
-- **Situação:** Em vigor
+- **Situação:** Em vigor, com uma exceção: o material do Fuja é reaproveitado ([decisão 0009](0009-material-do-fuja-reaproveitado.md))
 - **Decidido por:** humano
 
 ## Contexto

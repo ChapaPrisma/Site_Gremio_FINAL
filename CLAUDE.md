@@ -85,6 +85,10 @@ Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a prop
 - Nada de dados pessoais de estudantes no repositório (LGPD).
 - Nada de segredos (chaves, tokens, senhas) no repositório.
 
+## Fujas
+
+Todo material do Fuja tem dois arquivos: o PDF, para pessoas, e o Markdown, para IAs ([decisão 0010](docs/decisoes/0010-fujas-pdf-e-markdown.md)). Material novo só entra com os dois; se chegar um só, gere o outro a partir dele seguindo o padrão de [docs/fujas.md](docs/fujas.md), e rode `node scripts/fujas/conferir.mjs` antes do PR. PDFs não entram no git: os créditos trazem nomes de estudantes.
+
 ## App
 
 O site vai virar um app para iOS e Android ([decisão 0005](docs/decisoes/0005-site-vira-app.md)). Toda implementação segue os princípios de [docs/app.md](docs/app.md), mesmo antes de existir app. Ao mexer numa funcionalidade, atualize a linha dela no tracker e preencha a seção **App** do PR. Se algo só puder ser feito de um jeito que atrapalhe o app, diga isso ao usuário antes de seguir.
