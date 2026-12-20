@@ -4,33 +4,26 @@
 // Os marcadores de página saem do PDF de cada arquivo gerado. Depois, rode o conferir.mjs.
 //
 // Uso: node scripts/fujas/derivar.mjs fujas/<materia>/<p2|p3> [...]
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import {
-  frontMatter,
-  locatePages,
-  parseMarkdown,
-  pdfPages,
-  readText,
-} from "./lib.mjs";
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { frontMatter, locatePages, parseMarkdown, pdfPages, readText } from './lib.mjs';
 
 const SECTION_START = /^<!-- página \d+ -->\n## /m;
 
 /** Quebra o corpo de um Markdown de resolução em introdução, questões e origem. */
 function splitBody(body) {
-  const clean = body.replace(/\n{3,}/g, "\n\n");
+  const clean = body.replace(/\n{3,}/g, '\n\n');
   const parts = clean.split(/(?=^<!-- página \d+ -->\n## )|(?=^## Origem$)/m);
   const intro = parts.shift();
   const questions = [];
-  let origin = "";
+  let origin = '';
   for (const part of parts) {
-    if (part.startsWith("## Origem")) {
+    if (part.startsWith('## Origem')) {
       origin = part.trim();
       continue;
     }
     const id = part.match(/<!-- questao: ([^ ]+) -->/)?.[1];
-    if (!id)
-      throw new Error(`seção sem marcador de questão: ${part.slice(0, 60)}`);
+    if (!id) throw new Error(`seção sem marcador de questão: ${part.slice(0, 60)}`);
     const heading = part.match(/^## (.*)$/m)[1];
     const points = heading.match(/· ([\d,]+ pontos?)$/)?.[1] ?? null;
     const topics = part.match(/^\*\*Tópicos:\*\* .*$/m)?.[0] ?? null;
@@ -40,33 +33,20 @@ function splitBody(body) {
     const solution = part.match(/^### Resolução[\s\S]*$/m)?.[0].trim() ?? null;
     questions.push({ id, points, topics, statement, solution });
   }
-  return { intro: intro.replace(/^# .*\n/m, "").trim(), questions, origin };
+  return { intro: intro.replace(/^# .*\n/m, '').trim(), questions, origin };
 }
 
 /** Monta um arquivo: cabeçalho, título, avisos, questões (com marcador de página) e origem. */
-function render({
-  meta,
-  title,
-  notices,
-  intro,
-  questions,
-  origin,
-  version,
-  label,
-  pdfPath,
-}) {
+function render({ meta, title, notices, intro, questions, origin, version, label, pdfPath }) {
   const sections = questions.map((q, i) => {
-    const points = q.points ? ` · ${q.points}` : "";
-    const heading = label
-      ? `${label(q, i)}${points}`
-      : `Questão ${i + 1}${points}`;
-    const lines = [`## ${heading}`, "", `<!-- questao: ${q.id} -->`, ""];
-    if (label === undefined && q.origin)
-      lines.push(`**Origem:** ${q.origin}`, "");
-    if (version === "resolucao" && q.topics) lines.push(q.topics, "");
-    lines.push("### Enunciado", "", q.statement, "");
-    if (version === "resolucao") lines.push(q.solution, "");
-    return { text: lines.join("\n"), probe: q.statement };
+    const points = q.points ? ` · ${q.points}` : '';
+    const heading = label ? `${label(q, i)}${points}` : `Questão ${i + 1}${points}`;
+    const lines = [`## ${heading}`, '', `<!-- questao: ${q.id} -->`, ''];
+    if (label === undefined && q.origin) lines.push(`**Origem:** ${q.origin}`, '');
+    if (version === 'resolucao' && q.topics) lines.push(q.topics, '');
+    lines.push('### Enunciado', '', q.statement, '');
+    if (version === 'resolucao') lines.push(q.solution, '');
+    return { text: lines.join('\n'), probe: q.statement };
   });
   const pages = locatePages(
     sections.map((s) => s.probe),
@@ -75,24 +55,24 @@ function render({
   const body = [
     frontMatter({ ...meta, questoes: questions.map((q) => q.id) }),
     `# ${title}`,
-    "",
-    ...notices.flatMap((n) => [n, ""]),
+    '',
+    ...notices.flatMap((n) => [n, '']),
     intro,
-    "",
+    '',
     ...sections.flatMap((s, i) => [`<!-- página ${pages[i]} -->`, s.text]),
     origin,
-    "",
+    '',
   ];
-  return body.join("\n").replace(/\n{3,}/g, "\n\n");
+  return body.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
 const TRAIN =
-  "> Versão para treinar: faça a prova no tempo real e só depois abra a versão com resolução.";
+  '> Versão para treinar: faça a prova no tempo real e só depois abra a versão com resolução.';
 const REVIEW =
-  "> **Resolução em revisão.** Ainda não foi conferida por um segundo revisor e pode conter erros.";
+  '> **Resolução em revisão.** Ainda não foi conferida por um segundo revisor e pode conter erros.';
 
 function deriveFolder(folder) {
-  const dados = JSON.parse(readText(join(folder, "dados.json")));
+  const dados = JSON.parse(readText(join(folder, 'dados.json')));
   const sources = new Map(); // id da questão → questão
   const exams = [];
   for (const name of readdirSync(folder)
@@ -101,8 +81,7 @@ function deriveFolder(folder) {
     const { meta, body } = parseMarkdown(readText(join(folder, name)));
     const parsed = splitBody(body);
     exams.push({ name, meta, ...parsed });
-    for (const q of parsed.questions)
-      sources.set(q.id, { ...q, inReview: meta.em_revisao });
+    for (const q of parsed.questions) sources.set(q.id, { ...q, inReview: meta.em_revisao });
   }
   const written = [];
   const write = (file, text) => {
@@ -115,17 +94,14 @@ function deriveFolder(folder) {
     prova: exam.meta.prova,
   });
   const anyExam = exams[0];
-  if (!anyExam)
-    throw new Error(`nenhuma resolução de prova por ano em ${folder}`);
+  if (!anyExam) throw new Error(`nenhuma resolução de prova por ano em ${folder}`);
   const { materia, codigo, prova } = base(anyExam);
 
   // 1. Enunciado de cada prova por ano.
   for (const exam of exams) {
-    const arquivo = exam.name.replace("_resolucao.md", "_enunciado");
+    const arquivo = exam.name.replace('_resolucao.md', '_enunciado');
     if (!existsSync(join(folder, `${arquivo}.pdf`))) continue;
-    const intro = exam.intro
-      .replace(/^> \*\*Resolução em revisão\.\*\*.*\n*/m, "")
-      .trim();
+    const intro = exam.intro.replace(/^> \*\*Resolução em revisão\.\*\*.*\n*/m, '').trim();
     write(
       `${arquivo}.md`,
       render({
@@ -133,8 +109,8 @@ function deriveFolder(folder) {
           arquivo,
           pdf: `${arquivo}.pdf`,
           ...base(exam),
-          conjunto: "prova",
-          versao: "enunciado",
+          conjunto: 'prova',
+          versao: 'enunciado',
           ano: exam.meta.ano,
         },
         title: `${materia} · ${codigo} · ${prova} ${exam.meta.ano} · Enunciado`,
@@ -142,7 +118,7 @@ function deriveFolder(folder) {
         intro,
         questions: exam.questions,
         origin: exam.origin,
-        version: "enunciado",
+        version: 'enunciado',
         pdfPath: join(folder, `${arquivo}.pdf`),
       }),
     );
@@ -151,26 +127,21 @@ function deriveFolder(folder) {
   // Rótulo de origem de uma questão, como aparece nos blocos e no simulado: "P3 2024 · questão 2".
   const provaInfo = new Map((dados.provas ?? []).map((p) => [p.id, p]));
   const originOf = (id) => {
-    const examId = id.replace(/-Q\d+$/, "");
+    const examId = id.replace(/-Q\d+$/, '');
     const n = Number(id.match(/-Q(\d+)$/)[1]);
     const p = provaInfo.get(examId);
-    const rotulo = p
-      ? `${p.prova} ${p.rotulo}${p.complementar ? " (complementar)" : ""}`
-      : examId;
+    const rotulo = p ? `${p.prova} ${p.rotulo}${p.complementar ? ' (complementar)' : ''}` : examId;
     return `${rotulo} · questão ${n}`;
   };
   const pick = (ids) =>
     ids.map((id) => {
       const q = sources.get(id);
-      if (!q)
-        throw new Error(
-          `a questão ${id} não está em nenhuma resolução por ano`,
-        );
+      if (!q) throw new Error(`a questão ${id} não está em nenhuma resolução por ano`);
       return { ...q, origin: originOf(id) };
     });
 
   // Texto corrido de um PDF, para tirar dele o que o dados.json não traz (introdução, composição).
-  const pdfText = (file) => pdfPages(join(folder, file)).join("\n");
+  const pdfText = (file) => pdfPages(join(folder, file)).join('\n');
   const paragraphFrom = (text, start) => {
     const i = text.indexOf(start);
     if (i < 0) return null;
@@ -178,18 +149,17 @@ function deriveFolder(folder) {
     return text
       .slice(i)
       .split(/\n\s*\n|\n(?=\d+ Questão \d+\n)/)[0]
-      .replace(/\s*\n\s*/g, " ")
+      .replace(/\s*\n\s*/g, ' ')
       .trim();
   };
   // Os blocos da P2 mostram o código da questão ("MAT2454-2022-P2-Q3"); os da P3, "P3 2024 · questão 2".
-  const idPattern = new RegExp(`${codigo}-\\d{4}-P\\d[^\\s]*?-Q\\d+`, "g");
-  const labelFor = (text) =>
-    idPattern.test(text) ? (q) => q.id : (q) => q.origin;
+  const idPattern = new RegExp(`${codigo}-\\d{4}-P\\d[^\\s]*?-Q\\d+`, 'g');
+  const labelFor = (text) => (idPattern.test(text) ? (q) => q.id : (q) => q.origin);
 
   // 2. Blocos de conteúdo.
   for (const bloco of dados.blocos ?? dados.taxonomia?.blocos ?? []) {
     const fileId = bloco.questoes ? bloco.id : `${codigo}-bloco-${bloco.slug}`;
-    for (const version of ["enunciado", "resolucao"]) {
+    for (const version of ['enunciado', 'resolucao']) {
       const arquivo = `${fileId}_${version}`;
       if (!existsSync(join(folder, `${arquivo}.pdf`))) continue;
       const text = pdfText(`${arquivo}.pdf`);
@@ -200,7 +170,7 @@ function deriveFolder(folder) {
         origin: originLabel(q),
       }));
       const inReview = questions.some((q) => q.inReview);
-      const intro = paragraphFrom(text, "Bloco de conteúdo:");
+      const intro = paragraphFrom(text, 'Bloco de conteúdo:');
       write(
         `${arquivo}.md`,
         render({
@@ -210,14 +180,12 @@ function deriveFolder(folder) {
             materia,
             codigo,
             prova,
-            conjunto: "bloco",
+            conjunto: 'bloco',
             versao: version,
-            em_revisao: version === "resolucao" ? inReview : undefined,
+            em_revisao: version === 'resolucao' ? inReview : undefined,
           },
-          title: `${materia} · ${codigo} · ${prova} · Bloco · ${bloco.nome} · ${version === "resolucao" ? "Resolução" : "Enunciado"}`,
-          notices: [
-            version === "resolucao" ? (inReview ? REVIEW : null) : TRAIN,
-          ].filter(Boolean),
+          title: `${materia} · ${codigo} · ${prova} · Bloco · ${bloco.nome} · ${version === 'resolucao' ? 'Resolução' : 'Enunciado'}`,
+          notices: [version === 'resolucao' ? (inReview ? REVIEW : null) : TRAIN].filter(Boolean),
           intro,
           questions,
           origin: anyExam.origin,
@@ -236,7 +204,7 @@ function deriveFolder(folder) {
   if (ids.length) {
     const questions = pick(ids);
     const inReview = questions.some((q) => q.inReview);
-    for (const version of ["enunciado", "resolucao"]) {
+    for (const version of ['enunciado', 'resolucao']) {
       const arquivo = `${avulsasId}_${version}`;
       if (!existsSync(join(folder, `${arquivo}.pdf`))) continue;
       write(
@@ -248,16 +216,13 @@ function deriveFolder(folder) {
             materia,
             codigo,
             prova,
-            conjunto: "avulsas",
+            conjunto: 'avulsas',
             versao: version,
-            em_revisao: version === "resolucao" ? inReview : undefined,
+            em_revisao: version === 'resolucao' ? inReview : undefined,
           },
-          title: `${materia} · ${codigo} · ${prova} · Simulado · ${version === "resolucao" ? "Resolução" : "Enunciado"}`,
-          notices: [
-            version === "resolucao" ? (inReview ? REVIEW : null) : TRAIN,
-          ].filter(Boolean),
-          intro:
-            "Questões avulsas para o simulado. Cada questão começa numa página nova.",
+          title: `${materia} · ${codigo} · ${prova} · Simulado · ${version === 'resolucao' ? 'Resolução' : 'Enunciado'}`,
+          notices: [version === 'resolucao' ? (inReview ? REVIEW : null) : TRAIN].filter(Boolean),
+          intro: 'Questões avulsas para o simulado. Cada questão começa numa página nova.',
           questions,
           origin: anyExam.origin,
           version,
@@ -272,7 +237,5 @@ function deriveFolder(folder) {
 
 for (const folder of process.argv.slice(2)) {
   const written = deriveFolder(folder);
-  console.log(
-    `${folder}: ${written.length} arquivo(s) gerado(s)\n  ${written.join("\n  ")}`,
-  );
+  console.log(`${folder}: ${written.length} arquivo(s) gerado(s)\n  ${written.join('\n  ')}`);
 }
