@@ -62,11 +62,7 @@ export default function GuidePageScreen() {
       {page && (
         <>
           {parent ? (
-            <Link
-              href={{
-                pathname: '/guide/[slug]',
-                params: { slug: parent.slug },
-              }}>
+            <Link href={{ pathname: '/guide/[slug]', params: { slug: parent.slug } }}>
               <ThemedText type="linkPrimary">← {parent.title}</ThemedText>
             </Link>
           ) : (

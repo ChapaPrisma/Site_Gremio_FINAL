@@ -4,30 +4,10 @@ import { expect, test, type Page } from '@playwright/test';
 // pede antes de dar uma página como pronta e o checklist de entrega do PR.
 
 const pages = [
-  {
-    path: '',
-    name: 'inicio',
-    h1: 'Site do Grêmio Politécnico',
-    title: 'Grêmio Politécnico',
-  },
-  {
-    path: 'menu',
-    name: 'cardapio',
-    h1: 'Cardápio',
-    title: 'Cardápio · Grêmio Politécnico',
-  },
-  {
-    path: 'fujas',
-    name: 'fujas',
-    h1: 'Fujas',
-    title: 'Fujas · Grêmio Politécnico',
-  },
-  {
-    path: 'agenda',
-    name: 'agenda',
-    h1: 'Agenda',
-    title: 'Agenda · Grêmio Politécnico',
-  },
+  { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
+  { path: 'menu', name: 'cardapio', h1: 'Cardápio', title: 'Cardápio · Grêmio Politécnico' },
+  { path: 'fujas', name: 'fujas', h1: 'Fujas', title: 'Fujas · Grêmio Politécnico' },
+  { path: 'agenda', name: 'agenda', h1: 'Agenda', title: 'Agenda · Grêmio Politécnico' },
   {
     path: 'guide/features',
     name: 'funcionalidades',
@@ -40,12 +20,7 @@ const pages = [
     h1: 'Sobre',
     title: 'Sobre · Grêmio Politécnico',
   },
-  {
-    path: 'guide',
-    name: 'guia',
-    h1: 'Guia',
-    title: 'Guia · Grêmio Politécnico',
-  },
+  { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {
@@ -131,9 +106,7 @@ for (const info of pages) {
         await expect(page).toHaveTitle(info.title);
         await page.waitForLoadState('networkidle');
 
-        await page.screenshot({
-          path: `screenshots/web/${info.name}-${width}.png`,
-        });
+        await page.screenshot({ path: `screenshots/web/${info.name}-${width}.png` });
         expect(await elementsPastRightEdge(page)).toEqual([]);
         expect(await wordsSplitAcrossLines(page)).toEqual([]);
         expect(errors).toEqual([]);
