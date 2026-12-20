@@ -5,14 +5,14 @@ import {
   TabSlot,
   type TabTriggerSlotProps,
   type TabListProps,
-} from "expo-router/ui";
-import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+} from 'expo-router/ui';
+import type { ComponentProps } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MaxContentWidth, Spacing } from "@/constants/theme";
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 
-import { ThemedText } from "./themed-text";
-import { ThemedView } from "./themed-view";
+import { ThemedText } from './themed-text';
+import { ThemedView } from './themed-view';
 
 // Web: barra de navegação no topo, como num site. O celular usa app-tabs.tsx.
 export default function AppTabs() {
@@ -42,20 +42,14 @@ export default function AppTabs() {
   );
 }
 
-type NavLinkProps = Omit<TabTriggerSlotProps, "ref"> &
-  Pick<ComponentProps<typeof Pressable>, "ref">;
+type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'>;
 
 function NavLink({ children, isFocused, ...props }: NavLinkProps) {
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? "backgroundSelected" : "backgroundElement"}
-        style={styles.link}
-      >
-        <ThemedText
-          type="small"
-          themeColor={isFocused ? "text" : "textSecondary"}
-        >
+      <ThemedView type={isFocused ? 'backgroundSelected' : 'backgroundElement'} style={styles.link}>
+        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
           {children}
         </ThemedText>
       </ThemedView>
@@ -86,18 +80,18 @@ const styles = StyleSheet.create({
   header: {
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
-    alignItems: "center",
+    alignItems: 'center',
   },
   headerInner: {
-    width: "100%",
+    width: '100%',
     maxWidth: MaxContentWidth,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: Spacing.two,
   },
   brand: {
-    marginRight: "auto",
+    marginRight: 'auto',
   },
   pressed: {
     opacity: 0.7,

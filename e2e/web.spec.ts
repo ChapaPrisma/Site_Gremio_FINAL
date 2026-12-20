@@ -1,58 +1,58 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from '@playwright/test';
 
 // Confere o site exportado (dist/) num navegador de verdade: o que o CLAUDE.md
 // pede antes de dar uma página como pronta e o checklist de entrega do PR.
 
 const pages = [
   {
-    path: "",
-    name: "inicio",
-    h1: "Site do Grêmio Politécnico",
-    title: "Grêmio Politécnico",
+    path: '',
+    name: 'inicio',
+    h1: 'Site do Grêmio Politécnico',
+    title: 'Grêmio Politécnico',
   },
   {
-    path: "menu",
-    name: "cardapio",
-    h1: "Cardápio",
-    title: "Cardápio · Grêmio Politécnico",
+    path: 'menu',
+    name: 'cardapio',
+    h1: 'Cardápio',
+    title: 'Cardápio · Grêmio Politécnico',
   },
   {
-    path: "fujas",
-    name: "fujas",
-    h1: "Fujas",
-    title: "Fujas · Grêmio Politécnico",
+    path: 'fujas',
+    name: 'fujas',
+    h1: 'Fujas',
+    title: 'Fujas · Grêmio Politécnico',
   },
   {
-    path: "agenda",
-    name: "agenda",
-    h1: "Agenda",
-    title: "Agenda · Grêmio Politécnico",
+    path: 'agenda',
+    name: 'agenda',
+    h1: 'Agenda',
+    title: 'Agenda · Grêmio Politécnico',
   },
   {
-    path: "guide/features",
-    name: "funcionalidades",
-    h1: "Funcionalidades",
-    title: "Funcionalidades · Grêmio Politécnico",
+    path: 'guide/features',
+    name: 'funcionalidades',
+    h1: 'Funcionalidades',
+    title: 'Funcionalidades · Grêmio Politécnico',
   },
   {
-    path: "guide/about",
-    name: "sobre",
-    h1: "Sobre",
-    title: "Sobre · Grêmio Politécnico",
+    path: 'guide/about',
+    name: 'sobre',
+    h1: 'Sobre',
+    title: 'Sobre · Grêmio Politécnico',
   },
   {
-    path: "guide",
-    name: "guia",
-    h1: "Guia",
-    title: "Guia · Grêmio Politécnico",
+    path: 'guide',
+    name: 'guia',
+    h1: 'Guia',
+    title: 'Guia · Grêmio Politécnico',
   },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {
-    path: "guide/bandejoes",
-    name: "guia-bandejoes",
-    h1: "Bandejões",
-    title: "Bandejões · Grêmio Politécnico",
+    path: 'guide/bandejoes',
+    name: 'guia-bandejoes',
+    h1: 'Bandejões',
+    title: 'Bandejões · Grêmio Politécnico',
     h1InStaticHtml: false,
   },
 ];
@@ -65,32 +65,25 @@ const widths = [375, 1024, 1440];
 // também registra como erro no console.
 function collectErrors(page: Page, expectedNotFound?: RegExp) {
   const errors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() !== "error") return;
-    if (
-      expectedNotFound?.test(message.location().url) &&
-      message.text().includes("404")
-    )
-      return;
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    if (expectedNotFound?.test(message.location().url) && message.text().includes('404')) return;
     errors.push(message.text());
   });
-  page.on("pageerror", (error) => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   return errors;
 }
 
 // Elementos que passam da borda direita da tela: rolagem horizontal ou conteúdo cortado.
 function elementsPastRightEdge(page: Page) {
   return page.evaluate(() =>
-    Array.from(document.querySelectorAll("#root *"))
+    Array.from(document.querySelectorAll('#root *'))
       .filter((element) => {
         const box = element.getBoundingClientRect();
         return box.width > 0 && box.right > window.innerWidth + 1;
       })
       .slice(0, 5)
-      .map(
-        (element) =>
-          `${element.tagName} "${element.textContent?.slice(0, 40)}"`,
-      ),
+      .map((element) => `${element.tagName} "${element.textContent?.slice(0, 40)}"`),
   );
 }
 
@@ -99,17 +92,15 @@ function elementsPastRightEdge(page: Page) {
 function wordsSplitAcrossLines(page: Page) {
   return page.evaluate(() => {
     const split: string[] = [];
-    const root = document.getElementById("root");
+    const root = document.getElementById('root');
     if (!root) return split;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
+      for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
         range.setStart(node, match.index);
         range.setEnd(node, match.index + match[0].length);
-        const lines = new Set(
-          Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
-        );
+        const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
         if (lines.size > 1) split.push(match[0]);
       }
     }
@@ -119,18 +110,14 @@ function wordsSplitAcrossLines(page: Page) {
 
 for (const info of pages) {
   test.describe(`página ${info.name}`, () => {
-    test("HTML estático tem idioma, título, descrição e o h1 esperado", async ({
-      request,
-    }) => {
+    test('HTML estático tem idioma, título, descrição e o h1 esperado', async ({ request }) => {
       const response = await request.get(info.path);
       expect(response.status()).toBe(200);
       const html = await response.text();
       expect(html).toContain('<html lang="pt-BR"');
       expect(html).toContain(`<title>${info.title}</title>`);
       expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/);
-      expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(
-        info.h1InStaticHtml === false ? 0 : 1,
-      );
+      expect(html.match(/<h1[\s>]/g) ?? []).toHaveLength(info.h1InStaticHtml === false ? 0 : 1);
     });
 
     for (const width of widths) {
@@ -140,11 +127,9 @@ for (const info of pages) {
         const errors = collectErrors(page);
         await page.setViewportSize({ width, height: 900 });
         await page.goto(info.path);
-        await expect(
-          page.getByRole("heading", { level: 1, name: info.h1 }),
-        ).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: info.h1 })).toBeVisible();
         await expect(page).toHaveTitle(info.title);
-        await page.waitForLoadState("networkidle");
+        await page.waitForLoadState('networkidle');
 
         await page.screenshot({
           path: `screenshots/web/${info.name}-${width}.png`,
@@ -157,168 +142,123 @@ for (const info of pages) {
   });
 }
 
-test("funcionalidades: a lista vem do banco", async ({ page }) => {
-  await page.goto("guide/features");
+test('funcionalidades: a lista vem do banco', async ({ page }) => {
+  await page.goto('guide/features');
   // Cada grupo é um h2; o estado de erro não tem nenhum.
-  await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
-  await expect(page.getByText("Não foi possível carregar a lista")).toHaveCount(
-    0,
-  );
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await expect(page.getByText('Não foi possível carregar a lista')).toHaveCount(0);
 });
 
-test("cardápio: os quatro bandejões, com dias para escolher", async ({
-  page,
-}) => {
-  await page.goto("menu");
-  for (const name of ["Central", "Física", "Químicas", "Prefeitura"]) {
-    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+test('cardápio: os quatro bandejões, com dias para escolher', async ({ page }) => {
+  await page.goto('menu');
+  for (const name of ['Central', 'Física', 'Químicas', 'Prefeitura']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
-  await expect(
-    page.getByText("Não foi possível carregar o cardápio"),
-  ).toHaveCount(0);
+  await expect(page.getByText('Não foi possível carregar o cardápio')).toHaveCount(0);
 
   // Trocar de dia mostra o cardápio daquele dia.
-  const days = page.getByRole("tab");
+  const days = page.getByRole('tab');
   if ((await days.count()) > 1) {
     await days.nth(1).click();
-    await expect(days.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(days.nth(1)).toHaveAttribute('aria-selected', 'true');
   }
 });
 
-test("cardápio: sem internet, mostra a cópia guardada", async ({
-  page,
-  context,
-}) => {
-  await page.goto("menu");
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Central" }),
-  ).toBeVisible();
+test('cardápio: sem internet, mostra a cópia guardada', async ({ page, context }) => {
+  await page.goto('menu');
+  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
 
   // Corta só o acesso ao banco: o site continua carregando, o Supabase não responde.
-  await context.route("**/rest/v1/**", (route) => route.abort());
+  await context.route('**/rest/v1/**', (route) => route.abort());
   await page.reload();
   // A cópia aparece na hora; o aviso, só depois que o Supabase desiste de tentar de novo
   // (3 novas tentativas, esperando 1, 2 e 4 s).
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Central" }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Sem conexão: mostrando o cardápio salvo"),
-  ).toBeVisible({
+  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+  await expect(page.getByText('Sem conexão: mostrando o cardápio salvo')).toBeVisible({
     timeout: 15_000,
   });
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Central" }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
 });
 
-test("guia: do primeiro nível até uma página, com links e volta", async ({
-  page,
-}) => {
+test('guia: do primeiro nível até uma página, com links e volta', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("guide");
-  await page.getByRole("link", { name: "Guia do ingressante" }).click();
+  await page.goto('guide');
+  await page.getByRole('link', { name: 'Guia do ingressante' }).click();
   await expect(page).toHaveURL(/\/guide\/ingressante$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Guia do ingressante" }),
-  ).toBeVisible();
-  await expect(page).toHaveTitle("Guia do ingressante · Grêmio Politécnico");
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia do ingressante' })).toBeVisible();
+  await expect(page).toHaveTitle('Guia do ingressante · Grêmio Politécnico');
 
-  await page.getByRole("link", { name: "Bandejões" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Bandejões" }),
-  ).toBeVisible();
+  await page.getByRole('link', { name: 'Bandejões' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Bandejões' })).toBeVisible();
   // O Markdown vira seções, lista e links.
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Onde ficam" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Central" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Cardápio", exact: true }).last(),
-  ).toHaveAttribute("href", /\/Site_Gremio_FINAL\/menu$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Onde ficam' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Central' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cardápio', exact: true }).last()).toHaveAttribute(
+    'href',
+    /\/Site_Gremio_FINAL\/menu$/,
+  );
 
-  await page.getByRole("link", { name: "← Guia do ingressante" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Guia do ingressante" }),
-  ).toBeVisible();
+  await page.getByRole('link', { name: '← Guia do ingressante' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia do ingressante' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("guia: página que não existe avisa e leva ao guia", async ({ page }) => {
-  await page.goto("guide/pagina-que-nao-existe");
+test('guia: página que não existe avisa e leva ao guia', async ({ page }) => {
+  await page.goto('guide/pagina-que-nao-existe');
   await expect(
-    page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+    page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
   ).toBeVisible();
 });
 
-test("navegação pelo cabeçalho troca a página e o título da aba", async ({
-  page,
-}) => {
+test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("");
-  await page
-    .getByRole("navigation")
-    .getByRole("link", { name: "Guia" })
-    .click();
+  await page.goto('');
+  await page.getByRole('navigation').getByRole('link', { name: 'Guia' }).click();
   await expect(page).toHaveURL(/\/guide$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Guia" }),
-  ).toBeVisible();
-  await expect(page).toHaveTitle("Guia · Grêmio Politécnico");
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia' })).toBeVisible();
+  await expect(page).toHaveTitle('Guia · Grêmio Politécnico');
 
   // Funcionalidades e Sobre saíram do cabeçalho e ficam no fim do guia.
-  await page.getByRole("link", { name: "Sobre", exact: true }).click();
+  await page.getByRole('link', { name: 'Sobre', exact: true }).click();
   await expect(page).toHaveURL(/\/guide\/about$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Sobre" }),
-  ).toBeVisible();
-  await expect(page).toHaveTitle("Sobre · Grêmio Politécnico");
+  await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();
+  await expect(page).toHaveTitle('Sobre · Grêmio Politécnico');
 });
 
-test("teclado: a primeira tecla Tab chega num link do cabeçalho", async ({
-  page,
-}) => {
-  await page.goto("");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.keyboard.press("Tab");
-  const focused = page.locator(":focus");
-  await expect(focused).toHaveAttribute("href", /.+/);
+test('teclado: a primeira tecla Tab chega num link do cabeçalho', async ({ page }) => {
+  await page.goto('');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('Tab');
+  const focused = page.locator(':focus');
+  await expect(focused).toHaveAttribute('href', /.+/);
 });
 
-test("endereço inexistente mostra a página 404 própria", async ({ page }) => {
+test('endereço inexistente mostra a página 404 própria', async ({ page }) => {
   const errors = collectErrors(page, /\/nao-existe$/);
-  const response = await page.goto("nao-existe");
+  const response = await page.goto('nao-existe');
   expect(response?.status()).toBe(404);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+    page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
   ).toBeVisible();
-  await expect(page).toHaveTitle("Página não encontrada · Grêmio Politécnico");
-  await page.screenshot({ path: "screenshots/web/404-1280.png" });
+  await expect(page).toHaveTitle('Página não encontrada · Grêmio Politécnico');
+  await page.screenshot({ path: 'screenshots/web/404-1280.png' });
 
-  await page.getByRole("link", { name: "Voltar para o início" }).click();
+  await page.getByRole('link', { name: 'Voltar para o início' }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Site do Grêmio Politécnico" }),
+    page.getByRole('heading', { level: 1, name: 'Site do Grêmio Politécnico' }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("produção sem source maps e sem a página _sitemap do Expo", async ({
-  request,
-}) => {
-  expect((await request.get("_sitemap")).status()).toBe(404);
+test('produção sem source maps e sem a página _sitemap do Expo', async ({ request }) => {
+  expect((await request.get('_sitemap')).status()).toBe(404);
 
   // Source map exposto entrega o código-fonte original; o JavaScript não pode apontar para um.
-  const html = await (await request.get("")).text();
-  const scripts = [...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map(
-    (match) => match[1],
-  );
+  const html = await (await request.get('')).text();
+  const scripts = [...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map((match) => match[1]);
   expect(scripts.length).toBeGreaterThan(0);
   for (const src of scripts) {
-    const js = await (
-      await request.get(new URL(src, "http://localhost:4173").href)
-    ).text();
-    expect(js, src).not.toContain("sourceMappingURL");
+    const js = await (await request.get(new URL(src, 'http://localhost:4173').href)).text();
+    expect(js, src).not.toContain('sourceMappingURL');
   }
 });

@@ -1,6 +1,6 @@
-import { NativeTabs } from "expo-router/native-tabs";
+import { NativeTabs } from 'expo-router/native-tabs';
 
-import { useTheme } from "@/hooks/use-theme";
+import { useTheme } from '@/hooks/use-theme';
 
 // Celular: abas nativas embaixo, com os ícones de cada sistema (SF Symbols no iOS, Material no Android).
 // No máximo cinco abas: é o limite do Android. Funcionalidades e Sobre ficam dentro do Guia.
@@ -12,14 +12,10 @@ export default function AppTabs() {
     <NativeTabs
       backgroundColor={colors.background}
       indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}
-    >
+      labelStyle={{ selected: { color: colors.text } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "house", selected: "house.fill" }}
-          md="home"
-        />
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="menu">
@@ -30,7 +26,7 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="fujas">
         <NativeTabs.Trigger.Label>Fujas</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "doc.text", selected: "doc.text.fill" }}
+          sf={{ default: 'doc.text', selected: 'doc.text.fill' }}
           md="description"
         />
       </NativeTabs.Trigger>
@@ -42,10 +38,7 @@ export default function AppTabs() {
 
       <NativeTabs.Trigger name="guide">
         <NativeTabs.Trigger.Label>Guia</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "book", selected: "book.fill" }}
-          md="menu_book"
-        />
+        <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
