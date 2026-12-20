@@ -26,13 +26,13 @@ export default function HomeScreen() {
         Por enquanto
       </ThemedText>
       <ThemedText>
-        <Link href="/features">
+        <Link href="/guide/features">
           <ThemedText type="linkPrimary">Funcionalidades</ThemedText>
         </Link>
         : a lista do que o site deve ter, lida do banco de dados.
       </ThemedText>
       <ThemedText>
-        <Link href="/about">
+        <Link href="/guide/about">
           <ThemedText type="linkPrimary">Sobre</ThemedText>
         </Link>
         : como o projeto é mantido e onde fica o código.

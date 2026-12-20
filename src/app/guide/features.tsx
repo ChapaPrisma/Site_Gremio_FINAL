@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -34,6 +35,9 @@ export default function FeaturesScreen() {
   return (
     <Screen>
       <PageHead title={page.title} />
+      <Link href="/guide">
+        <ThemedText type="linkPrimary">← Guia</ThemedText>
+      </Link>
       <ThemedText type="title" role="heading" aria-level={1}>
         Funcionalidades
       </ThemedText>

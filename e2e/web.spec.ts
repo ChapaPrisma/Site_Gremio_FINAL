@@ -6,13 +6,20 @@ import { expect, test, type Page } from '@playwright/test';
 const pages = [
   { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
   { path: 'menu', name: 'cardapio', h1: 'Cardápio', title: 'Cardápio · Grêmio Politécnico' },
+  { path: 'fujas', name: 'fujas', h1: 'Fujas', title: 'Fujas · Grêmio Politécnico' },
+  { path: 'agenda', name: 'agenda', h1: 'Agenda', title: 'Agenda · Grêmio Politécnico' },
   {
-    path: 'features',
+    path: 'guide/features',
     name: 'funcionalidades',
     h1: 'Funcionalidades',
     title: 'Funcionalidades · Grêmio Politécnico',
   },
-  { path: 'about', name: 'sobre', h1: 'Sobre', title: 'Sobre · Grêmio Politécnico' },
+  {
+    path: 'guide/about',
+    name: 'sobre',
+    h1: 'Sobre',
+    title: 'Sobre · Grêmio Politécnico',
+  },
   { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
@@ -109,7 +116,7 @@ for (const info of pages) {
 }
 
 test('funcionalidades: a lista vem do banco', async ({ page }) => {
-  await page.goto('features');
+  await page.goto('guide/features');
   // Cada grupo é um h2; o estado de erro não tem nenhum.
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   await expect(page.getByText('Não foi possível carregar a lista')).toHaveCount(0);
@@ -179,8 +186,14 @@ test('guia: página que não existe avisa e leva ao guia', async ({ page }) => {
 test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('');
-  await page.getByRole('navigation').getByRole('link', { name: 'Sobre' }).click();
-  await expect(page).toHaveURL(/\/about$/);
+  await page.getByRole('navigation').getByRole('link', { name: 'Guia' }).click();
+  await expect(page).toHaveURL(/\/guide$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Guia' })).toBeVisible();
+  await expect(page).toHaveTitle('Guia · Grêmio Politécnico');
+
+  // Funcionalidades e Sobre saíram do cabeçalho e ficam no fim do guia.
+  await page.getByRole('link', { name: 'Sobre', exact: true }).click();
+  await expect(page).toHaveURL(/\/guide\/about$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();
   await expect(page).toHaveTitle('Sobre · Grêmio Politécnico');
 });

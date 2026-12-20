@@ -18,6 +18,9 @@ export default function AboutScreen() {
   return (
     <Screen>
       <PageHead title={page.title} />
+      <Link href="/guide">
+        <ThemedText type="linkPrimary">← Guia</ThemedText>
+      </Link>
       <ThemedText type="title" role="heading" aria-level={1}>
         Sobre
       </ThemedText>

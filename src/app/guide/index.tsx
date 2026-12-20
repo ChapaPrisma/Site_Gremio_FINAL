@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
@@ -38,6 +39,20 @@ export default function GuideScreen() {
         </ThemedText>
       )}
       {state.status === 'ready' && <PageList pages={childrenOf(state.data, null)} />}
+
+      <ThemedText type="subtitle" role="heading" aria-level={2}>
+        Sobre o site
+      </ThemedText>
+      <ThemedText>
+        <Link href="/guide/features">
+          <ThemedText type="linkPrimary">Funcionalidades</ThemedText>
+        </Link>
+        : o que o site deve ter.{' '}
+        <Link href="/guide/about">
+          <ThemedText type="linkPrimary">Sobre</ThemedText>
+        </Link>
+        : como o projeto é mantido.
+      </ThemedText>
     </Screen>
   );
 }
