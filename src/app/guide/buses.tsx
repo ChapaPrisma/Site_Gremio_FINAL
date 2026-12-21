@@ -181,7 +181,7 @@ export default function BusesScreen() {
           })}
 
           {selected && (
-            <LineDetails line={selected} positions={positions} color={color(selected)} />
+            <LineDetails line={selected} color={color(selected)} />
           )}
 
           <ThemedText type="small" themeColor="textSecondary">
@@ -236,18 +236,10 @@ function LiveStatus({
   );
 }
 
-function LineDetails({
-  line,
-  positions,
-  color,
-}: {
-  line: BusLine;
-  positions: BusPositions | null;
-  color: string;
-}) {
+function LineDetails({ line, color }: { line: BusLine; color: string }) {
   return (
     <ThemedView type="backgroundElement" style={[styles.details, { borderLeftColor: color }]}>
-      <ThemedText type="subtitle" role="heading" aria-level={2} style={styles.lineTitle}>
+      <ThemedText type="subtitle" role="heading" aria-level={2}>
         {line.id}: {line.name}
       </ThemedText>
       {servesPoli(line) && <ThemedText type="smallBold">Passa na Poli</ThemedText>}
@@ -255,9 +247,6 @@ function LineDetails({
       <Fact label="Quando">{line.days}</Fact>
       <Fact label="Horário">{line.hours}</Fact>
       {line.frequency && <Fact label="Intervalo">{line.frequency}</Fact>}
-      {positions?.ok && (
-        <Fact label="Agora">{countLabel(positions.lines[line.id]?.length ?? 0)}</Fact>
-      )}
       {line.directions.map((direction) => (
         <ThemedText key={direction.headsign} type="small">
           <ThemedText type="smallBold">
@@ -313,10 +302,6 @@ function Chip({
   );
 }
 
-function countLabel(count: number) {
-  if (count === 0) return 'nenhum ônibus rodando';
-  return `${count} ônibus rodando`;
-}
 
 // "2027-07-01" -> "1º/7/2027"
 function formatDate(date: string) {
@@ -353,9 +338,5 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Spacing.two,
     borderLeftWidth: 6,
-  },
-  lineTitle: {
-    fontSize: 24,
-    lineHeight: 32,
   },
 });
