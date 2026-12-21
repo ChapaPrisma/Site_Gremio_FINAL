@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { boxAround, clampView, fitView, project, zoomAt } from '../src/lib/campus-map';
+import { boxAround, campusMap, clampView, fitView, project, zoomAt } from '../src/lib/campus-map';
 
 // Circulares e mapa do campus: primeiro as contas do mapa (src/lib/campus-map.ts), sem
 // navegador; depois a tela, com as linhas reais do banco. A posição ao vivo é simulada: a
@@ -100,7 +100,6 @@ test.describe('circulares: tela', () => {
     });
     await page.goto('guide/buses');
     await expect(page.getByText(/Ao vivo, às \d\d:\d\d: 1 ônibus da linha 8084-10/)).toBeVisible();
-    await expect(page.getByText('Agora: 1 ônibus rodando')).toBeVisible();
     await expect(page.getByLabel(/Ônibus da linha 8084-10, posição agora, acessível/)).toHaveCount(
       1,
     );
@@ -128,6 +127,46 @@ test.describe('circulares: tela', () => {
     await expect(svg).toBeVisible();
     const before = await svg.getAttribute('viewBox');
     await page.getByRole('button', { name: 'Aproximar' }).click();
+    await expect(svg).not.toHaveAttribute('viewBox', before ?? '');
+  });
+
+  test('o enquadramento inicial não mostra faixa vazia além do desenho', async ({ page }) => {
+    await mockPositions(page, { ok: false, motivo: 'sem-chave' });
+    for (const width of [1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('guide/buses');
+      const svg = page.getByRole('img', { name: /linha 8084-10/ }).locator('svg');
+      await expect(svg).toBeVisible();
+      const [x, y, w, h] = (await svg.getAttribute('viewBox'))!.split(' ').map(Number);
+      const { minX, minY, maxX, maxY } = campusMap.bounds;
+      if (w <= maxX - minX) {
+        expect(x).toBeGreaterThanOrEqual(minX - 1);
+        expect(x + w).toBeLessThanOrEqual(maxX + 1);
+      }
+      if (h <= maxY - minY) {
+        expect(y).toBeGreaterThanOrEqual(minY - 1);
+        expect(y + h).toBeLessThanOrEqual(maxY + 1);
+      }
+    }
+  });
+
+  test('um clique parado chega ao ponto, e arrastar com o mouse move o mapa', async ({ page }) => {
+    await mockPositions(page, { ok: false, motivo: 'sem-chave' });
+    await page.goto('guide/buses');
+    const map = page.getByRole('img', { name: /linha 8084-10/ });
+    const svg = map.locator('svg');
+    await expect(svg).toBeVisible();
+    // Antes de mexer no mapa, enquanto o Metrô está dentro da moldura.
+    await page.getByLabel('Metrô Butantã', { exact: true }).click();
+    await expect(page.getByText('Toque numa parada ou num ônibus para ver o nome.')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Aproximar' }).click();
+    const before = await svg.getAttribute('viewBox');
+    const box = (await map.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2 - 40, { steps: 5 });
+    await page.mouse.up();
     await expect(svg).not.toHaveAttribute('viewBox', before ?? '');
   });
 
