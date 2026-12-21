@@ -1,13 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import {
-  GestureDetector,
-  GestureHandlerRootView,
-  usePanGesture,
-  usePinchGesture,
-  useSimultaneousGestures,
-} from 'react-native-gesture-handler';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { Fonts, MapColors, Spacing } from '@/constants/theme';
@@ -26,6 +19,7 @@ import {
   type MapView,
 } from '@/lib/campus-map';
 
+import { MapGestures } from './map-gestures';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
@@ -33,7 +27,9 @@ import { ThemedView } from './themed-view';
  * Mapa da Cidade Universitária, desenhado em SVG a partir do OpenStreetMap, sem fundo de mapa
  * de terceiros: o mesmo desenho no site, no iOS e no Android, e funciona sem internet (os dados
  * vão junto com o app, em src/data/campus-map.json). Vai do campus inteiro até o Metrô Butantã.
- * Arrasta com um dedo (ou o mouse), aproxima com pinça ou com os botões + e −.
+ * Arrasta com o mouse, com dois dedos ou com um dedo que começa de lado (arrastar um dedo para
+ * cima ou para baixo rola a página), e aproxima com pinça ou com os botões + e −. Os gestos estão
+ * em map-gestures.tsx (iOS e Android) e map-gestures.web.tsx (web).
  * Sempre mostra a atribuição do OpenStreetMap, que a licença ODbL exige.
  *
  * Props:
@@ -104,8 +100,13 @@ export function CampusMap({
   const [adjusted, setAdjusted] = useState<{ basis: Basis; view: MapView } | null>(null);
   const basis: Basis = { fitTo, width, height };
   // Folga de 28 px em volta do que enquadrar, para os pontos da borda não ficarem cortados.
+  // clampView puxa o enquadramento para dentro do desenho, para não sobrar faixa vazia na borda.
   const fitted = width
-    ? fitView(boxAround(fitTo ?? []), width, height, fitTo?.length ? 28 : 0)
+    ? clampView(
+        fitView(boxAround(fitTo ?? []), width, height, fitTo?.length ? 28 : 0),
+        width,
+        height,
+      )
     : null;
   const view = adjusted && sameBasis(adjusted.basis, basis) ? adjusted.view : fitted;
 
@@ -115,24 +116,12 @@ export function CampusMap({
       return current ? { basis, view: clampView(next(current), width, height) } : previous;
     });
 
-  const pan = usePanGesture({
-    runOnJS: true,
-    onUpdate: (event) =>
-      move((v) => ({
-        ...v,
-        cx: v.cx - event.changeX / v.scale,
-        cy: v.cy - event.changeY / v.scale,
-      })),
-  });
-  const pinch = usePinchGesture({
-    runOnJS: true,
-    onUpdate: (event) =>
-      move((v) => zoomAt(v, event.scaleChange, event.focalX, event.focalY, width, height)),
-  });
-  const gesture = useSimultaneousGestures(pan, pinch);
+  const pan = (dx: number, dy: number) =>
+    move((v) => ({ ...v, cx: v.cx - dx / v.scale, cy: v.cy - dy / v.scale }));
+  const zoom = (factor: number, x: number, y: number) =>
+    move((v) => zoomAt(v, factor, x, y, width, height));
 
-  const zoomBy = (factor: number) =>
-    move((v) => zoomAt(v, factor, width / 2, height / 2, width, height));
+  const zoomBy = (factor: number) => zoom(factor, width / 2, height / 2);
 
   function onLayout(event: LayoutChangeEvent) {
     setWidth(Math.round(event.nativeEvent.layout.width));
@@ -144,115 +133,111 @@ export function CampusMap({
   return (
     <View style={styles.root}>
       <View style={[styles.frame, { height, backgroundColor: colors.background }]}>
-        <GestureHandlerRootView style={styles.fill}>
-          <View style={styles.fill} onLayout={onLayout} role="img" aria-label={accessibilityLabel}>
-            {view && width > 0 && (
-              <GestureDetector gesture={gesture}>
-                <View style={styles.fill}>
-                  <Svg width={width} height={height} viewBox={viewBox(view, width, height)}>
-                    <Path d={campusMap.layers.campus} fill={colors.campus} />
-                    <Path d={campusMap.layers.water} fill={colors.water} />
-                    <Path
-                      d={campusMap.layers.footpaths}
-                      fill="none"
-                      stroke={colors.footpath}
-                      strokeWidth={1}
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    <Path
-                      d={campusMap.layers.streets}
-                      fill="none"
-                      stroke={colors.street}
-                      strokeWidth={2.5}
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    <Path
-                      d={campusMap.layers.majorRoads}
-                      fill="none"
-                      stroke={colors.majorRoad}
-                      strokeWidth={4}
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    <Path d={campusMap.layers.buildings} fill={colors.building} />
-                    <Path d={campusMap.layers.poliBuildings} fill={colors.poliBuilding} />
+        <View style={styles.fill} onLayout={onLayout} role="img" aria-label={accessibilityLabel}>
+          {view && width > 0 && (
+            <MapGestures onPan={pan} onZoom={zoom}>
+              <Svg width={width} height={height} viewBox={viewBox(view, width, height)}>
+                <Path d={campusMap.layers.campus} fill={colors.campus} />
+                <Path d={campusMap.layers.water} fill={colors.water} />
+                <Path
+                  d={campusMap.layers.footpaths}
+                  fill="none"
+                  stroke={colors.footpath}
+                  strokeWidth={1}
+                  vectorEffect="non-scaling-stroke"
+                />
+                <Path
+                  d={campusMap.layers.streets}
+                  fill="none"
+                  stroke={colors.street}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <Path
+                  d={campusMap.layers.majorRoads}
+                  fill="none"
+                  stroke={colors.majorRoad}
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <Path d={campusMap.layers.buildings} fill={colors.building} />
+                <Path d={campusMap.layers.poliBuildings} fill={colors.poliBuilding} />
 
-                    {lines.map((line) => (
-                      <Path
-                        key={line.id}
-                        d={line.segments.map(linePath).join('')}
-                        fill="none"
-                        stroke={line.color}
-                        strokeOpacity={line.opacity ?? 1}
-                        strokeWidth={line.width ?? 3}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                {lines.map((line) => (
+                  <Path
+                    key={line.id}
+                    d={line.segments.map(linePath).join('')}
+                    fill="none"
+                    stroke={line.color}
+                    strokeOpacity={line.opacity ?? 1}
+                    strokeWidth={line.width ?? 3}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+
+                {markers.map((marker) => {
+                  const { x, y } = project(marker.position);
+                  const size = marker.size ?? 5;
+                  // Na metade direita da tela, o nome vai à esquerda do ponto, para caber.
+                  const onRight = x > view.cx;
+                  const label = {
+                    x: x + px(size + 4) * (onRight ? -1 : 1),
+                    y: y + px(4),
+                    fontSize: px(12),
+                    fontWeight: 'bold',
+                    fontFamily: Fonts.sans,
+                    textAnchor: onRight ? 'end' : 'start',
+                  } as const;
+                  return (
+                    <G
+                      key={marker.id}
+                      onPress={onMarkerPress ? () => onMarkerPress(marker.id) : undefined}
+                      aria-label={marker.label}>
+                      <Circle
+                        cx={x}
+                        cy={y}
+                        r={px(size)}
+                        fill={marker.hollow ? colors.markerStroke : marker.color}
+                        stroke={marker.hollow ? marker.color : colors.markerStroke}
+                        strokeWidth={marker.hollow ? 2.5 : 1.5}
                         vectorEffect="non-scaling-stroke"
                       />
-                    ))}
+                      {marker.showLabel && (
+                        <>
+                          {/* Contorno da cor do fundo, por baixo, para o nome se ler sobre as ruas. */}
+                          <SvgText
+                            {...label}
+                            fill={colors.background}
+                            stroke={colors.background}
+                            strokeWidth={3}
+                            vectorEffect="non-scaling-stroke">
+                            {marker.label}
+                          </SvgText>
+                          <SvgText {...label} fill={colors.label}>
+                            {marker.label}
+                          </SvgText>
+                        </>
+                      )}
+                    </G>
+                  );
+                })}
+              </Svg>
+            </MapGestures>
+          )}
+        </View>
 
-                    {markers.map((marker) => {
-                      const { x, y } = project(marker.position);
-                      const size = marker.size ?? 5;
-                      // Na metade direita da tela, o nome vai à esquerda do ponto, para caber.
-                      const onRight = x > view.cx;
-                      const label = {
-                        x: x + px(size + 4) * (onRight ? -1 : 1),
-                        y: y + px(4),
-                        fontSize: px(12),
-                        fontWeight: 'bold',
-                        fontFamily: Fonts.sans,
-                        textAnchor: onRight ? 'end' : 'start',
-                      } as const;
-                      return (
-                        <G
-                          key={marker.id}
-                          onPress={onMarkerPress ? () => onMarkerPress(marker.id) : undefined}
-                          aria-label={marker.label}>
-                          <Circle
-                            cx={x}
-                            cy={y}
-                            r={px(size)}
-                            fill={marker.hollow ? colors.markerStroke : marker.color}
-                            stroke={marker.hollow ? marker.color : colors.markerStroke}
-                            strokeWidth={marker.hollow ? 2.5 : 1.5}
-                            vectorEffect="non-scaling-stroke"
-                          />
-                          {marker.showLabel && (
-                            <>
-                              {/* Contorno da cor do fundo, por baixo, para o nome se ler sobre as ruas. */}
-                              <SvgText
-                                {...label}
-                                fill={colors.background}
-                                stroke={colors.background}
-                                strokeWidth={3}
-                                vectorEffect="non-scaling-stroke">
-                                {marker.label}
-                              </SvgText>
-                              <SvgText {...label} fill={colors.label}>
-                                {marker.label}
-                              </SvgText>
-                            </>
-                          )}
-                        </G>
-                      );
-                    })}
-                  </Svg>
-                </View>
-              </GestureDetector>
-            )}
-          </View>
-
-          <View style={styles.controls}>
-            <MapButton label="Aproximar" onPress={() => zoomBy(1.5)}>
-              +
-            </MapButton>
-            <MapButton label="Afastar" onPress={() => zoomBy(1 / 1.5)}>
-              −
-            </MapButton>
-          </View>
-        </GestureHandlerRootView>
+        <View style={styles.controls}>
+          <MapButton label="Aproximar" onPress={() => zoomBy(1.5)}>
+            +
+          </MapButton>
+          <MapButton label="Afastar" onPress={() => zoomBy(1 / 1.5)}>
+            −
+          </MapButton>
+        </View>
       </View>
 
       <ThemedText type="small" themeColor="textSecondary">
