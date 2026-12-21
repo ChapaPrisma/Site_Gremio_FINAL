@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
@@ -6,24 +6,37 @@ import type { ContentPage } from '@/lib/pages';
 
 import { ThemedText } from './themed-text';
 
-// Lista de páginas do guia: o título leva à página, e o resumo explica o que tem nela.
-export function PageList({ pages }: { pages: ContentPage[] }) {
+export type PageListItem = { key: string; href: Href; title: string; description: string };
+
+// Lista de páginas: o título leva à página, e a linha de baixo explica o que tem nela.
+// Serve ao guia e às matérias do Fuja.
+export function PageList({ items }: { items: PageListItem[] }) {
   return (
     <View role="list" style={styles.list}>
-      {pages.map((page) => (
-        <View key={page.slug} role="listitem" style={styles.item}>
-          <Link href={{ pathname: '/guide/[slug]', params: { slug: page.slug } }}>
+      {items.map((item) => (
+        <View key={item.key} role="listitem" style={styles.item}>
+          <Link href={item.href}>
             <ThemedText type="smallBold" style={styles.title}>
-              {page.title}
+              {item.title}
             </ThemedText>
           </Link>
           <ThemedText type="small" themeColor="textSecondary">
-            {page.description}
+            {item.description}
           </ThemedText>
         </View>
       ))}
     </View>
   );
+}
+
+// As páginas do guia como itens da lista.
+export function guideItems(pages: ContentPage[]): PageListItem[] {
+  return pages.map((page) => ({
+    key: page.slug,
+    href: { pathname: '/guide/[slug]', params: { slug: page.slug } },
+    title: page.title,
+    description: page.description,
+  }));
 }
 
 const styles = StyleSheet.create({

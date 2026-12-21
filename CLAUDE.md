@@ -89,7 +89,7 @@ Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a prop
 
 ## Fujas
 
-Todo material do Fuja tem dois arquivos: o PDF, para pessoas, e o Markdown, para IAs ([decisão 0010](docs/decisoes/0010-fujas-pdf-e-markdown.md)). Material novo só entra com os dois; se chegar um só, gere o outro a partir dele seguindo o padrão de [docs/fujas.md](docs/fujas.md), e rode `node scripts/fujas/conferir.mjs` antes do PR. PDFs não entram no git: os créditos trazem nomes de estudantes.
+Todo material do Fuja tem dois arquivos: o PDF, para pessoas, e o Markdown, para IAs ([decisão 0010](docs/decisoes/0010-fujas-pdf-e-markdown.md)). Material novo só entra com os dois; se chegar um só, gere o outro a partir dele seguindo o padrão de [docs/fujas.md](docs/fujas.md), e rode `node scripts/fujas/conferir.mjs` antes do PR. Para aparecer na tela, o PDF vai para o Storage e entra no catálogo do banco por `scripts/fujas/catalogo.mjs` ([passo a passo](docs/fujas.md#material-novo-passo-a-passo)). PDFs não entram no git: os créditos trazem nomes de estudantes.
 
 ## App
 

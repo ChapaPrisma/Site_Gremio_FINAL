@@ -3,7 +3,7 @@ import { ActivityIndicator } from 'react-native';
 
 import { Markdown } from '@/components/markdown';
 import { PageHead, pageMetadata } from '@/components/page-head';
-import { PageList } from '@/components/page-list';
+import { guideItems, PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useCachedData } from '@/hooks/use-cached-data';
@@ -79,7 +79,7 @@ export default function GuidePageScreen() {
             </ThemedText>
           )}
           <Markdown source={page.body} />
-          <PageList pages={childrenOf(pages, page.slug)} />
+          <PageList items={guideItems(childrenOf(pages, page.slug))} />
           <ThemedText type="small" themeColor="textSecondary">
             Atualizado em {formatDate(page.updatedAt)}.
           </ThemedText>

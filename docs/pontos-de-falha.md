@@ -29,6 +29,7 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | O teste de "nada passa da borda" ou de "palavra partida" falha | Mudança de layout ou de fonte. Veja os prints no artefato do CI |
 | A Agenda diz "Nenhuma data pela frente" | [Datas da Agenda](#datas-da-agenda) (o calendário do ano acabou e o do ano seguinte não entrou) |
 | Uma página do guia some, ou o build falha ao gerar as páginas do guia | [Páginas de conteúdo](#páginas-de-conteúdo) |
+| Um PDF do Fuja abre com erro, ou um material novo não aparece na tela | [Catálogo do Fuja](#catálogo-do-fuja) |
 | Um link ou uma formatação num texto do guia aparece como texto puro | [Páginas de conteúdo](#páginas-de-conteúdo) (Markdown fora do aceito) |
 | O Supabase CLI tenta recriar tabelas que já existem | [Plataforma Supabase](#plataforma-supabase) (nomes das migrações) |
 
@@ -130,6 +131,20 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Mudança de Expo Router.** O build hoje espera `generateStaticParams` assíncrono e passa os parâmetros da rota para `generateMetadata(request, params)`. Se isso mudar, os testes do guia falham.
 
 **Por onde começar:** `npx playwright test -g "guia|markdown"` e a consulta da árvore do guia em [backend.md](backend.md#páginas-de-conteúdo).
+
+### Catálogo do Fuja
+
+**Do que depende:** das tabelas `fuja_subjects` e `fuja_files`, que dizem à tela o que existe e onde está cada PDF, e do bucket `fujas` no Storage, onde os PDFs estão. Os dois são mantidos à mão, em passos separados ([fujas.md](fujas.md#material-novo-passo-a-passo)).
+
+**O que pode mudar e quebrar:**
+
+- **Catálogo e Storage divergem.** PDF apagado ou renomeado no Storage sem gerar o catálogo de novo: o link continua na tela e o Storage responde 400 (objeto não encontrado). PDF enviado sem gerar o catálogo: ele existe, mas a tela não mostra.
+- **Caminho público do Storage.** O endereço do PDF é montado por `supabase.storage.getPublicUrl` ([src/lib/fujas.ts](../src/lib/fujas.ts)). Se o bucket deixar de ser público ou mudar de nome, todos os links quebram de uma vez.
+- **Build depende do banco**, como nas páginas de conteúdo: sem o Supabase, o build falha ao gerar as páginas das matérias. Matéria nova abre pela navegação, mas o endereço direto só tem HTML próprio depois do build seguinte.
+- **Nome de arquivo novo.** O script só reconhece os padrões de [fujas.md](fujas.md#catálogo-o-que-a-tela-mostra) e para com erro diante de outro.
+- **Pasta local perdida.** Os `dados.json` (nomes dos blocos, ressalvas das provas) só existem na pasta local do material. Sem ela o script para com erro e o catálogo não pode ser gerado de novo; o que está no banco continua valendo.
+
+**Por onde começar:** a consulta de conferência em [backend.md](backend.md#catálogo-do-fuja), que lista o que está só num dos lados. Depois, `npx playwright test e2e/fujas.spec.ts`.
 
 ### Conversão e conferência do Fuja
 

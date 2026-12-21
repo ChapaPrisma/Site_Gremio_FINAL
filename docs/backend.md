@@ -171,7 +171,7 @@ https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/<matéri
 **Quem pode o quê:**
 
 - Qualquer pessoa baixa um PDF pelo endereço dele, sem login.
-- Pela API pública ninguém lista, envia, troca nem apaga arquivos: o bucket não tem política em `storage.objects`. A lista de arquivos vem do repositório (`fujas/**`), não do Storage.
+- Pela API pública ninguém lista, envia, troca nem apaga arquivos: o bucket não tem política em `storage.objects`. O que existe no bucket, a tela sabe pelo [catálogo](#catálogo-do-fuja), não pelo Storage.
 - O bucket só aceita PDF, até 10 MB por arquivo.
 
 **Cache:** cada arquivo vai com `Cache-Control: max-age=86400`. Um PDF corrigido com o mesmo nome pode levar até um dia para chegar a quem já o baixou ou ao cache do Supabase.
@@ -191,4 +191,51 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 **Para apagar a pedido** (alguém que aparece nos créditos): apague o arquivo em *Storage* > `fujas` e avise quem mantém o Fuja para trocar o PDF por uma versão sem o nome.
 
 **Cota:** 170 MB ocupam cerca de 17% do 1 GB do plano gratuito. O que pode apertar é o tráfego de download, dividido com o resto da organização; veja em *Organization* > *Usage*.
+
+## Catálogo do Fuja
+
+**O que é:** a lista do que existe no Fuja, por matéria e prova (P2 e P3): provas por ano, blocos por assunto, questões avulsas e guias, cada um com o caminho do PDF no bucket `fujas`. A tela do Fuja lê daqui; por isso material novo não exige atualizar o app.
+
+**Por onde passa:**
+
+1. Quem mantém o Fuja põe o PDF na pasta do material e no Storage, roda [scripts/fujas/catalogo.mjs](../scripts/fujas/catalogo.mjs) e aplica o SQL gerado como migração ([passo a passo](fujas.md#material-novo-passo-a-passo)).
+2. Site e app leem as duas tabelas numa busca só ([src/lib/fujas.ts](../src/lib/fujas.ts)) e guardam uma cópia no aparelho. A lista abre sem internet; o PDF, não.
+3. O endereço do PDF é montado a partir do caminho: `https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/<path>`. Ele só é baixado quando a pessoa toca no link.
+4. No build do site, a mesma busca gera um HTML por matéria, com título e descrição ([src/app/fujas/[subject].tsx](../src/app/fujas/[subject].tsx)).
+
+**Tabelas:**
+
+| Tabela | O que guarda | Quem lê | Quem escreve |
+|---|---|---|---|
+| `public.fuja_subjects` | Matéria: `slug` (o endereço, `/fujas/calculo-2`), nome, código, semestre, engenharias (`area`) e ordem | Qualquer pessoa | Só migrações |
+| `public.fuja_files` | Um PDF por linha: `path` no bucket, matéria, prova (`p2`/`p3`), tipo (`exam`, `block`, `mock`, `guide`), título, versão (`statement` = enunciado, `solution` = resolução, vazia no guia), ressalva, tamanho em bytes e ordem | Qualquer pessoa | Só migrações |
+
+O banco recusa um `path` que não comece por `<matéria>/<prova>/` e não termine em `.pdf`, e uma versão vazia fora dos guias.
+
+**Como conferir** que catálogo e Storage batem (tudo deve dar zero, menos as contagens):
+
+```sql
+select
+  (select count(*) from public.fuja_subjects) as materias,
+  (select count(*) from public.fuja_files) as pdfs_no_catalogo,
+  (select count(*) from public.fuja_files f where not exists
+    (select 1 from storage.objects o where o.bucket_id = 'fujas' and o.name = f.path)) as catalogo_sem_pdf,
+  (select count(*) from storage.objects o where o.bucket_id = 'fujas' and not exists
+    (select 1 from public.fuja_files f where f.path = o.name)) as pdf_fora_do_catalogo,
+  (select count(*) from public.fuja_files f join storage.objects o
+    on o.bucket_id = 'fujas' and o.name = f.path
+    where (o.metadata->>'size')::bigint <> f.size_bytes) as tamanho_diferente;
+```
+
+Em 2026-12-20: 16 matérias, 336 PDFs, e zero nas três conferências.
+
+**Frágil ou pendente:**
+
+- Nada liga o catálogo ao Storage automaticamente. PDF enviado sem rodar o script não aparece; PDF apagado do Storage continua na lista e dá erro ao abrir. A consulta acima mostra os dois casos ([pontos de falha](pontos-de-falha.md#catálogo-do-fuja)).
+- Um PDF trocado por outro com o mesmo nome muda de tamanho: rode o script de novo para a tela mostrar o tamanho certo.
+- Os nomes dos blocos e as ressalvas das provas vêm dos `dados.json`, que só existem na pasta local do material (menos os do piloto). Sem essa pasta não dá para gerar o catálogo, e o script para com erro se faltar um `dados.json` ([por quê](fujas.md#de-onde-vem-o-catálogo)). O SQL gerado fica no repositório, nas migrações.
+- Nome, semestre e engenharias de cada matéria vêm do site antigo e não foram conferidos (a tela mostra `[A CONFERIR]`). Mudar um deles é mudar a lista `SUBJECTS` do script e escrever uma migração com o `update`.
+- Matéria que perde todos os PDFs some da tela, mas a linha dela fica em `fuja_subjects` até alguém apagá-la numa migração.
+
+**Migrações:** `20261220230019_create_fuja_catalog` (tabelas e políticas), `20261220230736_seed_fuja_catalog` (as 16 matérias e os 336 PDFs) e `20261221020414_add_fuja_subject_area` (coluna `area`).
 
