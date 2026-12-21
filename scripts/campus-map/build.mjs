@@ -11,7 +11,10 @@
 // 3. Grava cada camada como um único caminho SVG (atributo `d`): a tela desenha poucos elementos,
 //    o que mantém o mapa leve no celular.
 //
-// Dados: © colaboradores do OpenStreetMap, licença ODbL. O mapa tem de mostrar essa atribuição.
+// Licença: os dados são © colaboradores do OpenStreetMap, sob a Open Database License (ODbL) 1.0
+// (https://opendatacommons.org/licenses/odbl/1-0/). O arquivo gerado é uma base de dados derivada
+// do OpenStreetMap e segue a mesma licença: quem o reaproveitar mantém o crédito e a licença. O mapa
+// na tela tem de mostrar a atribuição.
 // Rode de novo quando o campus mudar (prédio novo, rua nova) e confira o mapa na tela.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -266,7 +269,10 @@ async function main() {
   );
 
   const data = {
-    source: '© colaboradores do OpenStreetMap (ODbL)',
+    source:
+      '© colaboradores do OpenStreetMap (https://www.openstreetmap.org/copyright), licença ODbL (https://opendatacommons.org/licenses/odbl/1-0/)',
+    license:
+      'Este arquivo é uma base de dados derivada do OpenStreetMap e segue a Open Database License (ODbL) 1.0: quem o reaproveitar precisa manter o crédito acima e distribuir o arquivo, ou o que derivar dele, sob a mesma licença.',
     generatedOn: new Date().toISOString().slice(0, 10),
     origin: ORIGIN,
     // O retângulo em latitude e longitude; scripts/circulares/gtfs.mjs recorta os trajetos nele.
