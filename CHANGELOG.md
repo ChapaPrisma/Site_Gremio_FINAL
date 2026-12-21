@@ -4,6 +4,11 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-20
 
+- Branch de migração do site antigo: a tela do Fuja, com as 16 matérias, cada prova, bloco e guia, e o PDF só baixado ao tocar; material novo aparece sem atualizar o app (#31)
+- Branch de migração: Agenda com as 37 datas do Calendário Escolar 2027 da USP, em lista e em grade do mês, com filtro por trilha e arquivo `.ics` para o calendário do celular (#30)
+- Branch de migração: textos do Guia trazidos do site antigo (ingressante, matrícula, bolsas, documentos, bandejões com horário, preço e caminho, cursos e CAs, tradições, extensão, Minerva), com os fatos marcados para conferir; ainda não publicados (#29)
+- Branch de migração: páginas O Grêmio (projetos, serviços, representação, jornal), Festas, esportes e cultura, Conexão com empresas e Contato, trazidas do site antigo com os fatos marcados para conferir; ainda não publicadas (#28)
+- Branch de migração: abas Fujas e Agenda; Funcionalidades e Sobre passam para dentro do Guia (#27)
 - Os 336 PDFs do Fuja estão no Supabase Storage, prontos para a tela do Fuja: qualquer pessoa baixa, sem login (#25)
 
 ## 2026-12-19
