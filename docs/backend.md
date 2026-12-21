@@ -239,3 +239,71 @@ Em 2026-12-20: 16 matérias, 336 PDFs, e zero nas três conferências.
 
 **Migrações:** `20261220230019_create_fuja_catalog` (tabelas e políticas), `20261220230736_seed_fuja_catalog` (as 16 matérias e os 336 PDFs) e `20261221020414_add_fuja_subject_area` (coluna `area`).
 
+
+## Circulares
+
+**O que é:** a tela **Circulares** (`/guide/buses`): as linhas de ônibus que entram na Cidade Universitária, com trajeto, paradas, horário e intervalo, num mapa que vai do campus ao Metrô Butantã, e a posição ao vivo dos ônibus quando a SPTrans responde.
+
+**De onde vem:**
+
+- Trajeto e paradas: do [GTFS da SPTrans](https://www.sptrans.com.br/desenvolvedores/) (dados abertos, o mesmo arquivo espelhado sem cadastro pelo [Mobility Database](https://files.mobilitydatabase.org/mdb-8/latest.zip)). O script [scripts/circulares/gtfs.mjs](../scripts/circulares/gtfs.mjs) baixa o arquivo, recorta cada trajeto no retângulo do mapa e gera o SQL. Nenhuma busca automática: a SPTrans muda linhas e horários poucas vezes por semestre.
+- Textos (nome, dias, horário, intervalo, resumo): escritos à mão. Horário e intervalo das linhas de segunda a sexta vêm do GTFS (o script imprime os valores para conferir); os de fim de semana vêm do site antigo e estão com `[A CONFERIR]`, porque o GTFS não traz o horário de sábado e domingo.
+- Posição ao vivo: da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/) da SPTrans, consultada na hora pela Edge Function `bus-positions`. Ela não guarda nada.
+- O desenho do campus (prédios, ruas, água) não está no banco: vai junto com o app, em `src/data/campus-map.json` (ver [pontos de falha](pontos-de-falha.md#mapa-do-campus-openstreetmap)).
+
+**Por onde passa:**
+
+1. `public.bus_lines` tem uma linha por linha de ônibus. Site e app leem a tabela inteira ([src/lib/buses.ts](../src/lib/buses.ts)) e guardam uma cópia no aparelho: sem internet, a tela mostra a cópia.
+2. Com a tela aberta e visível, o app chama a função `bus-positions` a cada 20 s ([src/hooks/use-bus-positions.ts](../src/hooks/use-bus-positions.ts)); depois de 3 falhas seguidas, a cada 60 s. Ao trocar de tela, de aba ou pôr o app no fundo, para.
+3. A função entra no Olho Vivo com o segredo `SPTRANS_TOKEN`, pede a posição das 9 linhas e devolve `{ ok: true, fetchedAt, lines: { "8084-10": [{ lat, lon, accessible, reportedAt, direction }] } }`. Ela guarda a resposta por 15 s, para muita gente com a tela aberta não multiplicar as chamadas à SPTrans.
+4. Sem o segredo, com a chave recusada ou com a SPTrans fora do ar, a função responde `{ ok: false, motivo }` (`sem-chave`, `chave-recusada`, `sptrans-<status>`, `sptrans-indisponivel`). O app trata do mesmo jeito uma falha de rede e posições com mais de 3 minutos. A tela avisa numa frase que a posição ao vivo não está funcionando; o resto continua.
+
+**Tabela `public.bus_lines`:**
+
+| Coluna | O que guarda |
+|---|---|
+| `id` | Letreiro e tipo, como no GTFS e no Olho Vivo: `8084-10` |
+| `name`, `summary` | Nome da linha e por onde ela passa no campus |
+| `line_group`, `position` | Grupo na tela (`weekday`, `weekend`, `other`) e ordem dentro dele |
+| `days`, `hours`, `frequency` | Quando roda, horário e intervalo durante o dia, em texto |
+| `directions` | Um item por sentido: `{ headsign, segments, stops }`, só no trecho dentro do mapa. Gerado pelo script |
+| `gtfs_generated_on`, `gtfs_valid_until` | Quando o trajeto foi gerado e até quando vale o GTFS de onde veio |
+
+**Quem pode o quê:** qualquer pessoa lê `bus_lines` e chama a função. Pela API ninguém escreve: linhas e textos entram por migração. A função não recebe nem devolve dado de quem usa, e a tela não pede a localização de ninguém. A posição de um ônibus não é dado pessoal.
+
+**Segredo `SPTRANS_TOKEN`:** a chave da API Olho Vivo. Fica só nos segredos das Edge Functions do Supabase (*Edge Functions > Secrets*), nunca no app nem no git. Para obter: crie uma conta na [área de desenvolvedores da SPTrans](https://www.sptrans.com.br/desenvolvedores/), entre, abra *Meus aplicativos* e crie um aplicativo; o token aparece na lista. Use uma conta institucional do Grêmio e anote-a na tabela "Serviços e acessos" do [README](../README.md#serviços-e-acessos).
+
+**Como atualizar os trajetos** (no começo de cada semestre, ou quando a SPTrans mudar uma linha):
+
+```sh
+node scripts/circulares/gtfs.mjs > trajetos.sql
+```
+
+O terminal mostra, para cada linha, o horário e o intervalo segundo o GTFS e quantas paradas cada sentido tem. Compare com os textos da tabela; se mudaram, acrescente os `update` dos textos ao SQL. Depois, o SQL vira uma migração nova, aplicada no projeto. Linha nova entra em três lugares: uma linha em `bus_lines` (migração), a lista `LINES` do script e a lista `LINES` da função.
+
+**Como conferir:**
+
+```sql
+-- Linhas, sentidos, paradas e validade do GTFS
+select id, line_group, jsonb_array_length(directions) as sentidos,
+  (select sum(jsonb_array_length(d->'stops')) from jsonb_array_elements(directions) d) as paradas,
+  gtfs_generated_on, gtfs_valid_until
+from public.bus_lines order by line_group, position;
+```
+
+```sh
+# Sem o segredo, a resposta é {"ok":false,"motivo":"sem-chave"}
+curl -s https://pltakuckkespejbqgviw.supabase.co/functions/v1/bus-positions
+```
+
+Os registros da função ficam no painel, em *Edge Functions > bus-positions > Logs*.
+
+**Frágil ou pendente:**
+
+- O segredo `SPTRANS_TOKEN` ainda não existe: até alguém criá-lo, a tela sempre avisa que a posição ao vivo não está funcionando.
+- O GTFS de dezembro de 2026 vale até 1º/7/2027. Nada avisa quando ele vence; a tela mostra a data de validade embaixo da lista.
+- A lista de linhas está em três lugares (tabela, script e função).
+- A função não foi testada com a chave de verdade: o formato das respostas do Olho Vivo é o do site antigo, que funcionava.
+- Chamada sem limite por pessoa: o cache de 15 s segura o número de pedidos à SPTrans, mas não o número de chamadas à função.
+
+**Migrações:** `20261221154051_create_bus_lines` (tabela, política e textos) e `20261221154417_seed_bus_lines_directions` (trajetos e paradas, gerados pelo script). Função: [supabase/functions/bus-positions/index.ts](../supabase/functions/bus-positions/index.ts), publicada com verificação de JWT desligada (a chave publicável não é um JWT e os dados são públicos).
