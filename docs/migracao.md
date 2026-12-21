@@ -37,4 +37,22 @@ Situação: **feito** (já existe no site novo), **na fila** (com ordem) ou **de
 | `admin/` | Portal interno: contas, projetos, parcerias e vendas | Edição pelas entidades | Depois do login |
 | `aluno/disciplinas/`, `aluno/eventos-e-memorias/`, `apoio/`, `cultura/`, `eventos/`, `social/` | Redirecionamentos para os endereços novos | Não migram | — |
 
+## O que faltava (inventário de 2026-12-21)
+
+Um inventário componente por componente do site antigo achou partes que o mapa acima não listava. O usuário pediu para trazer tudo, menos o que for explicitamente de campanha, e para ter a [LGPD](lgpd.md) sempre em mente *(decidido por humano, 2026-12-21)*. Depois vem a revisão dos textos e, em seguida, as contas e a edição por entidade.
+
+Funcionalidade que depende de alguém escrever (aluno ou entidade) chega agora com a parte de leitura. A escrita entra junto com as contas, quando já houver login e papéis.
+
+| Parte do site antigo | Frente | Situação |
+|---|---|---|
+| Salas livres agora, onde é a minha aula, montador de grade, minha grade e exportação (`aluno/salas/`, `salas.mjs`, `turmas.mjs`) | Salas e grade | Na fila |
+| Fichas das disciplinas, busca com apelidos e mapa das disciplinas (leitura) (`ficha-disciplina`, `busca-disciplina`, `mapa-disciplinas`, `jupiter.mjs`) | Disciplinas | Na fila |
+| Mapa do campus (base de bandejões, serviços, problemas e circulares) e circulares com posição ao vivo (`guia-circulares`, função `onibus`, `circulares_gtfs.py`, `campus-poli.json`) | Mapa e circulares | Na fila |
+| Raio-X, banco de questões e simulado do Fuja (`fuja-provas/p2.js`, `p3.js`) | Fuja: Raio-X | Na fila |
+| Manual e kit do bixo, página de cada curso, "Onde fica cada engenharia", Bixos e bixetes, vídeos das tradições (`manual-bixo`, `kit-bixo`, `cursos`, `poli-do-bienio`, `video-leve`) | Ingressante e cursos | Na fila |
+| Grupos de extensão com links, mapa de serviços, projetos e parcerias (leitura), Transparência (leitura), formulário de demandas, mapa de problemas (leitura), destaques e novidades do Início (`extensoes`, `mapa-servicos`, `guia-parcerias`, `guia-transparencia`, `demanda`, `mapa-problemas`, `destaques`, `novidades`, `portal-abas`, `agora`) | Grêmio e Início | Na fila |
+| Ementas: histórico e análise semestral (`ementas.mjs`, `analise-ementas.mjs`, aba do portal interno) | Contas | Depois do login (era só da gestão) |
+| Registrar problema, reclamar de disciplina, mural de memórias, rede de ex-alunos, portal interno | Contas | Depois do login |
+| Colaboradores, edição de relançamento do jornal, dívida na Transparência, loja "em breve", rede de ex-alunos | — | Perguntar ao usuário (campanha ou dados pessoais) |
+
 O app antigo planejado (`ferramentas/app-sbb-poli/`, PWA e depois Capacitor) não migra: o site novo já é o app ([decisão 0005](decisoes/0005-site-vira-app.md)). As ideias de notificação e de uso sem internet de lá entram nas funcionalidades acima.

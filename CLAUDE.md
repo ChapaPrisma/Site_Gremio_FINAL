@@ -84,7 +84,7 @@ Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a prop
 ## Conteúdo
 
 - **Não invente fatos sobre o Grêmio**: nomes, cargos, gestões, valores, datas, contatos, horários, endereços. Se a informação não foi dada, use um marcador visível (`[A PREENCHER: ...]`) e avise o usuário.
-- Nada de dados pessoais de estudantes no repositório (LGPD).
+- Nada de dados pessoais de estudantes no repositório. Toda funcionalidade segue a LGPD: leia [docs/lgpd.md](docs/lgpd.md) antes de coletar, guardar ou mostrar dado de pessoa.
 - Nada de segredos (chaves, tokens, senhas) no repositório.
 
 ## Fujas
