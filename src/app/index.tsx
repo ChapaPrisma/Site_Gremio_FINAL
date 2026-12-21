@@ -33,6 +33,12 @@ export default function HomeScreen() {
         : a lista do que o site deve ter, lida do banco de dados.
       </ThemedText>
       <ThemedText>
+        <Link href="/guide/buses">
+          <ThemedText type="linkPrimary">Circulares</ThemedText>
+        </Link>
+        : os ônibus que entram no campus, no mapa e ao vivo.
+      </ThemedText>
+      <ThemedText>
         <Link href="/guide/about">
           <ThemedText type="linkPrimary">Sobre</ThemedText>
         </Link>
