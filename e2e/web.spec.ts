@@ -7,6 +7,14 @@ const pages = [
   { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
   { path: 'menu', name: 'cardapio', h1: 'Cardápio', title: 'Cardápio · Grêmio Politécnico' },
   { path: 'fujas', name: 'fujas', h1: 'Fujas', title: 'Fujas · Grêmio Politécnico' },
+  // Matéria do Fuja: como nas páginas do guia, o conteúdo chega do banco depois de abrir.
+  {
+    path: 'fujas/calculo-2',
+    name: 'fujas-calculo-2',
+    h1: 'Cálculo II',
+    title: 'Cálculo II · Grêmio Politécnico',
+    h1InStaticHtml: false,
+  },
   { path: 'agenda', name: 'agenda', h1: 'Agenda', title: 'Agenda · Grêmio Politécnico' },
   {
     path: 'guide/features',
