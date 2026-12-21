@@ -27,6 +27,7 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | O `tsc` diz que uma rota "não é atribuível" | [Expo e Expo Router](#expo-e-expo-router) (rotas tipadas) |
 | O Expo Go no celular se recusa a abrir o projeto | [Expo Go e celular](#expo-go-e-celular) |
 | O teste de "nada passa da borda" ou de "palavra partida" falha | Mudança de layout ou de fonte. Veja os prints no artefato do CI |
+| A Agenda diz "Nenhuma data pela frente" | [Datas da Agenda](#datas-da-agenda) (o calendário do ano acabou e o do ano seguinte não entrou) |
 | Uma página do guia some, ou o build falha ao gerar as páginas do guia | [Páginas de conteúdo](#páginas-de-conteúdo) |
 | Um PDF do Fuja abre com erro, ou um material novo não aparece na tela | [Catálogo do Fuja](#catálogo-do-fuja) |
 | Um link ou uma formatação num texto do guia aparece como texto puro | [Páginas de conteúdo](#páginas-de-conteúdo) (Markdown fora do aceito) |
@@ -157,6 +158,21 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 **Por onde começar:** `node scripts/fujas/conferir.mjs fujas/<matéria>/<prova>`. Se todos os arquivos de um modelo falham com os mesmos caracteres, o problema está na limpeza do PDF, não nos Markdowns.
 
+### Datas da Agenda
+
+**Do que depende:** de alguém cadastrar as datas em `public.events` (hoje, por migração) a partir do Calendário Escolar que a Pró-Reitoria de Graduação publica em PDF, um por ano. A lógica de datas está em [src/lib/calendar.ts](../src/lib/calendar.ts).
+
+**O que pode mudar e quebrar:**
+
+- **O ano acaba.** As datas de 2027 vão até 13 de dezembro de 2027. Depois disso, a lista mostra "Nenhuma data pela frente" e a grade fica sem traços, sem erro nenhum. O Calendário de 2028 precisa entrar antes, numa migração nova ([backend.md](backend.md#agenda)).
+- **A USP muda uma data no meio do ano.** O PDF pode ser republicado com outra data. Nada avisa: corrija a linha numa migração (`update`, mantendo o `id`, para o `.ics` de quem já importou atualizar em vez de duplicar).
+- **O endereço do PDF muda.** O link "Fonte" da tela quebra. Corrija `source_url`.
+- **Fuso.** As datas são de dia inteiro e "hoje" é calculado no fuso de São Paulo (`todayInSaoPaulo`). As contas de dia usam o meio-dia UTC, que não muda de dia em nenhum fuso. Se o motor JavaScript do app não tiver os dados de fuso, ver [Datas e fuso horário](#datas-e-fuso-horário).
+- **Calendários que leem o `.ics` de outro jeito.** O alarme da véspera (`TRIGGER:-PT15H`) funciona no calendário do iPhone; o Google Agenda ignora alarmes de arquivos importados. Um calendário que não respeite o `UID` duplica os eventos quando o arquivo é importado de novo.
+- **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 37 datas no `.ics`. Ao acrescentar ou corrigir datas, atualize esses números.
+
+**Por onde começar:** `select track, min(starts_on), max(ends_on) from public.events group by track;` e `npx playwright test e2e/agenda.spec.ts`.
+
 ### Expo e Expo Router
 
 **Do que depende:** do Expo SDK 58. Ao atualizar o SDK, leia as notas da versão e use `npx expo install --fix` para alinhar as bibliotecas.
@@ -176,11 +192,11 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 **O que pode mudar e quebrar:** o Expo Go das lojas só abre projetos da versão de SDK mais recente. Quando sair um SDK novo e o celular atualizar o Expo Go, este projeto deixa de abrir nele. A saída é atualizar o SDK ou usar uma *development build* (EAS).
 
-**Ainda não testado num celular de verdade:** a cópia do cardápio, o fuso horário (abaixo) e as abas nativas.
+**Ainda não testado num celular de verdade:** a cópia do cardápio e da Agenda, o fuso horário (abaixo) e as abas nativas.
 
 ### Datas e fuso horário
 
-**Do que depende:** `todayInSaoPaulo()` em [src/lib/menus.ts](../src/lib/menus.ts) usa `Intl.DateTimeFormat` com o fuso `America/Sao_Paulo`. O banco e o agendador trabalham em UTC. As datas do cardápio são as que a USP publica, sem hora.
+**Do que depende:** `todayInSaoPaulo()` em [src/lib/calendar.ts](../src/lib/calendar.ts), usada pelo cardápio e pela Agenda, usa `Intl.DateTimeFormat` com o fuso `America/Sao_Paulo`. O banco e o agendador trabalham em UTC. As datas do cardápio e da Agenda são de dia inteiro, sem hora.
 
 **O que pode mudar e quebrar:** se o motor JavaScript do app (Hermes) não tiver os dados de fuso, "Hoje" passa a seguir o relógio do aparelho. Só faria diferença para quem estiver fora do fuso de São Paulo. Se o Brasil voltar a ter horário de verão, o banco segue em UTC e só os horários do agendador mudam em relação a São Paulo.
 
