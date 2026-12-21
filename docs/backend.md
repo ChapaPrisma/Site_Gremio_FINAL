@@ -54,7 +54,7 @@ select private.sync_menus();
 
 ## Páginas de conteúdo
 
-**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas e, com a migração dos textos do site antigo, matrícula e bolsas), cursos e CAs, tradições (com a migração, uma página para o BichUSP, o InterUSP e o IntegraPoli), extensão, Minerva, parcerias e contato. Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
+**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas e, com a migração dos textos do site antigo, matrícula e bolsas), cursos e CAs, tradições (com a migração, uma página para o BichUSP, o InterUSP e o IntegraPoli), extensão, Minerva, parcerias, contato, festas, esportes e cultura, e O Grêmio e suas páginas (projetos, serviços, representação discente, jornal O Politécnico). Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
 
 **Por onde passa:**
 
@@ -108,6 +108,55 @@ select slug from public.pages where body like '%[A CONFERIR%';
 - Não há histórico de edições: uma edição errada só se desfaz reescrevendo o texto.
 - Apagar uma página que tem páginas abaixo dá erro, de propósito. Mude ou apague primeiro as de baixo.
 - Mudar o `slug` de uma página quebra os links antigos para ela, inclusive os de outros textos.
+
+## Agenda
+
+**O que é:** as datas da aba **Agenda**, por trilha. Hoje só há o Calendário Escolar 2027 da USP, em três trilhas: aulas, feriados e recessos; matrícula e prazos no Júpiter; ingressantes pela Fuvest. Provas, Atlética, centros acadêmicos, grupos de extensão e palestras entram quando houver datas com fonte, e depois do login cada entidade cadastra as suas ([decisão 0004](decisoes/0004-modelo-de-acesso.md)).
+
+**De onde vem:** do [PDF do Calendário Escolar 2027](https://prg.usp.br/wp-content/uploads/Calendario-Escolar-2027.pdf) da Pró-Reitoria de Graduação, conferido data a data. As datas entraram pela migração `create_events`. Nenhuma busca automática: a USP publica um PDF por ano.
+
+**Por onde passa:**
+
+1. Cada data é uma linha de `public.events`.
+2. Site e app buscam todas de uma vez ([src/lib/agenda.ts](../src/lib/agenda.ts)) e guardam uma cópia no aparelho, para abrir sem internet.
+3. A grade do mês, a lista, o filtro e o arquivo `.ics` são montados no aparelho ([src/lib/calendar.ts](../src/lib/calendar.ts)), com o dia de hoje no fuso de São Paulo.
+
+**Tabela:**
+
+| Coluna | O que guarda |
+|---|---|
+| `track` | O nome da trilha, como aparece no filtro. A lista de trilhas sai das datas: trilha sem data não aparece |
+| `title`, `note` | O que acontece e um detalhe curto (horário, a quem vale) |
+| `starts_on`, `ends_on` | Primeiro e último dia, de dia inteiro. Num evento de um dia só, os dois são iguais |
+| `important` | Prazo que, perdido, custa a vaga, a matrícula ou a disciplina, e o início e o fim das aulas. Aparece como "Importante" e ganha alarme no `.ics` |
+| `source_name`, `source_url` | De onde vem a data. Obrigatório: data sem fonte não entra |
+
+Não há uma coluna de horário: todas as datas de hoje são de dia inteiro, e o horário vai em `note`. Um par `track` + `starts_on` + `title` não se repete.
+
+**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. Por enquanto, as datas entram por migração; com o login, cada entidade vai cadastrar as da sua trilha, com a permissão checada no servidor.
+
+**Como acrescentar datas** (o calendário de 2028, por exemplo): uma migração nova, com uma linha por data e a fonte. Confira cada data no PDF, não numa cópia. O id de cada linha vira o identificador do evento no `.ics`: apagar e recriar uma data faz quem já importou o arquivo ficar com ela duplicada.
+
+```sql
+insert into public.events (track, title, starts_on, ends_on, important, note, source_name, source_url) values
+  ('Aulas, feriados e recessos', 'Início das aulas do 1º semestre', 'AAAA-MM-DD', 'AAAA-MM-DD', true, null,
+   'Calendário Escolar AAAA da Pró-Reitoria de Graduação da USP', '<endereço do PDF>');
+```
+
+**Como conferir:**
+
+```sql
+-- Datas por trilha, com o período coberto
+select track, count(*), min(starts_on), max(ends_on) from public.events group by track order by track;
+-- As próximas datas
+select starts_on, ends_on, track, title from public.events where ends_on >= current_date order by starts_on limit 10;
+```
+
+**Frágil ou pendente:**
+
+- Nada avisa quando o calendário do ano acaba: depois de 13 de dezembro de 2027 a lista fica vazia até alguém cadastrar 2028 (ver [pontos de falha](pontos-de-falha.md#datas-da-agenda)).
+- O `.ics` não se atualiza sozinho. Quem quiser as datas novas baixa de novo. Uma assinatura (`webcal://`), que se atualiza, exigiria uma função no servidor que gere o arquivo.
+- As datas que dependem da Poli ("a critério da Unidade") são as da USP, com essa observação. Os prazos próprios da Poli ainda não estão aqui.
 
 ## PDFs do Fuja
 
