@@ -3,35 +3,58 @@
 // O site e o app leem o catálogo do banco; material novo não exige atualizar o app.
 //
 // Uso: node scripts/fujas/catalogo.mjs <pasta do fuja> [<matéria>/<prova> ...] > catalogo.sql
-//   <pasta do fuja>: a pasta com <matéria>/<p2|p3>/*.pdf (e o dados.json de cada uma).
-//   Sem a lista, gera todas as pastas que achar. Com ela, só as indicadas.
+//   <pasta do fuja>: a pasta local do material, com <matéria>/<p2|p3>/*.pdf e o dados.json de
+//   cada uma. Os dados.json não estão no git (só os do piloto): sem essa pasta, não se gera o
+//   catálogo. Sem a lista, gera todas as pastas que achar. Com ela, só as indicadas.
 //
 // Para cada pasta gerada, o SQL apaga o que o catálogo tinha dela e insere de novo: um PDF
-// removido ou renomeado na pasta sai do catálogo, e as outras matérias não mudam.
+// removido ou renomeado na pasta sai do catálogo, e as outras matérias não mudam. Uma pasta
+// pedida que não existe mais só tem o apagar: assim uma prova removida sai do catálogo.
+// Falta de dados.json ou de nome de bloco é erro: o SQL trocaria os nomes e as ressalvas que
+// estão no banco por nomes tirados do arquivo.
 // Passo a passo para material novo: docs/fujas.md.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Matérias, na ordem em que aparecem na tela, com o semestre em que costumam ser cursadas
-// (como o site antigo organizava). Matéria nova entra aqui.
+// Matérias, na ordem em que aparecem na tela, com o semestre em que costumam ser cursadas e as
+// engenharias que as têm (como o site antigo organizava; ainda não conferido). Matéria nova
+// entra aqui.
+const COMMON = 'Comum a quase todas as engenharias';
+const ELECTRICAL = 'Elétrica e Computação';
 const SUBJECTS = [
-  ['algebra-linear-2', 'Álgebra Linear II', 'MAT3458', 2],
-  ['calculo-2', 'Cálculo II', 'MAT2454', 2],
-  ['fisica-2', 'Física II', '4323102', 2],
-  ['mecanica-1', 'Mecânica I', 'PME3100', 2],
-  ['algoritmos-ed', 'Algoritmos e Estruturas de Dados', 'PCS3110', 2],
-  ['lab-poo', 'Laboratório de Programação Orientada a Objetos', 'PCS3111', 2],
-  ['sistemas-digitais-1', 'Sistemas Digitais I', 'PCS3115', 2],
-  ['materiais', 'Fundamentos de Ciência e Engenharia dos Materiais', 'PMT3100', 2],
-  ['calculo-4', 'Cálculo IV', 'MAT2456', 4],
-  ['estatistica', 'Estatística', 'PRO3200', 4],
-  ['fisica-4', 'Física IV', '4323204', 4],
-  ['circuitos-2', 'Circuitos Elétricos II', 'PSI3213', 4],
-  ['eletromagnetismo', 'Eletromagnetismo', 'PTC3213', 4],
-  ['sistemas-digitais-2', 'Sistemas Digitais II', 'PCS3225', 4],
-  ['resistencia-materiais-1', 'Resistência dos Materiais I', 'PEF3201', 4],
-  ['mecanica-fluidos-1', 'Mecânica dos Fluidos I', 'PME3230', 4],
+  ['algebra-linear-2', 'Álgebra Linear II', 'MAT3458', 2, COMMON],
+  ['calculo-2', 'Cálculo II', 'MAT2454', 2, COMMON],
+  ['fisica-2', 'Física II', '4323102', 2, COMMON],
+  ['mecanica-1', 'Mecânica I', 'PME3100', 2, COMMON],
+  ['algoritmos-ed', 'Algoritmos e Estruturas de Dados', 'PCS3110', 2, ELECTRICAL],
+  ['lab-poo', 'Laboratório de Programação Orientada a Objetos', 'PCS3111', 2, ELECTRICAL],
+  ['sistemas-digitais-1', 'Sistemas Digitais I', 'PCS3115', 2, ELECTRICAL],
+  [
+    'materiais',
+    'Fundamentos de Ciência e Engenharia dos Materiais',
+    'PMT3100',
+    2,
+    'Materiais, Metalúrgica, Química, Minas e Petróleo',
+  ],
+  ['calculo-4', 'Cálculo IV', 'MAT2456', 4, COMMON],
+  ['estatistica', 'Estatística', 'PRO3200', 4, COMMON],
+  ['fisica-4', 'Física IV', '4323204', 4, COMMON],
+  ['circuitos-2', 'Circuitos Elétricos II', 'PSI3213', 4, ELECTRICAL],
+  ['eletromagnetismo', 'Eletromagnetismo', 'PTC3213', 4, ELECTRICAL],
+  ['sistemas-digitais-2', 'Sistemas Digitais II', 'PCS3225', 4, ELECTRICAL],
+  ['resistencia-materiais-1', 'Resistência dos Materiais I', 'PEF3201', 4, 'Civil e Ambiental'],
+  [
+    'mecanica-fluidos-1',
+    'Mecânica dos Fluidos I',
+    'PME3230',
+    4,
+    'Mecânica, Mecatrônica, Naval e Produção',
+  ],
 ];
+
+// Pastas que vieram do site antigo sem dados.json: só provas por ano, sem blocos nem ressalvas.
+// Qualquer outra pasta sem dados.json é erro.
+const WITHOUT_DADOS = ['calculo-4/p2', 'estatistica/p2'];
 
 const VERSIONS = { enunciado: 'statement', resolucao: 'solution' };
 const KIND_ORDER = ['guide', 'exam', 'block', 'mock'];
@@ -85,6 +108,8 @@ function examNote(prova) {
 function folderRows(root, slug, exam) {
   const dir = join(root, slug, exam);
   const dadosPath = join(dir, 'dados.json');
+  if (!existsSync(dadosPath) && !WITHOUT_DADOS.includes(`${slug}/${exam}`))
+    fail(`${slug}/${exam}: falta o dados.json (ele só existe na pasta local do material)`);
   const dados = existsSync(dadosPath) ? JSON.parse(readFileSync(dadosPath, 'utf8')) : {};
   const blocks = dados.taxonomia?.blocos ?? [];
 
@@ -102,13 +127,16 @@ function folderRows(root, slug, exam) {
     let order = 0;
     if (kind === 'exam') {
       const prova = dados.provas?.find((p) => p.id === groups.id);
+      if (dados.provas && !prova)
+        fail(`${slug}/${exam}/${name}: prova ${groups.id} fora do dados.json`);
       title = examTitle(groups, prova);
       note = examNote(prova);
     } else if (kind === 'block') {
       const index = blocks.findIndex((b) => (b.slug ?? b.id) === groups.slug);
-      if (index < 0) console.error(`aviso: ${slug}/${exam}/${name}: bloco sem nome no dados.json`);
-      title = index < 0 ? capitalize(groups.slug.replaceAll('-', ' ')) : blocks[index].nome;
-      order = index < 0 ? blocks.length : index;
+      if (index < 0)
+        fail(`${slug}/${exam}/${name}: bloco sem nome em taxonomia.blocos do dados.json`);
+      title = blocks[index].nome;
+      order = index;
     } else if (kind === 'mock') {
       title = 'Questões avulsas';
     } else {
@@ -148,7 +176,9 @@ for (const [slug] of SUBJECTS) {
   for (const exam of ['p2', 'p3']) {
     const key = `${slug}/${exam}`;
     if (only.length > 0 && !only.includes(key)) continue;
-    if (existsSync(join(root, slug, exam))) folders.push({ slug, exam });
+    if (existsSync(join(root, slug, exam))) folders.push({ slug, exam, removed: false });
+    // Pedida, mas sem pasta: a prova saiu do Fuja, e o SQL só apaga o que o catálogo tinha.
+    else if (only.includes(key)) folders.push({ slug, exam, removed: true });
   }
 }
 for (const entry of readdirSync(root)) {
@@ -156,8 +186,11 @@ for (const entry of readdirSync(root)) {
     fail(`a matéria ${entry} não está em SUBJECTS, no início de scripts/fujas/catalogo.mjs`);
 }
 for (const key of only) {
-  if (!folders.some((f) => `${f.slug}/${f.exam}` === key)) fail(`pasta não encontrada: ${key}`);
+  if (!folders.some((f) => `${f.slug}/${f.exam}` === key))
+    fail(`${key} não é <matéria>/<p2|p3> de uma matéria de SUBJECTS`);
 }
+for (const f of folders.filter((item) => item.removed))
+  console.error(`aviso: ${f.slug}/${f.exam} não existe na pasta; o SQL só apaga o que havia dela`);
 if (folders.length === 0) fail(`nenhuma pasta <matéria>/<p2|p3> em ${root}`);
 
 const out = [
@@ -166,23 +199,25 @@ const out = [
   '',
 ];
 
-const subjects = SUBJECTS.filter(([slug]) => folders.some((f) => f.slug === slug));
-out.push(
-  'insert into public.fuja_subjects (slug, name, code, semester, position) values',
-  subjects
-    .map(([slug, name, code, semester]) => {
-      const position = SUBJECTS.findIndex(([s]) => s === slug) + 1;
-      return `  (${[slug, name, code, semester, position].map(sql).join(', ')})`;
-    })
-    .join(',\n'),
-  'on conflict (slug) do update set name = excluded.name, code = excluded.code,',
-  '  semester = excluded.semester, position = excluded.position;',
-  '',
-);
+// Matéria sem nenhuma pasta continua em fuja_subjects, mas sem material não aparece na tela.
+const subjects = SUBJECTS.filter(([slug]) => folders.some((f) => f.slug === slug && !f.removed));
+if (subjects.length > 0)
+  out.push(
+    'insert into public.fuja_subjects (slug, name, code, semester, area, position) values',
+    subjects
+      .map(([slug, name, code, semester, area]) => {
+        const position = SUBJECTS.findIndex(([s]) => s === slug) + 1;
+        return `  (${[slug, name, code, semester, area, position].map(sql).join(', ')})`;
+      })
+      .join(',\n'),
+    'on conflict (slug) do update set name = excluded.name, code = excluded.code,',
+    '  semester = excluded.semester, area = excluded.area, position = excluded.position;',
+    '',
+  );
 
 let total = 0;
-for (const { slug, exam } of folders) {
-  const rows = folderRows(root, slug, exam);
+for (const { slug, exam, removed } of folders) {
+  const rows = removed ? [] : folderRows(root, slug, exam);
   out.push(
     `delete from public.fuja_files where subject_slug = ${sql(slug)} and exam = ${sql(exam)};`,
   );
