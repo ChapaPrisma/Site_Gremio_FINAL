@@ -29,6 +29,12 @@ const pages = [
     title: 'Sobre · Grêmio Politécnico',
   },
   { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
+  {
+    path: 'guide/buses',
+    name: 'circulares',
+    h1: 'Circulares',
+    title: 'Circulares · Grêmio Politécnico',
+  },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {
@@ -58,12 +64,19 @@ function collectErrors(page: Page, expectedNotFound?: RegExp) {
 }
 
 // Elementos que passam da borda direita da tela: rolagem horizontal ou conteúdo cortado.
+// O que um contêiner com overflow escondido recorta (como o desenho do mapa do campus, que
+// continua além da moldura) só conta até a borda desse contêiner.
 function elementsPastRightEdge(page: Page) {
   return page.evaluate(() =>
     Array.from(document.querySelectorAll('#root *'))
       .filter((element) => {
         const box = element.getBoundingClientRect();
-        return box.width > 0 && box.right > window.innerWidth + 1;
+        let right = box.right;
+        for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+          if (/hidden|clip/.test(getComputedStyle(parent).overflowX))
+            right = Math.min(right, parent.getBoundingClientRect().right);
+        }
+        return box.width > 0 && right > window.innerWidth + 1;
       })
       .slice(0, 5)
       .map((element) => `${element.tagName} "${element.textContent?.slice(0, 40)}"`),
