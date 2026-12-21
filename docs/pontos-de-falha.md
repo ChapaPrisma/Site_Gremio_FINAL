@@ -142,6 +142,7 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Caminho público do Storage.** O endereço do PDF é montado por `supabase.storage.getPublicUrl` ([src/lib/fujas.ts](../src/lib/fujas.ts)). Se o bucket deixar de ser público ou mudar de nome, todos os links quebram de uma vez.
 - **Build depende do banco**, como nas páginas de conteúdo: sem o Supabase, o build falha ao gerar as páginas das matérias. Matéria nova abre pela navegação, mas o endereço direto só tem HTML próprio depois do build seguinte.
 - **Nome de arquivo novo.** O script só reconhece os padrões de [fujas.md](fujas.md#catálogo-o-que-a-tela-mostra) e para com erro diante de outro.
+- **Pasta local perdida.** Os `dados.json` (nomes dos blocos, ressalvas das provas) só existem na pasta local do material. Sem ela o script para com erro e o catálogo não pode ser gerado de novo; o que está no banco continua valendo.
 
 **Por onde começar:** a consulta de conferência em [backend.md](backend.md#catálogo-do-fuja), que lista o que está só num dos lados. Depois, `npx playwright test e2e/fujas.spec.ts`.
 

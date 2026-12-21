@@ -8,11 +8,11 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import {
-  examsLabel,
   fetchFujaSubjects,
   findSubject,
   largeFileSize,
   readCachedFujaSubjects,
+  subjectSummary,
   type Exam,
   type FujaSubject,
   type Material,
@@ -38,10 +38,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(_request: unknown, params: Record<string, unknown>) {
   const subject = findSubject(await loadSubjectsForBuild(), String(params.subject));
   if (!subject) return null;
-  return pageMetadata({
-    title: subject.name,
-    description: `Provas antigas resolvidas, blocos por assunto e guias de ${subject.name} (${subject.code}) para a ${examsLabel(subject)}.`,
-  });
+  return pageMetadata({ title: subject.name, description: subjectSummary(subject) });
 }
 
 // Título e explicação de cada tipo de material, na ordem em que aparecem.
@@ -136,6 +133,16 @@ export default function FujaSubjectScreen() {
               })}
             </View>
           ))}
+          <ThemedText type="subtitle" role="heading" aria-level={2}>
+            Como ler uma resolução
+          </ThemedText>
+          <View role="list" style={styles.list}>
+            {readingGuide.map(([label, text]) => (
+              <ThemedText key={label} role="listitem">
+                <Text style={styles.title}>{label}:</Text> {text}
+              </ThemedText>
+            ))}
+          </View>
           <ThemedText type="small" themeColor="textSecondary">
             Feito por alunos, não é gabarito oficial.
           </ThemedText>
@@ -151,6 +158,17 @@ function firstExamWith(subject: FujaSubject, kind: MaterialKind): Exam | undefin
   return subject.exams.find((item) => item.materials.some((material) => material.kind === kind))
     ?.exam;
 }
+
+// Os quadros que aparecem nas resoluções em PDF.
+const readingGuide = [
+  ['Ideia-chave', 'o que reconhecer no enunciado e que ferramenta resolve.'],
+  ['Armadilha', 'o erro mais comum na questão, e como evitar.'],
+  ['Checagem', 'como conferir a resposta: unidade, sinal, caso limite ou conta de volta.'],
+  [
+    'N. do T.',
+    'nota do transcritor, onde a prova original tem erro, trecho ilegível ou mais de uma leitura.',
+  ],
+];
 
 const versionLabels = { statement: 'Enunciado', solution: 'Resolução' };
 

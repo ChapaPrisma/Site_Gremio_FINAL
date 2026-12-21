@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -14,7 +15,7 @@ import { bySemester, examsLabel, fetchFujaSubjects, readCachedFujaSubjects } fro
 const page: PageInfo = {
   title: 'Fujas',
   description:
-    'Provas antigas resolvidas, blocos por assunto, simulados e guias de estudo para as P2 e P3 da Poli.',
+    'Provas antigas resolvidas da P2 e da P3 da Poli, blocos de questões por assunto e guias de estudo da P3.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -32,8 +33,9 @@ export default function FujasScreen() {
         Fujas
       </ThemedText>
       <ThemedText>
-        Provas antigas da Poli transcritas e resolvidas, blocos de questões por assunto e guias de
-        estudo para a P2 e a P3. Faça o enunciado no tempo da prova e só depois abra a resolução.
+        Provas antigas da P2 e da P3 da Poli, transcritas e resolvidas, blocos de questões por
+        assunto e guias de estudo da P3. Faça o enunciado no tempo da prova e só depois abra a
+        resolução.
       </ThemedText>
 
       {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
@@ -52,22 +54,25 @@ export default function FujasScreen() {
             <ThemedText type="subtitle" role="heading" aria-level={2}>
               {group.semester}º semestre
             </ThemedText>
-            <View role="list" style={styles.list}>
-              {group.subjects.map((subject) => (
-                <View key={subject.slug} role="listitem" style={styles.item}>
-                  <Link href={{ pathname: '/fujas/[subject]', params: { subject: subject.slug } }}>
-                    <ThemedText type="smallBold" style={styles.subject}>
-                      {subject.name}
-                    </ThemedText>
-                  </Link>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {subject.code} · {examsLabel(subject)}
-                  </ThemedText>
-                </View>
-              ))}
-            </View>
+            <PageList
+              items={group.subjects.map((subject) => ({
+                key: subject.slug,
+                href: { pathname: '/fujas/[subject]', params: { subject: subject.slug } },
+                title: subject.name,
+                // Uma cópia guardada antes da coluna area não a tem.
+                description: [subject.code, examsLabel(subject), subject.area]
+                  .filter(Boolean)
+                  .join(' · '),
+              }))}
+            />
           </View>
         ))}
+      {state.status === 'ready' && (
+        <ThemedText type="small" themeColor="textSecondary">
+          O semestre e as engenharias de cada matéria vêm do site antigo [A CONFERIR: semestre e
+          engenharias de cada matéria].
+        </ThemedText>
+      )}
 
       <ThemedText type="subtitle" role="heading" aria-level={2}>
         Sobre o material
@@ -98,17 +103,5 @@ export default function FujasScreen() {
 const styles = StyleSheet.create({
   group: {
     gap: Spacing.two,
-  },
-  list: {
-    gap: Spacing.three,
-  },
-  item: {
-    gap: Spacing.half,
-  },
-  subject: {
-    fontSize: 18,
-    lineHeight: 26,
-    color: '#3c87f7',
-    textDecorationLine: 'underline',
   },
 });

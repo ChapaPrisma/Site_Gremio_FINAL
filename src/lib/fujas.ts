@@ -33,6 +33,8 @@ export type FujaSubject = {
   name: string;
   code: string;
   semester: number;
+  // Engenharias que têm a matéria ("Elétrica e Computação"), como o site antigo mostrava.
+  area: string;
   // Só as provas que têm material, P2 antes de P3.
   exams: ExamMaterials[];
 };
@@ -42,6 +44,7 @@ type Row = {
   name: string;
   code: string;
   semester: number;
+  area: string;
   fuja_files: {
     path: string;
     exam: Exam;
@@ -76,7 +79,14 @@ export function groupSubject(row: Row): FujaSubject {
     }
     if (materials.length > 0) exams.push({ exam, materials });
   }
-  return { slug: row.slug, name: row.name, code: row.code, semester: row.semester, exams };
+  return {
+    slug: row.slug,
+    name: row.name,
+    code: row.code,
+    semester: row.semester,
+    area: row.area,
+    exams,
+  };
 }
 
 // Todas as matérias, na ordem de exibição, e guarda uma cópia no aparelho.
@@ -84,13 +94,14 @@ export async function fetchFujaSubjects(): Promise<FujaSubject[]> {
   const { data, error } = await supabase
     .from('fuja_subjects')
     .select(
-      'slug, name, code, semester, fuja_files(path, exam, kind, title, version, note, size_bytes, position)',
+      'slug, name, code, semester, area, fuja_files(path, exam, kind, title, version, note, size_bytes, position)',
     )
     .order('position');
 
   if (error) throw error;
 
-  const subjects = (data as Row[]).map(groupSubject);
+  // Matéria sem nenhum material (todas as provas removidas) não aparece.
+  const subjects = (data as Row[]).map(groupSubject).filter((subject) => subject.exams.length > 0);
   await writeItem(cacheKey, JSON.stringify(subjects));
   return subjects;
 }
@@ -125,6 +136,25 @@ export function bySemester(
 // "P2 e P3", "P3".
 export function examsLabel(subject: FujaSubject): string {
   return subject.exams.map((item) => item.exam.toUpperCase()).join(' e ');
+}
+
+// O que a matéria tem, em uma frase, para a descrição da página: "Provas anteriores resolvidas,
+// blocos por assunto e guia da P3 de Cálculo II (MAT2454), para a P2 e a P3."
+export function subjectSummary(subject: FujaSubject): string {
+  const has = (kind: MaterialKind) =>
+    subject.exams.filter((item) => item.materials.some((material) => material.kind === kind));
+  const parts = [
+    has('exam').length > 0 && 'provas anteriores resolvidas',
+    has('block').length > 0 && 'blocos por assunto',
+    has('mock').length > 0 && 'questões avulsas',
+    has('guide').length > 0 &&
+      `guia da ${has('guide')
+        .map((item) => item.exam.toUpperCase())
+        .join(' e da ')}`,
+  ].filter((part): part is string => Boolean(part));
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}` : parts[0];
+  const exams = subject.exams.map((item) => `a ${item.exam.toUpperCase()}`).join(' e ');
+  return `${list.charAt(0).toUpperCase()}${list.slice(1)} de ${subject.name} (${subject.code}), para ${exams}.`;
 }
 
 // Tamanho do PDF, só quando passa de 1 MB ("2,6 MB"): avisa antes de baixar pelos dados

@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { PageList } from '@/components/page-list';
+import { guideItems, PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { useCachedData } from '@/hooks/use-cached-data';
@@ -38,7 +38,7 @@ export default function GuideScreen() {
           Sem conexão: mostrando o guia salvo neste aparelho.
         </ThemedText>
       )}
-      {state.status === 'ready' && <PageList pages={childrenOf(state.data, null)} />}
+      {state.status === 'ready' && <PageList items={guideItems(childrenOf(state.data, null))} />}
 
       <ThemedText type="subtitle" role="heading" aria-level={2}>
         Sobre o site

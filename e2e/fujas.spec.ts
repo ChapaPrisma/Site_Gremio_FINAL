@@ -9,7 +9,10 @@ test('fujas: matérias por semestre, com link para cada uma', async ({ page }) =
   await page.goto('fujas');
   await expect(page.getByRole('heading', { level: 2, name: '2º semestre' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '4º semestre' })).toBeVisible();
-  await expect(page.getByText('MAT2454 · P2 e P3')).toBeVisible();
+  await expect(
+    page.getByText('MAT2454 · P2 e P3 · Comum a quase todas as engenharias'),
+  ).toBeVisible();
+  await expect(page.getByText(/^PSI3213 · .* · Elétrica e Computação$/)).toBeVisible();
   await expect(page.getByText('Não foi possível carregar as matérias')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Cálculo II', exact: true }).click();
@@ -32,6 +35,10 @@ test('fujas: uma matéria tem P2 e P3, e cada PDF aponta para o Storage', async 
     `${storage}calculo-2/p2/MAT2454-2024-P2_resolucao.pdf`,
   );
   await expect(solution).toHaveAttribute('target', '_blank');
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Como ler uma resolução' }),
+  ).toBeVisible();
+  await expect(page.getByText('Armadilha:')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Guia da P3, PDF' })).toHaveAttribute(
     'href',
     `${storage}calculo-2/p3/MAT2454-P3-guia.pdf`,

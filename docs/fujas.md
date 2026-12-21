@@ -26,7 +26,7 @@ fujas/<materia>/<p2|p3>/
   MAT2454-2024-P2_resolucao.pdf      PDF, fora do git
 ```
 
-- **Markdown e `dados.json`** ficam no repositório.
+- **Markdown** fica no repositório. Dos `dados.json`, só os do piloto (Cálculo II P2 e Física IV P3) estão no git; os outros 20 estão só na pasta local do material (veja [De onde vem o catálogo](#de-onde-vem-o-catálogo)).
 - **PDFs** ficam fora do git ([.gitignore](../.gitignore)), porque os créditos trazem nomes de estudantes (regra de dados pessoais do [CLAUDE.md](../CLAUDE.md#conteúdo)). Eles ficam no Supabase Storage, no bucket `fujas`, onde um arquivo pode ser apagado a pedido de quem aparece nele. Como enviar e trocar: [backend.md](backend.md#pdfs-do-fuja).
 - Para conferir um Markdown, o PDF dele precisa estar na mesma pasta, com o nome que o campo `pdf` indica.
 
@@ -46,11 +46,11 @@ O catálogo é gerado da pasta do material por [scripts/fujas/catalogo.mjs](../s
 | `<código>-<prova>-avulsas_<versão>.pdf` | Questões avulsas |
 | `<código>-<prova>-guia.pdf` | Guia |
 
-Um nome fora desse padrão faz o script parar com erro. Um bloco sem nome no `dados.json` entra com o nome tirado do arquivo, e o script avisa.
+Um nome fora desse padrão faz o script parar com erro. Ele também para quando a pasta não tem `dados.json`, quando uma prova não está em `provas` ou quando um bloco não está em `taxonomia.blocos`: sem isso a tela perderia o nome do bloco ou a ressalva da prova sem ninguém ver. As únicas pastas sem `dados.json` são `calculo-4/p2` e `estatistica/p2`, listadas em `WITHOUT_DADOS` no script (não têm prova parcial nem bloco).
 
 ### Material novo, passo a passo
 
-1. Ponha o PDF (e o Markdown, pela regra acima) em `<pasta>/<matéria>/<p2|p3>/`, com o nome no padrão. Se for bloco novo, acrescente-o em `taxonomia.blocos` do `dados.json`. Matéria nova também entra na lista `SUBJECTS`, no início do script, com nome, código e semestre.
+1. Ponha o PDF (e o Markdown, pela regra acima) em `<pasta>/<matéria>/<p2|p3>/`, com o nome no padrão. Se for bloco novo, acrescente-o em `taxonomia.blocos` do `dados.json`. Matéria nova também entra na lista `SUBJECTS`, no início do script, com nome, código, semestre e engenharias (a linha cinza da lista); a mudança na lista precisa de migração própria para a tabela `fuja_subjects`.
 2. Envie o PDF ao Storage ([backend.md](backend.md#pdfs-do-fuja)).
 3. Gere o SQL só da pasta que mudou, como migração:
 
@@ -63,7 +63,16 @@ Um nome fora desse padrão faz o script parar com erro. Um bloco sem nome no `da
 
 Para cada pasta gerada, o SQL apaga o que o catálogo tinha dela e insere de novo. Assim, PDF renomeado ou removido também sai do catálogo, e as outras matérias não mudam. Rodar de novo o mesmo SQL não muda nada.
 
-`<pasta>` é a pasta com todos os PDFs e os `dados.json`. Ela fica fora do git: aqui só estão os `dados.json` do piloto, e o script precisa do arquivo para medir o tamanho de cada PDF. Quem não tem a pasta baixa os PDFs da matéria pelo painel (*Storage* > `fujas`).
+**Tirar material:**
+
+- **Uma prova inteira** (por exemplo, a P2 de uma matéria): apague a pasta, passe-a ao script do mesmo jeito (`calculo-2/p2`) e ele gera só o `delete` dela, com um aviso.
+- **Uma matéria inteira:** faça o mesmo com as duas provas. A tela esconde matéria sem PDF, mas a linha dela continua em `fuja_subjects`; para apagá-la, escreva à mão uma migração com `delete from public.fuja_subjects where slug = '...'` e tire a matéria de `SUBJECTS`.
+
+### De onde vem o catálogo
+
+`<pasta>` é a pasta com todos os PDFs e os `dados.json`. **Sem ela não dá para gerar o catálogo**: o script precisa dos PDFs para medir o tamanho e dos `dados.json` para os nomes dos blocos e as ressalvas das provas. Baixar os PDFs do Storage não basta, porque os `dados.json` não estão lá.
+
+Hoje a pasta inteira só existe no computador de quem fez a migração (`Site_Gremio_FINAL/fujas`). Os `dados.json` não foram para o git porque não estão limpos: trazem anotações internas de trabalho (`status`) e, em `mecanica-fluidos-1/p2`, nomes de professores (em `taxonomia.materiais_base` e em `topicos[].material`), o que a regra de nomes do repositório não permite. Para versioná-los, alguém precisa tirar os nomes antes. [A PREENCHER: onde a pasta do Fuja fica guardada para quem mantiver o material depois]
 
 ## O padrão do Markdown
 

@@ -203,7 +203,7 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 
 | Tabela | O que guarda | Quem lê | Quem escreve |
 |---|---|---|---|
-| `public.fuja_subjects` | Matéria: `slug` (o endereço, `/fujas/calculo-2`), nome, código, semestre e ordem | Qualquer pessoa | Só migrações |
+| `public.fuja_subjects` | Matéria: `slug` (o endereço, `/fujas/calculo-2`), nome, código, semestre, engenharias (`area`) e ordem | Qualquer pessoa | Só migrações |
 | `public.fuja_files` | Um PDF por linha: `path` no bucket, matéria, prova (`p2`/`p3`), tipo (`exam`, `block`, `mock`, `guide`), título, versão (`statement` = enunciado, `solution` = resolução, vazia no guia), ressalva, tamanho em bytes e ordem | Qualquer pessoa | Só migrações |
 
 O banco recusa um `path` que não comece por `<matéria>/<prova>/` e não termine em `.pdf`, e uma versão vazia fora dos guias.
@@ -229,6 +229,9 @@ Em 2026-12-20: 16 matérias, 336 PDFs, e zero nas três conferências.
 
 - Nada liga o catálogo ao Storage automaticamente. PDF enviado sem rodar o script não aparece; PDF apagado do Storage continua na lista e dá erro ao abrir. A consulta acima mostra os dois casos ([pontos de falha](pontos-de-falha.md#catálogo-do-fuja)).
 - Um PDF trocado por outro com o mesmo nome muda de tamanho: rode o script de novo para a tela mostrar o tamanho certo.
-- Os nomes dos blocos e as ressalvas das provas vêm dos `dados.json`, que estão fora do git (menos os do piloto). O SQL gerado fica no repositório, nas migrações.
-- Matéria e semestre vêm do site antigo. Mudar o semestre ou o nome de uma matéria é mudar a lista `SUBJECTS` do script e gerar de novo.
+- Os nomes dos blocos e as ressalvas das provas vêm dos `dados.json`, que só existem na pasta local do material (menos os do piloto). Sem essa pasta não dá para gerar o catálogo, e o script para com erro se faltar um `dados.json` ([por quê](fujas.md#de-onde-vem-o-catálogo)). O SQL gerado fica no repositório, nas migrações.
+- Nome, semestre e engenharias de cada matéria vêm do site antigo e não foram conferidos (a tela mostra `[A CONFERIR]`). Mudar um deles é mudar a lista `SUBJECTS` do script e escrever uma migração com o `update`.
+- Matéria que perde todos os PDFs some da tela, mas a linha dela fica em `fuja_subjects` até alguém apagá-la numa migração.
+
+**Migrações:** `20261220230019_create_fuja_catalog` (tabelas e políticas), `20261220230736_seed_fuja_catalog` (as 16 matérias e os 336 PDFs) e `20261221020414_add_fuja_subject_area` (coluna `area`).
 
