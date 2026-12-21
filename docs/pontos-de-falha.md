@@ -209,17 +209,17 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 ### Mapa do campus (OpenStreetMap)
 
-**Do que depende:** do arquivo `src/data/campus-map.json`, gerado do OpenStreetMap pela API Overpass por [scripts/campus-map/build.mjs](../scripts/campus-map/build.mjs) e guardado no repositório; de `react-native-svg`, que desenha, e de `react-native-gesture-handler`, que dá o arrasto e a pinça. O componente é [src/components/campus-map.tsx](../src/components/campus-map.tsx).
+**Do que depende:** do arquivo `src/data/campus-map.json`, gerado do OpenStreetMap pela API Overpass por [scripts/campus-map/build.mjs](../scripts/campus-map/build.mjs) e guardado no repositório; de `react-native-svg`, que desenha; no iOS e no Android, de `react-native-gesture-handler`, que dá o arrasto e a pinça ([src/components/map-gestures.tsx](../src/components/map-gestures.tsx)). Na web, os gestos usam os eventos de ponteiro do navegador ([map-gestures.web.tsx](../src/components/map-gestures.web.tsx)), para não carregar o gesture-handler e o reanimated. O componente é [src/components/campus-map.tsx](../src/components/campus-map.tsx).
 
 **O que pode mudar e quebrar:**
 
 - **Os servidores da Overpass estão cheios.** São públicos e vivem lotados: o script tenta três servidores e espera entre as tentativas. Uma resposta parcial (com `remark`) conta como falha. Isso só afeta quem gera o arquivo de novo; o app não depende da Overpass.
 - **O OpenStreetMap muda.** Um prédio da Poli apagado e redesenhado ganha outro id: o script avisa "Prédios da Poli que sumiram" e ele passa a aparecer como prédio comum. Corrija a lista `POLI_BUILDINGS`. O contorno do campus é a relação 20199272; se ela mudar, o mapa fica sem o fundo verde.
-- **Atribuição.** A licença ODbL exige o crédito "© colaboradores do OpenStreetMap" visível junto do mapa. Ele está no componente; não o tire.
+- **Atribuição e licença.** A licença ODbL exige o crédito "© colaboradores do OpenStreetMap" visível junto do mapa. Ele está no componente; não o tire. O `src/data/campus-map.json` é uma base de dados derivada do OpenStreetMap e segue a ODbL (campos `source` e `license` do arquivo).
 - **Atualização de `react-native-svg`.** O mapa usa `vectorEffect="non-scaling-stroke"` (a espessura das linhas não muda com o zoom). Se uma versão parar de aceitar, as linhas engrossam ao aproximar.
-- **Atualização de `react-native-gesture-handler`.** O componente usa a API de hooks da versão 3 (`usePanGesture`, `usePinchGesture`, `useSimultaneousGestures`) com `runOnJS`. Mudança nessa API quebra o arrasto; os botões + e − continuam.
-- **Ainda não testado num celular de verdade:** o arrasto dentro da tela que rola (no iOS, a página pode rolar junto com o mapa) e o desempenho do desenho com zoom.
-- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa. O teste em `e2e/web.spec.ts` só conta o que passa da borda depois do recorte de um contêiner com `overflow: hidden`; sem isso, o mapa reprova a página.
+- **Atualização de `react-native-gesture-handler`.** O iOS e o Android usam a API de hooks da versão 3 (`usePanGesture`, `usePinchGesture`, `useSimultaneousGestures`) com `runOnJS`. Mudança nessa API quebra o arrasto; os botões + e − continuam. Arrasto com um dedo só começa de lado (`activeOffsetX`/`failOffsetY`), para a página continuar rolando; com dois dedos, em qualquer direção.
+- **Ainda não testado num celular de verdade:** o arrasto dentro da tela que rola e o desempenho do desenho com zoom.
+- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa, que o recorta (`overflow: hidden`). Hoje a checagem de `e2e/web.spec.ts` passa sem exceção, porque o SVG tem a largura da moldura. Se um dia o desenho reprovar a página, ignore só o que estiver dentro do `svg` (`element.closest('svg')`), não tudo o que um contêiner recorta: o `body` e as áreas de rolagem também têm overflow escondido, e a checagem deixaria de achar qualquer coisa.
 
 **Por onde começar:** `npx playwright test e2e/buses.spec.ts`. Para gerar o mapa de novo: `node scripts/campus-map/build.mjs` e confira a tela das circulares.
 

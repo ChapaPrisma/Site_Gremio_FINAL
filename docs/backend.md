@@ -247,15 +247,15 @@ Em 2026-12-20: 16 matérias, 336 PDFs, e zero nas três conferências.
 **De onde vem:**
 
 - Trajeto e paradas: do [GTFS da SPTrans](https://www.sptrans.com.br/desenvolvedores/) (dados abertos, o mesmo arquivo espelhado sem cadastro pelo [Mobility Database](https://files.mobilitydatabase.org/mdb-8/latest.zip)). O script [scripts/circulares/gtfs.mjs](../scripts/circulares/gtfs.mjs) baixa o arquivo, recorta cada trajeto no retângulo do mapa e gera o SQL. Nenhuma busca automática: a SPTrans muda linhas e horários poucas vezes por semestre.
-- Textos (nome, dias, horário, intervalo, resumo): escritos à mão. Horário e intervalo das linhas de segunda a sexta vêm do GTFS (o script imprime os valores para conferir); os de fim de semana vêm do site antigo e estão com `[A CONFERIR]`, porque o GTFS não traz o horário de sábado e domingo.
+- Textos (nome, dias, horário, intervalo, resumo): escritos à mão. Horário e intervalo das linhas de segunda a sexta vêm do GTFS (o script imprime os valores para conferir); nas 8012 e 8022, o GTFS diz "todos os dias, 1h às 4h, de hora em hora", e a tabela usa isso com `[A CONFERIR]`, porque o site antigo dizia fins de semana e feriados, quase o dia todo. Nas 177H e 702U, o GTFS só traz o calendário de segunda a sexta.
 - Posição ao vivo: da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/) da SPTrans, consultada na hora pela Edge Function `bus-positions`. Ela não guarda nada.
-- O desenho do campus (prédios, ruas, água) não está no banco: vai junto com o app, em `src/data/campus-map.json` (ver [pontos de falha](pontos-de-falha.md#mapa-do-campus-openstreetmap)).
+- O desenho do campus (prédios, ruas, água) não está no banco: vai junto com o app, em `src/data/campus-map.json` (ver [pontos de falha](pontos-de-falha.md#mapa-do-campus-openstreetmap)). O arquivo é uma base de dados derivada do OpenStreetMap e segue a licença [ODbL](https://opendatacommons.org/licenses/odbl/1-0/): quem reaproveitar o arquivo precisa manter o crédito e a mesma licença.
 
 **Por onde passa:**
 
 1. `public.bus_lines` tem uma linha por linha de ônibus. Site e app leem a tabela inteira ([src/lib/buses.ts](../src/lib/buses.ts)) e guardam uma cópia no aparelho: sem internet, a tela mostra a cópia.
 2. Com a tela aberta e visível, o app chama a função `bus-positions` a cada 20 s ([src/hooks/use-bus-positions.ts](../src/hooks/use-bus-positions.ts)); depois de 3 falhas seguidas, a cada 60 s. Ao trocar de tela, de aba ou pôr o app no fundo, para.
-3. A função entra no Olho Vivo com o segredo `SPTRANS_TOKEN`, pede a posição das 9 linhas e devolve `{ ok: true, fetchedAt, lines: { "8084-10": [{ lat, lon, accessible, reportedAt, direction }] } }`. Ela guarda a resposta por 15 s, para muita gente com a tela aberta não multiplicar as chamadas à SPTrans.
+3. A função entra no Olho Vivo com o segredo `SPTRANS_TOKEN`, pede a posição das 9 linhas e devolve `{ ok: true, fetchedAt, lines: { "8084-10": [{ lat, lon, accessible, reportedAt, direction }] } }`. Ela guarda a resposta em memória por 15 s (uma falha da SPTrans, por 60 s, para não refazer o login a cada pedido), e pedidos que chegam enquanto uma consulta está em andamento esperam essa mesma consulta. Esse cache vale por instância da função: o Supabase pode rodar várias instâncias ao mesmo tempo, e cada uma começa vazia e consulta a SPTrans por conta própria.
 4. Sem o segredo, com a chave recusada ou com a SPTrans fora do ar, a função responde `{ ok: false, motivo }` (`sem-chave`, `chave-recusada`, `sptrans-<status>`, `sptrans-indisponivel`). O app trata do mesmo jeito uma falha de rede e posições com mais de 3 minutos. A tela avisa numa frase que a posição ao vivo não está funcionando; o resto continua.
 
 **Tabela `public.bus_lines`:**
@@ -304,6 +304,6 @@ Os registros da função ficam no painel, em *Edge Functions > bus-positions > L
 - O GTFS de dezembro de 2026 vale até 1º/7/2027. Nada avisa quando ele vence; a tela mostra a data de validade embaixo da lista.
 - A lista de linhas está em três lugares (tabela, script e função).
 - A função não foi testada com a chave de verdade: o formato das respostas do Olho Vivo é o do site antigo, que funcionava.
-- Chamada sem limite por pessoa: o cache de 15 s segura o número de pedidos à SPTrans, mas não o número de chamadas à função.
+- Chamada sem limite por pessoa: o cache segura o número de pedidos à SPTrans (por instância da função), mas não o número de chamadas à função.
 
-**Migrações:** `20261221154051_create_bus_lines` (tabela, política e textos) e `20261221154417_seed_bus_lines_directions` (trajetos e paradas, gerados pelo script). Função: [supabase/functions/bus-positions/index.ts](../supabase/functions/bus-positions/index.ts), publicada com verificação de JWT desligada (a chave publicável não é um JWT e os dados são públicos).
+**Migrações:** `20261221154051_create_bus_lines` (tabela, política e textos) `20261221154417_seed_bus_lines_directions` (trajetos e paradas, gerados pelo script) e `20261221182415_bus_lines_weekend_from_gtfs` (dias e horário das 8012 e 8022 como o GTFS traz). Função: [supabase/functions/bus-positions/index.ts](../supabase/functions/bus-positions/index.ts), publicada com verificação de JWT desligada (a chave publicável não é um JWT e os dados são públicos).
