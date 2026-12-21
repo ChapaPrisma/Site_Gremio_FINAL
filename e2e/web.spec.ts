@@ -29,6 +29,12 @@ const pages = [
     title: 'Sobre · Grêmio Politécnico',
   },
   { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
+  {
+    path: 'guide/buses',
+    name: 'circulares',
+    h1: 'Circulares',
+    title: 'Circulares · Grêmio Politécnico',
+  },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {

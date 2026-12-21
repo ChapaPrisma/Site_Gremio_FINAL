@@ -32,6 +32,9 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Um PDF do Fuja abre com erro, ou um material novo não aparece na tela | [Catálogo do Fuja](#catálogo-do-fuja) |
 | Um link ou uma formatação num texto do guia aparece como texto puro | [Páginas de conteúdo](#páginas-de-conteúdo) (Markdown fora do aceito) |
 | O Supabase CLI tenta recriar tabelas que já existem | [Plataforma Supabase](#plataforma-supabase) (nomes das migrações) |
+| Circulares: "A posição ao vivo dos ônibus não está funcionando agora" o tempo todo | [Posição ao vivo (Olho Vivo)](#posição-ao-vivo-olho-vivo) |
+| Circulares: uma linha some do mapa, uma parada está no lugar errado ou o horário não bate | [Trajetos dos circulares (GTFS)](#trajetos-dos-circulares-gtfs) |
+| O mapa do campus fica em branco, sem prédios, ou não arrasta | [Mapa do campus (OpenStreetMap)](#mapa-do-campus-openstreetmap) |
 
 ## Por peça
 
@@ -173,6 +176,52 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 37 datas no `.ics`. Ao acrescentar ou corrigir datas, atualize esses números.
 
 **Por onde começar:** `select track, min(starts_on), max(ends_on) from public.events group by track;` e `npx playwright test e2e/agenda.spec.ts`.
+
+### Trajetos dos circulares (GTFS)
+
+**Do que depende:** do GTFS da SPTrans (arquivo zip de dados abertos), baixado à mão pelo script [scripts/circulares/gtfs.mjs](../scripts/circulares/gtfs.mjs) do espelho do Mobility Database (`files.mobilitydatabase.org/mdb-8/latest.zip`). O resultado fica em `public.bus_lines.directions` ([backend.md](backend.md#circulares)).
+
+**O que pode mudar e quebrar:**
+
+- **A SPTrans muda uma linha.** Trajeto, paradas ou horário novos não chegam sozinhos: a tela mostra o que foi gerado da última vez. A linha extinta continua na tela até sair da tabela. O GTFS de dezembro de 2026 vale até 1º/7/2027 (`gtfs_valid_until`).
+- **O espelho muda de endereço ou sai do ar.** O script falha ao baixar. Baixe o zip na [área de desenvolvedores da SPTrans](https://www.sptrans.com.br/desenvolvedores/) e passe o caminho: `node scripts/circulares/gtfs.mjs gtfs.zip`.
+- **Formato do arquivo.** O script lê `trips.txt`, `shapes.txt`, `stop_times.txt`, `stops.txt`, `frequencies.txt` e `calendar.txt`, com as colunas do padrão GTFS. Um zip em ZIP64 (arquivo maior que 4 GB) faz o leitor parar com erro; hoje o zip tem 14 MB.
+- **O `route_id` muda** (por exemplo, `8084-10` vira outro código). O script diz "NÃO ESTÁ NO GTFS" para a linha, e o Olho Vivo também deixa de achá-la.
+- **Horário de fim de semana.** O GTFS da SPTrans traz um só calendário por linha. Nas linhas de fim de semana (8012, 8022), ele mostra só a madrugada dos dias úteis; por isso o texto delas é escrito à mão.
+- **O mapa muda de tamanho.** O script recorta os trajetos no retângulo `region` de `src/data/campus-map.json`. Mudou o retângulo do mapa? Gere os trajetos de novo.
+
+**Por onde começar:** rode o script e leia o resumo que ele imprime (horário, intervalo e paradas por linha). Depois, a consulta de conferência em [backend.md](backend.md#circulares).
+
+### Posição ao vivo (Olho Vivo)
+
+**Do que depende:** da [API Olho Vivo](https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/) da SPTrans (`api.olhovivo.sptrans.com.br/v2.1`) e do segredo `SPTRANS_TOKEN` nas Edge Functions do Supabase. A função é [supabase/functions/bus-positions/index.ts](../supabase/functions/bus-positions/index.ts).
+
+**O que pode mudar e quebrar:**
+
+- **Sem segredo ou chave recusada.** A função responde `{ ok: false, motivo: "sem-chave" }` ou `"chave-recusada"`. A chave pode ser revogada se a conta da SPTrans ficar inativa.
+- **A versão da API muda** (`v2.1` sai do ar). A função responde `sptrans-404` ou `sptrans-indisponivel`.
+- **O formato da resposta muda.** A função usa `/Login/Autenticar` (responde `true` e devolve um cookie), `/Linha/Buscar` (campos `cl`, `sl`, `lt`, `tl`) e `/Posicao/Linha` (campo `vs`, e em cada ônibus `py`, `px`, `a`, `ta`). Campo renomeado: a lista de ônibus vem vazia, sem erro, e a tela diz que nenhum ônibus está rodando.
+- **Posições velhas.** Quando todas as posições têm mais de 3 minutos, o app trata como fora do ar. Isso acontece de madrugada, quando os rastreadores param.
+- **A SPTrans limita pedidos.** A função pede 9 linhas (de 1 a 2 pedidos cada) a cada 15 s no máximo por instância. Se a SPTrans passar a recusar, aumente `CACHE_MS`.
+- **Linha nova.** A lista `LINES` da função precisa ter a linha; senão o mapa mostra o trajeto e nunca os ônibus.
+
+**Por onde começar:** `curl -s https://pltakuckkespejbqgviw.supabase.co/functions/v1/bus-positions` mostra o `motivo`. Os registros ficam no painel do Supabase, em *Edge Functions > bus-positions > Logs*. Para testar a SPTrans fora da função: `curl -s -X POST "https://api.olhovivo.sptrans.com.br/v2.1/Login/Autenticar?token=<a chave>"` deve responder `true`.
+
+### Mapa do campus (OpenStreetMap)
+
+**Do que depende:** do arquivo `src/data/campus-map.json`, gerado do OpenStreetMap pela API Overpass por [scripts/campus-map/build.mjs](../scripts/campus-map/build.mjs) e guardado no repositório; de `react-native-svg`, que desenha; no iOS e no Android, de `react-native-gesture-handler`, que dá o arrasto e a pinça ([src/components/map-gestures.tsx](../src/components/map-gestures.tsx)). Na web, os gestos usam os eventos de ponteiro do navegador ([map-gestures.web.tsx](../src/components/map-gestures.web.tsx)), para não carregar o gesture-handler e o reanimated. O componente é [src/components/campus-map.tsx](../src/components/campus-map.tsx).
+
+**O que pode mudar e quebrar:**
+
+- **Os servidores da Overpass estão cheios.** São públicos e vivem lotados: o script tenta três servidores e espera entre as tentativas. Uma resposta parcial (com `remark`) conta como falha. Isso só afeta quem gera o arquivo de novo; o app não depende da Overpass.
+- **O OpenStreetMap muda.** Um prédio da Poli apagado e redesenhado ganha outro id: o script avisa "Prédios da Poli que sumiram" e ele passa a aparecer como prédio comum. Corrija a lista `POLI_BUILDINGS`. O contorno do campus é a relação 20199272; se ela mudar, o mapa fica sem o fundo verde.
+- **Atribuição e licença.** A licença ODbL exige o crédito "© colaboradores do OpenStreetMap" visível junto do mapa. Ele está no componente; não o tire. O `src/data/campus-map.json` é uma base de dados derivada do OpenStreetMap e segue a ODbL (campos `source` e `license` do arquivo).
+- **Atualização de `react-native-svg`.** O mapa usa `vectorEffect="non-scaling-stroke"` (a espessura das linhas não muda com o zoom). Se uma versão parar de aceitar, as linhas engrossam ao aproximar.
+- **Atualização de `react-native-gesture-handler`.** O iOS e o Android usam a API de hooks da versão 3 (`usePanGesture`, `usePinchGesture`, `useSimultaneousGestures`) com `runOnJS`. Mudança nessa API quebra o arrasto; os botões + e − continuam. Arrasto com um dedo só começa de lado (`activeOffsetX`/`failOffsetY`), para a página continuar rolando; com dois dedos, em qualquer direção.
+- **Ainda não testado num celular de verdade:** o arrasto dentro da tela que rola e o desempenho do desenho com zoom.
+- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa, que o recorta (`overflow: hidden`). Hoje a checagem de `e2e/web.spec.ts` passa sem exceção, porque o SVG tem a largura da moldura. Se um dia o desenho reprovar a página, ignore só o que estiver dentro do `svg` (`element.closest('svg')`), não tudo o que um contêiner recorta: o `body` e as áreas de rolagem também têm overflow escondido, e a checagem deixaria de achar qualquer coisa.
+
+**Por onde começar:** `npx playwright test e2e/buses.spec.ts`. Para gerar o mapa de novo: `node scripts/campus-map/build.mjs` e confira a tela das circulares.
 
 ### Expo e Expo Router
 
