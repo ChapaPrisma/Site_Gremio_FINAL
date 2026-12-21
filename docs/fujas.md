@@ -32,6 +32,39 @@ fujas/<materia>/<p2|p3>/
 
 O nome do arquivo segue o do PDF: `<código>-<ano>-<prova>_<versão>` nas provas por ano, `<código>-bloco-<assunto>_<versão>` nos blocos, `<código>-<prova>-avulsas_<versão>` no simulado e `<código>-<prova>-guia` nos guias.
 
+## Catálogo: o que a tela mostra
+
+A tela do Fuja (site e app) não lê as pastas nem o Storage: ela lê o catálogo no banco, com uma linha por PDF ([backend.md](backend.md#catálogo-do-fuja)). Por isso material novo aparece sem atualizar o app, mas só depois de entrar no catálogo.
+
+O catálogo é gerado da pasta do material por [scripts/fujas/catalogo.mjs](../scripts/fujas/catalogo.mjs). Ele tira tudo do nome do arquivo e do `dados.json`:
+
+| Arquivo | Na tela |
+|---|---|
+| `<código>-<ano>-<prova>[-REOF]_<versão>.pdf` | Provas anteriores: o ano (`2024 (reoferecimento)`), ou o `rotulo` do `dados.json` (`2024/2`). Se a prova no `dados.json` é parcial ou reconstruída, a ressalva aparece embaixo |
+| `<código>-antigas-<prova>_<versão>.pdf` | Provas anteriores: "Questões antigas" |
+| `<código>[-<prova>]-bloco-<assunto>_<versão>.pdf` | Blocos por assunto, com o nome do bloco do `dados.json` (`taxonomia.blocos`), na ordem de lá |
+| `<código>-<prova>-avulsas_<versão>.pdf` | Questões avulsas |
+| `<código>-<prova>-guia.pdf` | Guia |
+
+Um nome fora desse padrão faz o script parar com erro. Um bloco sem nome no `dados.json` entra com o nome tirado do arquivo, e o script avisa.
+
+### Material novo, passo a passo
+
+1. Ponha o PDF (e o Markdown, pela regra acima) em `<pasta>/<matéria>/<p2|p3>/`, com o nome no padrão. Se for bloco novo, acrescente-o em `taxonomia.blocos` do `dados.json`. Matéria nova também entra na lista `SUBJECTS`, no início do script, com nome, código e semestre.
+2. Envie o PDF ao Storage ([backend.md](backend.md#pdfs-do-fuja)).
+3. Gere o SQL só da pasta que mudou, como migração:
+
+   ```sh
+   node scripts/fujas/catalogo.mjs <pasta> calculo-2/p2 > supabase/migrations/<AAAAMMDDHHMMSS>_fuja_catalog_calculo_2_p2.sql
+   ```
+
+4. Aplique a migração como qualquer outra do projeto (seção Supabase do [CLAUDE.md](../CLAUDE.md#supabase)) e abra o PR com ela.
+5. Rode a consulta de conferência do [backend.md](backend.md#catálogo-do-fuja): catálogo e Storage têm de bater.
+
+Para cada pasta gerada, o SQL apaga o que o catálogo tinha dela e insere de novo. Assim, PDF renomeado ou removido também sai do catálogo, e as outras matérias não mudam. Rodar de novo o mesmo SQL não muda nada.
+
+`<pasta>` é a pasta com todos os PDFs e os `dados.json`. Ela fica fora do git: aqui só estão os `dados.json` do piloto, e o script precisa do arquivo para medir o tamanho de cada PDF. Quem não tem a pasta baixa os PDFs da matéria pelo painel (*Storage* > `fujas`).
+
 ## O padrão do Markdown
 
 ### Cabeçalho

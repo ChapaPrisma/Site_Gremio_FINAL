@@ -43,7 +43,7 @@ Situação: **não iniciado**, **no site** (feito no site, sem cuidado específi
 | Situação das salas | Não iniciado | |
 | Ônibus ao vivo | Não iniciado | Atualização em tempo real e localização; cuidado com o consumo de bateria |
 | Páginas de conteúdo (cursos e CAs, tradições, extensão, Minerva, ingressante, recepção, contato, parcerias) | Pronto para app (tela provisória, textos a preencher) | Feito: textos em `public.pages`, lógica em `src/lib/pages.ts` e `src/lib/markdown.ts`, cópia no aparelho para ler sem internet e aba Guia com pilha de telas (gesto de voltar). Pendente: editar pelo app, com login |
-| Fujas | Não iniciado (PDFs no Storage; Markdown em conversão, ver [fujas.md](fujas.md)) | Player do YouTube embutido é mais difícil no app; link para o app do YouTube é a alternativa. PDF abre de outro jeito no celular |
+| Fujas | Pronto para app (tela provisória; o fuja agêntico fica para depois) | Feito: catálogo no banco (`fuja_subjects` e `fuja_files`), lógica em `src/lib/fujas.ts` e cópia no aparelho, para ver a lista sem internet; material novo não exige atualizar o app. O PDF só baixa ao tocar: no site abre em outra aba, no app pelo sistema (`Linking`), que entrega ao navegador ou leitor de PDF. YouTube por link, sem player embutido. Pendente: conferir no celular como cada sistema abre o PDF; guardar PDFs para ler sem internet |
 | Transparência de contas e de RDs | Não iniciado | Documentos (PDF) abrem de outro jeito no celular |
 | Calendário | Não iniciado | Exportar para o calendário do celular |
 | Publicação pelas entidades | Não iniciado | Talvez só no site: publicar pode não precisar estar no app |
