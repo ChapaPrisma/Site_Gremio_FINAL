@@ -103,6 +103,8 @@ select slug from public.pages where body like '%[A CONFERIR%';
 
 **Textos do site antigo (só na branch de migração):** a migração [20261220225239_guia_textos_site_antigo.sql](../supabase/migrations/20261220225239_guia_textos_site_antigo.sql) reescreve os textos do guia do ingressante, de cursos e CAs, tradições, extensão e Minerva a partir do site antigo, e cria as páginas de matrícula, bolsas, BichUSP, InterUSP e IntegraPoli. Ela **não está aplicada em produção**, porque a `main` lê a mesma tabela: só deve ser aplicada quando a branch `feat/migracao-site-antigo` virar a principal. Só reescreve uma página que já existe se o texto dela ainda for o de `20261218220514_create_pages.sql` (conferido pelo md5): uma edição feita no painel não se perde. Pode rodar mais de uma vez e não mexe em `parcerias` nem em `contato`. Ao aplicar, renomeie o arquivo para a versão que o Supabase registrar.
 
+A migração [20261221184416_cursos_e_bixos_e_bixetes.sql](../supabase/migrations/20261221184416_cursos_e_bixos_e_bixetes.sql), também **não aplicada**, cria a página de cada curso, filhas de `cursos` (11 páginas: Materiais, Metalúrgica e Nuclear numa só, e Minas e Petróleo noutra, como no site antigo), e Bixos e bixetes, filha de `tradicoes`. Cada página de curso tem o centro acadêmico, as matérias do primeiro semestre do JupiterWeb, o prédio e lugares `[A PREENCHER]` para as dicas do CA. Ela só cria páginas (`on conflict do nothing`): não mexe em nenhuma que já exista e dá o mesmo resultado antes ou depois das outras duas migrações de textos. Aplique as três juntas.
+
 **Frágil ou pendente:**
 
 - Não há histórico de edições: uma edição errada só se desfaz reescrevendo o texto.
