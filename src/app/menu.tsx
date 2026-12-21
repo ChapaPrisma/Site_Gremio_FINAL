@@ -7,13 +7,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
-import {
-  fetchWeekMenus,
-  readCachedWeekMenus,
-  todayInSaoPaulo,
-  type Meal,
-  type RestaurantDay,
-} from '@/lib/menus';
+import { todayInSaoPaulo } from '@/lib/calendar';
+import { fetchWeekMenus, readCachedWeekMenus, type Meal, type RestaurantDay } from '@/lib/menus';
 
 // Tela provisória: mostra tudo o que o backend entrega, sem identidade visual.
 // A lógica está em src/lib/menus.ts; quando o design chegar, só esta tela muda.
