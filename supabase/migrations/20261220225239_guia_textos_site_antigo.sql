@@ -7,8 +7,10 @@
 -- 20261218220514_create_pages.sql.
 --
 -- Atualiza as páginas do guia do ingressante, cursos, tradições, extensão e Minerva, e cria as
--- páginas novas (matrícula, bolsas e uma por tradição). Pode rodar mais de uma vez: cada linha é
--- inserida ou, se o slug já existe, reescrita. As posições das páginas da primeira tela não mudam.
+-- páginas novas (matrícula, bolsas e uma por tradição). As posições das páginas da primeira tela
+-- não mudam. Uma página que já existe só é reescrita se o texto dela ainda for o de
+-- 20261218220514_create_pages.sql (conferido pelo md5): uma edição feita no painel não se perde.
+-- Pode rodar mais de uma vez.
 
 insert into public.pages (slug, parent_slug, position, title, description, body) values
 
@@ -104,7 +106,7 @@ Os textos das tradições partem dos do [Politécnicos](https://www.politecnicos
 
 ## Feira de Extensão
 
-Duas vezes por ano, o Grêmio reúne os grupos de extensão e os coletivos da Poli num só lugar. É o jeito mais rápido de conversar com vários deles. A Feira de 2026 teve mais de 50 grupos e mais de 400 alunos.
+Duas vezes por ano, o Grêmio reúne os grupos de extensão e os coletivos da Poli num só lugar. É o jeito mais rápido de conversar com vários deles. A Feira de 2026 teve mais de 50 grupos e 400 alunos.
 
 [A CONFERIR: frequência da Feira e números de 2026]
 
@@ -179,33 +181,33 @@ Fale com o Grêmio pelo [Contato](/guide/contato) para incluir o seu grupo ou co
 
 ('minerva', null, 5, 'Minerva',
  'As grandes palestras do ano organizadas pelo Grêmio Politécnico: as Aulas Magnas e as palestras com os grupos de extensão.',
- $md$A Minerva reúne as grandes palestras do Grêmio: as Aulas Magnas e as palestras feitas com os grupos de extensão.
+ $md$A Minerva é a proposta de reunir as grandes palestras do Grêmio: as Aulas Magnas e as palestras feitas com os grupos de extensão.
 
-[A CONFERIR: o formato descrito nesta página é a proposta do site antigo; confirmar com a gestão do Grêmio]
+[A CONFERIR: tudo nesta página é a proposta do site antigo; confirmar com a gestão do Grêmio o que vai acontecer]
 
 ## Aulas Magnas
 
-São três por semestre, no início, no meio e no fim, num auditório grande da Poli, como o do prédio da Administração, com convidados da engenharia, do mercado e da política.
+A proposta é fazer três Aulas Magnas por semestre, no início, no meio e no fim, num auditório grande da Poli, como o do prédio da Administração, com convidados da engenharia, do mercado e da política. O calendário de referência:
 
 - **1º semestre**: março, maio e junho.
 - **2º semestre**: agosto, outubro e dezembro.
 
 [A PREENCHER: data, local e convidado de cada Aula Magna.]
 
-Dois projetos montam as Aulas Magnas, cada um com um tipo de convidado:
+Dois projetos vão montar as Aulas Magnas, cada um com um tipo de convidado:
 
 - **Politique**: figuras da política, como ministros, deputados, secretários e o governador do estado.
 - **Poliverso**: pessoas dos caminhos que um politécnico pode seguir, como o mercado financeiro, startups, empreiteiras e empresas.
 
 ## Palestras com os grupos de extensão
 
-O Grêmio e os [grupos de extensão](/guide/extensao) organizam palestras juntos. Os anúncios vão sair nesta página.
+O Grêmio e os [grupos de extensão](/guide/extensao) vão organizar palestras juntos, com os anúncios nesta página.
 
 [A PREENCHER: próximas palestras e como se inscrever.]
 
 ## Poli Alumni e Amigos da Poli
 
-A Minerva também quer aproximar os alunos do Poli Alumni, a antiga Associação dos Engenheiros Politécnicos, e do Amigos da Poli, que mantém um fundo patrimonial para a Escola.$md$),
+A ideia é que a Minerva também aproxime os alunos do Poli Alumni, a antiga Associação dos Engenheiros Politécnicos, e do Amigos da Poli, que mantém um fundo patrimonial para a Escola.$md$),
 
 -- Guia do ingressante ---------------------------------------------------------------------------
 
@@ -248,13 +250,11 @@ Para achar a sala de cada aula, veja [Como achar sua sala](/guide/salas). Quem c
 
 ('semana-de-recepcao', 'ingressante', 1, 'Semana de recepção',
  'A programação da semana de recepção dos ingressantes da Poli e como participar.',
- $md$É a semana em que a Poli recebe os ingressantes: integração com a turma, apresentação do campus, dos grupos de extensão, da Atlética e do Grêmio.
+ $md$É a semana em que a Poli recebe os ingressantes: integração com a turma, apresentação do campus, dos grupos de extensão, da Atlética e do Grêmio. Acontece no começo do ano letivo. Em 2027, as aulas do 1º semestre começam em 1º de março (Calendário Escolar 2027 da USP).
 
-[A CONFERIR: acontece no começo do ano letivo; em 2027, as aulas do 1º semestre começam em 1º de março, segundo o Calendário Escolar da USP]
+## Programação e inscrição
 
-## Programação
-
-[A PREENCHER: datas e atividades de 2027.]
+[A PREENCHER: datas e atividades de 2027, inscrição, se houver, e o que levar.]
 
 ## Como aproveitar
 
@@ -262,11 +262,7 @@ Para achar a sala de cada aula, veja [Como achar sua sala](/guide/salas). Quem c
 - Vá ao centro acadêmico do seu curso. No [IntegraPoli](/guide/integrapoli), o seu centrinho vai precisar de você.
 - Converse com os [grupos de extensão](/guide/extensao) que chamarem a sua atenção. Não precisa decidir nada na primeira semana.
 
-[A CONFERIR: quem monta mesa na Recepção de 2027]
-
-## Como participar
-
-[A PREENCHER: inscrição, se houver, e o que levar.]$md$),
+[A CONFERIR: quem monta mesa na Recepção de 2027]$md$),
 
 ('documentos', 'ingressante', 2, 'BUSP, Bilhete Único e carteirinha',
  'Como pedir o BUSP, o Bilhete Único de estudante e a carteirinha da USP.',
@@ -322,7 +318,7 @@ São quatro restaurantes universitários na Cidade Universitária. Todos servem 
 
 Tempo a pé, a 4,5 km/h, pelos caminhos internos do campus:
 
-- **Do Biênio**: Física (9 min), Prefeitura (11 min), Químicas (18 min), Central (23 min).
+- **Do Biênio**: Física (9 min), Prefeitura (12 min), Químicas (19 min), Central (24 min).
 - **Do prédio da Administração**: Física (15 min), Químicas (17 min), Prefeitura (17 min).
 - **Da Mecânica, Naval, Minas e Metalúrgica**, na Av. Prof. Mello Moraes: Central (17 min).
 - **Da Engenharia Química**: Químicas (2 min), Central (13 min).
@@ -411,8 +407,6 @@ Havia modalidade para quem era atleta e para quem só queria participar: atletis
 
 ## Como participar
 
-Você não precisa ser bom. Precisa aparecer.
-
 - Na [Semana de Recepção](/guide/semana-de-recepcao), procure a mesa da Atlética e escolha uma modalidade (ou três).
 - Vá aos treinos: é lá que você conhece gente de todos os cursos.
 - Nos fins de semana do BichUSP, leve a turma para torcer.
@@ -421,7 +415,7 @@ Você não precisa ser bom. Precisa aparecer.
 
 ('interusp', 'tradicoes', 2, 'InterUSP',
  'O encontro esportivo das atléticas da USP num feriado prolongado no interior, e como ir com a Poli.',
- $md$O InterUSP é o encontro esportivo das atléticas da USP. Num feriado prolongado, as faculdades levam atletas, bateria e torcida para uma cidade do interior e disputam modalidade por modalidade. Quem vai volta sem voz.
+ $md$O InterUSP é o encontro esportivo das atléticas da USP. Num feriado prolongado, as faculdades levam atletas, bateria e torcida para uma cidade do interior e disputam modalidade por modalidade.
 
 - **Quando**: num feriado prolongado do ano.
 - **Quem vai pela Poli**: atletas, a Rateria (a bateria da Poli) e a torcida.
@@ -472,4 +466,16 @@ on conflict (slug) do update set
   position = excluded.position,
   title = excluded.title,
   description = excluded.description,
-  body = excluded.body;
+  body = excluded.body
+-- md5 do texto de cada página em 20261218220514_create_pages.sql (igual ao de produção em 2026-12-20).
+where (public.pages.slug, md5(public.pages.body)) in (values
+  ('ingressante', 'f9090015f70347fa8dff138ffe8ddbf3'),
+  ('cursos', '6f583e0c005ec6af5d040d5945e65e54'),
+  ('tradicoes', 'c82ec47045215093b7f94b5914b686e8'),
+  ('extensao', '916c23b3498a33d78fd2c21f0d198fcd'),
+  ('minerva', '1863494dd07d9674462a54559d0b1b18'),
+  ('semana-de-recepcao', 'e9e1cd93f926051293d589e86f8d10c3'),
+  ('documentos', 'e340d80fee2f7ecdddd1842a5eebe1e1'),
+  ('bandejoes', '3a7c82437d69690c80ecfcb9e0f4eba4'),
+  ('salas', '1f4cc1710923cd067c37d5d311c2e36d')
+);
