@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 
 const page: PageInfo = {
   description:
-    'Site do Grêmio Politécnico da USP, em construção. O mesmo código vai gerar os apps de iOS e Android.',
+    'O Grêmio Politécnico representa os alunos da Escola Politécnica da USP. Cardápio dos bandejões, Fujas, agenda e guia do aluno.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
