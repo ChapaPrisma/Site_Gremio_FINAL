@@ -251,7 +251,8 @@ async function main() {
   }
 
   // O que o GTFS diz do horário, para conferir com os textos da tabela. O GTFS traz um só
-  // calendário por linha; nas de fim de semana (8012, 8022) ele mostra só a madrugada dos dias úteis.
+  // calendário por linha. Nas 8012 e 8022 ele diz "todos os dias, 1h às 4h", de hora em hora; o site
+  // antigo dizia fins de semana e feriados, quase o dia todo. A tabela usa o GTFS, com [A CONFERIR].
   console.error(`GTFS válido até ${validUntil}.`);
   for (const line of LINES) {
     const s = schedules.get(line);

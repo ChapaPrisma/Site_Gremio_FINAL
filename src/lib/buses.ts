@@ -40,7 +40,7 @@ export const lineGroups: { id: LineGroup; title: string; note: string }[] = [
   {
     id: 'weekend',
     title: 'Fins de semana, feriados e madrugadas',
-    note: 'Também gratuitos com o BUSP [A CONFERIR: gratuidade].',
+    note: 'Também gratuitos com o BUSP [A CONFERIR: gratuidade]. Pelo GTFS da SPTrans, rodam de madrugada, todos os dias [A CONFERIR: o site antigo dizia fins de semana e feriados].',
   },
   {
     id: 'other',
