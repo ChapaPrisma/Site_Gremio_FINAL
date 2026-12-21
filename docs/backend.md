@@ -54,7 +54,7 @@ select private.sync_menus();
 
 ## Páginas de conteúdo
 
-**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas), cursos e CAs, tradições, extensão, Minerva, parcerias e contato. Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
+**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas), cursos e CAs, tradições, extensão, Minerva, parcerias, contato, festas, esportes e cultura, e O Grêmio e suas páginas (projetos, serviços, representação discente, jornal O Politécnico). Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
 
 **Por onde passa:**
 
