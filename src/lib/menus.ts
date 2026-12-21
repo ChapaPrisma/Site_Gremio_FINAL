@@ -38,10 +38,6 @@ export type WeekMenus = {
 const cacheKey = 'menus:week';
 const mealOrder: Meal[] = ['lunch', 'dinner'];
 
-// Hoje no fuso de São Paulo: o cardápio é do campus, não do aparelho. Mora em calendar.ts,
-// que a Agenda também usa.
-export { todayInSaoPaulo };
-
 type Row = {
   id: number;
   name: string;

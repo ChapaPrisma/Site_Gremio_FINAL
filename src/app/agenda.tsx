@@ -48,8 +48,9 @@ type ViewMode = 'list' | 'month';
 
 export default function AgendaScreen() {
   const state = useCachedData(fetchEvents, readCachedEvents);
-  // Só aparece depois que os dados chegam, já no aparelho: o HTML estático não sabe que dia é.
-  const [today] = useState(todayInSaoPaulo);
+  // Calculado a cada render: no app a aba fica aberta por dias. Só aparece depois que os
+  // dados chegam, já no aparelho, porque o HTML estático não sabe que dia é.
+  const today = todayInSaoPaulo();
   const [view, setView] = useState<ViewMode>('list');
   const [track, setTrack] = useState<string | null>(null);
   const [month, setMonth] = useState(today.slice(0, 7));
@@ -60,6 +61,12 @@ export default function AgendaScreen() {
   const events = filterByTrack(all, track);
   const tracks = tracksOf(all);
   const sources = [...new Map(all.map((event) => [event.sourceName, event.sourceUrl]))];
+
+  function chooseTrack(name: string | null) {
+    setTrack(name);
+    // A mensagem do último .ics falava de outra trilha.
+    setExported(null);
+  }
 
   function selectDay(date: string) {
     setSelected(date);
@@ -112,7 +119,7 @@ export default function AgendaScreen() {
             </View>
 
             <View style={styles.chips} role="radiogroup" aria-label="Trilha">
-              <Chip role="radio" selected={track === null} onPress={() => setTrack(null)}>
+              <Chip role="radio" selected={track === null} onPress={() => chooseTrack(null)}>
                 Todas as trilhas
               </Chip>
               {tracks.map((name) => (
@@ -120,7 +127,7 @@ export default function AgendaScreen() {
                   key={name}
                   role="radio"
                   selected={track === name}
-                  onPress={() => setTrack(name)}>
+                  onPress={() => chooseTrack(name)}>
                   {name}
                 </Chip>
               ))}
@@ -138,15 +145,15 @@ export default function AgendaScreen() {
                 </Pressable>
                 <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
                   {exported === null
-                    ? `As próximas datas ${track === null ? 'de todas as trilhas' : 'da trilha escolhida'}, com alarme às 9h da véspera nas importantes.`
-                    : `${exported} ${exported === 1 ? 'data foi' : 'datas foram'} para o arquivo agenda-poli.ics. Abra-o no celular ou importe no Google Agenda. Ele não se atualiza sozinho: baixe de novo quando entrarem datas novas.`}
+                    ? `As próximas datas ${track === null ? 'de todas as trilhas' : 'da trilha escolhida'}. As importantes têm alarme às 9h da véspera no calendário do iPhone; o Google Agenda ignora alarmes de arquivos importados.`
+                    : `${exported} ${exported === 1 ? 'data foi' : 'datas foram'} para o arquivo agenda-poli.ics. Abra-o no celular para juntar ao seu calendário. Ele não se atualiza sozinho: baixe de novo quando entrarem datas novas.`}
                 </ThemedText>
               </View>
             )}
           </View>
 
           {view === 'list' ? (
-            <EventList events={events} today={today} />
+            <EventList events={events} today={today} filtered={track !== null} />
           ) : (
             <MonthView
               events={events}
@@ -206,10 +213,18 @@ function Chip({
   );
 }
 
-function EventList({ events, today }: { events: CalendarEvent[]; today: string }) {
+function EventList({
+  events,
+  today,
+  filtered,
+}: {
+  events: CalendarEvent[];
+  today: string;
+  filtered: boolean;
+}) {
   const groups = groupByMonth(events, today);
   if (groups.length === 0) {
-    return <ThemedText>Nenhuma data pela frente nesta trilha.</ThemedText>;
+    return <ThemedText>Nenhuma data pela frente{filtered ? ' nesta trilha' : ''}.</ThemedText>;
   }
   return (
     <View style={styles.groups}>
