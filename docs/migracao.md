@@ -47,10 +47,10 @@ Funcionalidade que depende de alguém escrever (aluno ou entidade) chega agora c
 |---|---|---|
 | Salas livres agora, onde é a minha aula, montador de grade, minha grade e exportação (`aluno/salas/`, `salas.mjs`, `turmas.mjs`) | Salas e grade | Na fila |
 | Fichas das disciplinas, busca com apelidos e mapa das disciplinas (leitura) (`ficha-disciplina`, `busca-disciplina`, `mapa-disciplinas`, `jupiter.mjs`) | Disciplinas | Na fila |
-| Mapa do campus (base de bandejões, serviços, problemas e circulares) e circulares com posição ao vivo (`guia-circulares`, função `onibus`, `circulares_gtfs.py`, `campus-poli.json`) | Mapa e circulares | Na fila |
+| Mapa do campus (base de bandejões, serviços, problemas e circulares) e circulares com posição ao vivo (`guia-circulares`, função `onibus`, `circulares_gtfs.py`, `campus-poli.json`) | Mapa e circulares | Feito (#32) |
 | Raio-X, banco de questões e simulado do Fuja (`fuja-provas/p2.js`, `p3.js`) | Fuja: Raio-X | Na fila |
-| Manual e kit do bixo, página de cada curso, "Onde fica cada engenharia", Bixos e bixetes, vídeos das tradições (`manual-bixo`, `kit-bixo`, `cursos`, `poli-do-bienio`, `video-leve`) | Ingressante e cursos | Na fila |
-| Grupos de extensão com links, mapa de serviços, projetos e parcerias (leitura), Transparência (leitura), formulário de demandas, mapa de problemas (leitura), destaques e novidades do Início (`extensoes`, `mapa-servicos`, `guia-parcerias`, `guia-transparencia`, `demanda`, `mapa-problemas`, `destaques`, `novidades`, `portal-abas`, `agora`) | Grêmio e Início | Na fila |
+| Manual e kit do bixo, página de cada curso, "Onde fica cada engenharia", Bixos e bixetes, vídeos das tradições (`manual-bixo`, `kit-bixo`, `cursos`, `poli-do-bienio`, `video-leve`) | Ingressante e cursos | Feito (#33) |
+| Grupos de extensão com links, mapa de serviços, projetos e parcerias (leitura), Transparência (leitura), formulário de demandas, mapa de problemas (leitura), destaques e novidades do Início (`extensoes`, `mapa-servicos`, `guia-parcerias`, `guia-transparencia`, `demanda`, `mapa-problemas`, `destaques`, `novidades`, `portal-abas`, `agora`) | Grêmio e Início | Feito (#34) |
 | Ementas: histórico e análise semestral (`ementas.mjs`, `analise-ementas.mjs`, aba do portal interno) | Contas | Depois do login (era só da gestão) |
 | Registrar problema, reclamar de disciplina, mural de memórias, rede de ex-alunos, portal interno | Contas | Depois do login |
 | Colaboradores, edição de relançamento do jornal, dívida na Transparência, loja "em breve", rede de ex-alunos | — | Perguntar ao usuário (campanha ou dados pessoais) |
