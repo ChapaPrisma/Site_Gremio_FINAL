@@ -79,7 +79,13 @@ function folderRows(root, slug, exam) {
   // Só a marca de proposta vai para o banco; o texto do status é nota interna.
   if (typeof tax.status !== 'string') fail(`${where}: falta taxonomia.status`);
   const summary = (tax.nota_organizacao ?? tax.escopo ?? '').trim();
+  // Duração sugerida para o simulado da matéria (só algumas P2 têm), usada quando a prova não
+  // informa a dela.
+  const mockDuration = dados.simulado?.duracao ?? null;
+  if (mockDuration !== null && !(Number.isInteger(mockDuration) && mockDuration > 0))
+    fail(`${where}: simulado.duracao inválida`);
   const taxonomy = {
+    mockDuration,
     draft: tax.status.startsWith('proposta'),
     summary: summary === '' ? null : /[.!?]$/.test(summary) ? summary : `${summary}.`,
   };
@@ -203,8 +209,8 @@ for (const { slug, exam, removed } of folders) {
   // Tópicos, padrões e provas repetem a matéria e a prova: vão uma vez só, no select.
   const head = `select ${sql(slug)}, ${sql(exam)},`;
   out.push(
-    'insert into public.fuja_taxonomies (subject_slug, exam, draft, summary) values',
-    `${values([[slug, exam, taxonomy.draft, taxonomy.summary]])};`,
+    'insert into public.fuja_taxonomies (subject_slug, exam, draft, summary, mock_duration_min) values',
+    `${values([[slug, exam, taxonomy.draft, taxonomy.summary, taxonomy.mockDuration]])};`,
     'insert into public.fuja_topics (subject_slug, exam, slug, name, group_name, position)',
     `${head} slug, name, group_name, position from (values`,
     values(topics.map((t, i) => [t.slug, t.name, t.group, i + 1])),

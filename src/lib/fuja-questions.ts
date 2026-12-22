@@ -40,6 +40,8 @@ export type Question = {
 
 export type ExamQuestions = {
   draft: boolean;
+  // Duração sugerida para o simulado da matéria, quando o material tem. Cópia antiga não tem.
+  mockDurationMin?: number | null;
   summary: string | null;
   topics: Topic[];
   patterns: Pattern[];
@@ -74,7 +76,11 @@ const cacheKey = (slug: string, exam: Exam) => `fujas:questions:${slug}:${exam}`
 export async function fetchExamQuestions(slug: string, exam: Exam): Promise<ExamQuestions | null> {
   const match = { subject_slug: slug, exam };
   const [taxonomy, topics, patterns, papers] = await Promise.all([
-    supabase.from('fuja_taxonomies').select('draft, summary').match(match).maybeSingle(),
+    supabase
+      .from('fuja_taxonomies')
+      .select('draft, summary, mock_duration_min')
+      .match(match)
+      .maybeSingle(),
     supabase.from('fuja_topics').select('slug, name, group_name').match(match).order('position'),
     supabase
       .from('fuja_patterns')
@@ -102,6 +108,7 @@ export async function fetchExamQuestions(slug: string, exam: Exam): Promise<Exam
   const paperRows = papers.data as unknown as PaperRow[];
   const data: ExamQuestions = {
     draft: taxonomy.data.draft,
+    mockDurationMin: taxonomy.data.mock_duration_min,
     summary: taxonomy.data.summary,
     topics: (topics.data ?? []).map((t) => ({ slug: t.slug, name: t.name, group: t.group_name })),
     patterns: patterns.data ?? [],
@@ -246,13 +253,18 @@ export function filterQuestions(
 // Duração quando a prova não informa a dela.
 export const fallbackMinutes = 110;
 
-export type MockDuration = { minutes: number; source: 'paper' | 'median' | 'fallback' };
+export type MockDuration = {
+  minutes: number;
+  source: 'paper' | 'suggested' | 'median' | 'fallback';
+};
 
-// A duração da própria prova; sem ela, a mediana das outras provas desta matéria que informam;
-// sem nenhuma, 110 min. A pessoa ajusta antes de começar.
+// A duração da própria prova; sem ela, a sugerida para os simulados da matéria; sem ela, a
+// mediana das provas que informam (fora o material complementar); sem nenhuma, 110 min, como
+// no site antigo. A pessoa ajusta antes de começar.
 export function mockDuration(data: ExamQuestions, paper: Paper): MockDuration {
   if (paper.durationMin) return { minutes: paper.durationMin, source: 'paper' };
-  const known = data.papers
+  if (data.mockDurationMin) return { minutes: data.mockDurationMin, source: 'suggested' };
+  const known = countedPapers(data)
     .map((p) => p.durationMin)
     .filter((minutes): minutes is number => minutes !== null)
     .sort((a, b) => a - b);

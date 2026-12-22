@@ -170,7 +170,7 @@ function XRaySection({ data }: { data: ExamQuestions }) {
             ? 'As provas não informam o valor de cada questão, então o peso dos tópicos fica de fora.'
             : `O peso é a média, por prova, dos pontos das questões com o tópico, numa prova de 10${
                 ray.weightedPapers < n
-                  ? `; só ${ray.weightedPapers} das ${n} provas informam o valor de cada questão, e o tópico que só caiu nas outras fica sem peso`
+                  ? `; só ${ray.weightedPapers} das ${n} provas ${ray.weightedPapers === 1 ? 'informa' : 'informam'} o valor de cada questão, e o tópico que só caiu nas outras fica sem peso`
                   : ''
               }. Uma questão com dois tópicos conta para os dois, por isso a soma passa de 10.`}
         </ThemedText>
@@ -198,6 +198,7 @@ function XRaySection({ data }: { data: ExamQuestions }) {
 
 const sourceText = {
   paper: 'o tempo desta prova',
+  suggested: 'esta prova não informa a duração; é a sugerida para os simulados desta matéria',
   median: 'esta prova não informa a duração; é a das outras provas desta matéria',
   fallback: 'o material não informa a duração',
 };

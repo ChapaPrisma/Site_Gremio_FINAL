@@ -30,7 +30,7 @@ test('raio-x: poucas provas avisam, e o peso diz quantas provas informam o valor
 }) => {
   await page.goto('fujas/calculo-2/p3');
   await expect(page.getByText('Poucas provas, tendência fraca.')).toBeVisible();
-  await expect(page.getByText(/só 1 das 3 provas informam o valor de cada questão/)).toBeVisible();
+  await expect(page.getByText(/só 1 das 3 provas informa o valor de cada questão/)).toBeVisible();
 });
 
 test('banco: filtro por tópico e por padrão, com o PDF na página da questão', async ({ page }) => {
