@@ -39,6 +39,12 @@ export default function HomeScreen() {
         : os ônibus que entram no campus, no mapa e ao vivo.
       </ThemedText>
       <ThemedText>
+        <Link href="/guide/disciplines">
+          <ThemedText type="linkPrimary">Disciplinas</ThemedText>
+        </Link>
+        : a ficha de cada disciplina, com créditos, ementa e avaliação, e busca por código ou nome.
+      </ThemedText>
+      <ThemedText>
         <Link href="/guide/about">
           <ThemedText type="linkPrimary">Sobre</ThemedText>
         </Link>
