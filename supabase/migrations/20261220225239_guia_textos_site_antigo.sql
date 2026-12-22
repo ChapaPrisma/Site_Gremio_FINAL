@@ -18,9 +18,9 @@ insert into public.pages (slug, parent_slug, position, title, description, body)
 
 ('ingressante', null, 1, 'Guia do ingressante',
  'O que todo bixo precisa saber para começar na Poli: matrícula, documentos, bolsas, bandejões, salas e semana de recepção.',
- $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas.
+ $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda, Fujas), veja o [Manual do bixo](/guide/first-steps).
 
-Nas primeiras semanas, você vai receber muito papel, ser chamado por todos os grupos de extensão e se sentir perdido. É normal: ninguém lê tudo, e você aprende conforme precisa. Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
+Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes). Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
 
 ('cursos', null, 2, 'Cursos e CAs',
  'Os centros acadêmicos da Poli, os cursos de cada um e onde fica o prédio de cada curso.',
@@ -84,11 +84,9 @@ Centro Moraes Rêgo. Reúne os estudantes de Engenharia de Materiais, Metalúrgi
 - **Prédios**: Minas e Petróleo na Av. Prof. Mello Moraes, 2373; Metalúrgica, Materiais e Nuclear no nº 2463. A Nuclear tem parte das aulas no IPEN.
 - **Instagram**: [@cmr.poli](https://www.instagram.com/cmr.poli/)
 
-## O guia de cada curso
+## A página de cada curso
 
-Os CAs estão preparando um guia de cada curso, com as matérias do primeiro semestre e dicas de quem já passou por elas.
-
-[A PREENCHER: o guia de cada curso, escrito pelo CA.]$md$),
+Cada curso tem uma página, listada abaixo, com as matérias do primeiro semestre e o prédio. Os CAs vão completá-las com dicas de quem já passou por elas. O mapa com o prédio de cada curso e os minutos a pé desde o Biênio está em [Onde fica cada engenharia](/guide/buildings).$md$),
 
 ('tradicoes', null, 3, 'Tradições',
  'As tradições da Poli e do Grêmio, e a história por trás de cada uma.',
@@ -217,7 +215,7 @@ A ideia é que a Minerva também aproxime os alunos do Poli Alumni, a antiga Ass
 
 ## As etapas da matrícula
 
-- **Pré-matrícula virtual.** Depois da aprovação, entre na [matrícula de ingressante do JupiterWeb](https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante), preencha os formulários e envie os documentos pedidos, dentro do prazo do seu edital (Fuvest, Enem-Sisu ou Provão Paulista).
+- **Pré-matrícula virtual.** Depois da aprovação, entre na [matrícula de ingressante do JupiterWeb](https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante), preencha os formulários e envie digitalizados os documentos pedidos, dentro do prazo do seu edital (Fuvest, Enem-Sisu ou Provão Paulista).
 - **Efetivação.** A USP confere os documentos e confirma a matrícula. Se faltar algo, o aviso chega por e-mail e pelo JupiterWeb.
 - **Senha Única e e-mail USP.** Com a matrícula feita, você cria a Senha Única e ganha um e-mail @usp.br.
 - **Disciplinas do primeiro semestre.** Já vêm na sua grade: a Poli matricula você nas obrigatórias.
@@ -266,7 +264,7 @@ Para achar a sala de cada aula, veja [Como achar sua sala](/guide/salas). Quem c
 
 ('documentos', 'ingressante', 2, 'BUSP, Bilhete Único e carteirinha',
  'Como pedir o BUSP, o Bilhete Único de estudante e a carteirinha da USP.',
- $md$Os três se pedem pelo [JupiterWeb](https://uspdigital.usp.br/jupiterweb/), com a Senha Única. Peça logo no começo: a carteirinha demora.
+ $md$Os três se pedem pelo [JupiterWeb](https://uspdigital.usp.br/jupiterweb/), com a Senha Única. Peça logo no começo: a carteirinha demora. Os nomes dos menus mudam de um ano para outro: se não achar, procure algo parecido.
 
 ## Carteirinha da USP
 
@@ -431,7 +429,11 @@ Vale para quem joga, para quem toca e para quem só vai torcer.
 - Fique de olho nos avisos da Atlética sobre ônibus, alojamento e pacote.
 - Não sabe os gritos? Até o InterUSP, você vai saber todos.
 
-[A PREENCHER: data, cidade e como comprar o pacote do próximo InterUSP.]$md$),
+[A PREENCHER: data, cidade e como comprar o pacote do próximo InterUSP.]
+
+## Vídeo
+
+[Ver no YouTube a Rateria puxando o Guerreiro no InterUSP de 2008](https://www.youtube.com/watch?v=hbn74w5dvVg), vídeo que aparece no Politécnicos.$md$),
 
 ('integrapoli', 'tradicoes', 3, 'IntegraPoli',
  'A disputa entre os centros acadêmicos da Poli: a lista de tarefas, as provas e a caça ao tesouro.',
@@ -450,6 +452,8 @@ Vale para quem joga, para quem toca e para quem só vai torcer.
 - **O Caça.** Uma caça ao tesouro com pistas espalhadas pela USP. Gente dormindo no centrinho, decifrando pista de madrugada e correndo de um prédio para outro.
 
 O Integra foi uma das tradições que mais perderam força nos últimos anos.
+
+Para ter uma ideia, [veja no YouTube "Monóxido de Dihidrogênio"](https://www.youtube.com/watch?v=HVxW8hg-vk8), o vídeo do CEE no IntegraPoli de 2017, do canal do CEE.
 
 ## Como participar
 

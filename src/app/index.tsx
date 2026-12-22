@@ -39,6 +39,12 @@ export default function HomeScreen() {
         : os ônibus que entram no campus, no mapa e ao vivo.
       </ThemedText>
       <ThemedText>
+        <Link href="/guide/first-steps">
+          <ThemedText type="linkPrimary">Manual do bixo</ThemedText>
+        </Link>
+        : os primeiros passos de quem acabou de entrar na Poli.
+      </ThemedText>
+      <ThemedText>
         <Link href="/guide/about">
           <ThemedText type="linkPrimary">Sobre</ThemedText>
         </Link>

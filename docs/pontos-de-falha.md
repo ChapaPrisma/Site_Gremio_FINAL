@@ -131,6 +131,7 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **O build depende do banco.** Com o Supabase fora do ar ou pausado, o build do site falha ao listar as páginas.
 - **Página nova sem HTML próprio.** Ela abre normalmente, mas até o build seguinte o endereço responde com o código 404, e buscadores não a encontram. Rodar o fluxo de publicação de novo (*Actions* > deploy-web > *Run workflow*) resolve.
 - **Markdown fora do subconjunto.** Tabelas, imagens, listas numeradas e links com endereço que não seja `https://`, `mailto:` ou `/rota` aparecem como texto. Isso é de propósito, para um texto no banco não rodar código no site. Para aceitar mais, mude `src/lib/markdown.ts` e os testes em `e2e/markdown.spec.ts`.
+- **Vídeo do YouTube fora do ar.** Os textos das tradições levam a vídeos do YouTube por link, sem player embutido. Se o vídeo for apagado ou ficar privado, o link abre a página de vídeo indisponível do YouTube: troque ou tire o link no texto.
 - **Mudança de Expo Router.** O build hoje espera `generateStaticParams` assíncrono e passa os parâmetros da rota para `generateMetadata(request, params)`. Se isso mudar, os testes do guia falham.
 
 **Por onde começar:** `npx playwright test -g "guia|markdown"` e a consulta da árvore do guia em [backend.md](backend.md#páginas-de-conteúdo).
@@ -219,7 +220,8 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Atualização de `react-native-svg`.** O mapa usa `vectorEffect="non-scaling-stroke"` (a espessura das linhas não muda com o zoom). Se uma versão parar de aceitar, as linhas engrossam ao aproximar.
 - **Atualização de `react-native-gesture-handler`.** O iOS e o Android usam a API de hooks da versão 3 (`usePanGesture`, `usePinchGesture`, `useSimultaneousGestures`) com `runOnJS`. Mudança nessa API quebra o arrasto; os botões + e − continuam. Arrasto com um dedo só começa de lado (`activeOffsetX`/`failOffsetY`), para a página continuar rolando; com dois dedos, em qualquer direção.
 - **Ainda não testado num celular de verdade:** o arrasto dentro da tela que rola e o desempenho do desenho com zoom.
-- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa, que o recorta (`overflow: hidden`). Hoje a checagem de `e2e/web.spec.ts` passa sem exceção, porque o SVG tem a largura da moldura. Se um dia o desenho reprovar a página, ignore só o que estiver dentro do `svg` (`element.closest('svg')`), não tudo o que um contêiner recorta: o `body` e as áreas de rolagem também têm overflow escondido, e a checagem deixaria de achar qualquer coisa.
+- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa, que o recorta (`overflow: hidden`). Com o mapa aproximado (como em "Onde fica cada engenharia"), as ruas e os prédios passam da borda da tela. Por isso a checagem de `e2e/web.spec.ts` ignora o que está dentro de um `svg`, mas confere o próprio `svg`. Não troque isso por ignorar tudo o que um contêiner recorta: o `body` e as áreas de rolagem também têm overflow escondido, e a checagem deixaria de achar qualquer coisa.
+- **Prédios da Poli fora do desenho.** As posições dos prédios de cada curso ("Onde fica cada engenharia") estão em [src/lib/poli-buildings.ts](../src/lib/poli-buildings.ts), separadas do `campus-map.json`. Gerar o mapa de novo não as muda; um prédio novo ou mudado se corrige ali.
 
 **Por onde começar:** `npx playwright test e2e/buses.spec.ts`. Para gerar o mapa de novo: `node scripts/campus-map/build.mjs` e confira a tela das circulares.
 
