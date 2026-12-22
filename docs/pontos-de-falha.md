@@ -21,6 +21,7 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Todas as telas com dados dão erro, no site e no app | [Plataforma Supabase](#plataforma-supabase) (projeto pausado ou chave trocada) |
 | O aviso "Sem conexão" aparece com internet | [Plataforma Supabase](#plataforma-supabase) ou [biblioteca do Supabase](#biblioteca-do-supabase-no-app) |
 | "Hoje" mostra o dia errado perto da meia-noite | [Datas e fuso horário](#datas-e-fuso-horário) |
+| O Início diz que um bandejão está aberto num feriado, ou fechado quando abriu | [Horários dos bandejões](#horários-dos-bandejões) |
 | O build falha com "Faltam EXPO_PUBLIC_SUPABASE_URL..." | [GitHub Pages e Actions](#github-pages-e-github-actions) (variáveis do repositório) |
 | O site publicado fica em branco, sem estilo ou com links quebrados | [GitHub Pages e Actions](#github-pages-e-github-actions) (`baseUrl`) |
 | Título ou descrição errados ao compartilhar um link, ou o teste "HTML estático" falha | [Expo e Expo Router](#expo-e-expo-router) (metadados) |
@@ -177,6 +178,19 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 37 datas no `.ics`. Ao acrescentar ou corrigir datas, atualize esses números.
 
 **Por onde começar:** `select track, min(starts_on), max(ends_on) from public.events group by track;` e `npx playwright test e2e/agenda.spec.ts`.
+
+### Horários dos bandejões
+
+**Do que depende:** de `public.restaurant_hours`, com os horários de dias letivos que vieram do site antigo (a conferir), e do "fechado" que a USP publica no cardápio (`menus.is_closed`). A conta de aberto ou fechado está em [src/lib/restaurants-now.ts](../src/lib/restaurants-now.ts), com a hora de São Paulo.
+
+**O que pode mudar e quebrar:**
+
+- **A USP muda um horário.** Nada avisa. Corrija a linha numa migração e o texto da página Bandejões do guia, que repete os horários.
+- **Feriado, férias ou greve.** A tabela só tem dias letivos. Almoço e jantar só aparecem abertos com o cardápio do dia publicado pela USP, e o café segue o almoço. Se a USP publicar o cardápio de um dia em que o bandejão não abre, sem marcá-lo como fechado, o Início mostra o bandejão aberto.
+- **A busca do cardápio falha.** Sem o cardápio de hoje, nenhum bandejão aparece aberto ("Sem cardápio publicado hoje"): ver [Fonte do cardápio da USP](#fonte-do-cardápio-da-usp).
+- **Fuso.** O dia da semana e a hora vêm de `Intl` com `America/Sao_Paulo`; ver [Datas e fuso horário](#datas-e-fuso-horário).
+
+**Por onde começar:** `select * from public.restaurant_hours order by restaurant_id, weekday, opens_at;` e `npx playwright test e2e/gremio.spec.ts -g início`.
 
 ### Trajetos dos circulares (GTFS)
 

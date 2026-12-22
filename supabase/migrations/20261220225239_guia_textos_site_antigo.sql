@@ -98,9 +98,9 @@ Os textos das tradições partem dos do [Politécnicos](https://www.politecnicos
 
 ('extensao', null, 4, 'Grupos de extensão',
  'Os grupos de extensão e coletivos da Poli: o que cada um faz, onde encontrá-los e a Feira de Extensão.',
- $md$Grupo de extensão é onde se aprende o que não está na grade: equipes que constroem carros e foguetes, ligas de mercado, projetos sociais, teatro e coletivos. Cada um tem o seu jeito de entrar. Os links levam ao site ou ao Instagram de cada grupo.
+ $md$Grupo de extensão é onde se aprende o que não está na grade: equipes que constroem carros e foguetes, ligas de mercado, projetos sociais, teatro e coletivos. Cada um tem o seu jeito de entrar.
 
-[A CONFERIR: lista de grupos, descrições e links, do site antigo, que os conferiu em outubro de 2026 na lista de grupos credenciados da Poli, nos sites dos grupos e no Jornal da USP]
+A lista dos grupos e coletivos, por área, com o site e as redes de cada um, está em [Grupos de extensão e coletivos](/guide/extension-groups).
 
 ## Feira de Extensão
 
@@ -108,74 +108,7 @@ Duas vezes por ano, o Grêmio reúne os grupos de extensão e os coletivos da Po
 
 [A CONFERIR: frequência da Feira e números de 2026]
 
-[A PREENCHER: data da próxima Feira.]
-
-## Equipes de competição
-
-Carros, aviões, foguetes, satélites, robôs, drones e barcos, projetados e construídos pelos alunos.
-
-- **Equipe Poli de Baja**: projeta, constrói e testa carros off-road para a competição Baja SAE. [Site](https://www.equipepoli.com.br/) · [Instagram](https://www.instagram.com/polibaja/)
-- **Equipe Poli Racing**: carros do tipo fórmula para a Fórmula SAE, do projeto à pista. [Instagram](https://www.instagram.com/equipepoliracing/)
-- **Keep Flying**: a equipe de aerodesign da Poli, com aviões radiocontrolados para a SAE AeroDesign. [Instagram](https://www.instagram.com/keepflyingpoliusp/)
-- **Projeto Jupiter**: foguetes projetados, construídos e lançados pelos alunos. [Site](https://www.projetojupiter.com/) · [Instagram](https://www.instagram.com/projetojupiter/)
-- **PoliSat**: CubeSats e outras soluções espaciais, da concepção da missão à eletrônica embarcada. [Instagram](https://www.instagram.com/polisat.usp/)
-- **ThundeRatz**: robótica de competição, com robôs que enfrentam outros robôs em torneios no Brasil e fora dele. [Site](https://thunderatz.org/) · [Instagram](https://www.instagram.com/thunderatz/)
-- **Skyrats**: drones autônomos para competições nacionais e internacionais, com alunos de vários institutos da USP. [Site](https://skyrats.com.br/) · [Instagram](https://www.instagram.com/skyrats_drones/)
-- **PoliMilhagem**: veículos elétricos de altíssima eficiência, para ir o mais longe possível com o mínimo de energia. [Instagram](https://www.instagram.com/polimilhagem/)
-- **Poli Náutico**: embarcações para competições universitárias. [Instagram](https://www.instagram.com/polinautico/)
-
-## Tecnologia e estudo
-
-Inteligência artificial, blockchain, saúde e os grupos PET.
-
-- **Turing USP**: inteligência artificial e ciência de dados, com projetos para hospitais, escolas e empresas. [Site](https://www.turingusp.com/) · [Instagram](https://www.instagram.com/turing.usp/)
-- **Polichain.xyz**: o grupo de estudos de blockchain, com hackathons e projetos internos e com parceiros. [Site](https://polichain.xyz/) · [Instagram](https://www.instagram.com/polichain.xyz/)
-- **ZIMA**: soluções médico-hospitalares para hospitais públicos. [Site](https://zimausp.org/) · [Instagram](https://www.instagram.com/zima.poliusp/)
-- **PET Mecânica**: ensino, pesquisa e extensão juntos, no programa PET. [Instagram](https://www.instagram.com/pet_mecanica/)
-- **PET Mecatrônica**: o grupo PET da Mecatrônica, com projetos, cursos e atividades para a graduação. [Site](https://www.petmecatronica.poli.usp.br/)
-- **Poli Cerevisiae**: estuda o mercado cervejeiro, com foco em inovação e em engenharia na prática. [Instagram](https://www.instagram.com/policerevisiae/)
-
-## Mercado e empreendedorismo
-
-Empresa júnior, ligas de finanças, negócios, consultoria e startups.
-
-- **Poli Júnior**: a empresa júnior da Poli, gerida pelos alunos. [Site](https://polijunior.com.br/) · [Instagram](https://www.instagram.com/polijuniorusp/)
-- **Poli Finance**: a liga de mercado financeiro da Poli, com eventos, treinamentos e competições. [Site](https://www.polifinance.com.br/) · [Instagram](https://www.instagram.com/poli_finance/)
-- **PoliQuant**: finanças quantitativas, com matemática, estatística e algoritmos aplicados ao mercado. [Site](https://poliquant.com.br/) · [Instagram](https://www.instagram.com/poli_quant/)
-- **GNPoli**: o Grupo de Negócios da Poli, com mercado financeiro, consultoria estratégica e empreendedorismo. [Instagram](https://www.instagram.com/gnpoliusp/)
-- **Poli Consulting Club**: treinamentos, casos e preparação para os processos seletivos de consultoria. [Site](https://www.policonsultingclub.com.br/) · [Instagram](https://www.instagram.com/poli_consultingclub/)
-- **LEPoli**: a Liga de Empreendedorismo da Poli, com eventos, contato com startups e a aceleradora LEPoli Ventures. [Site](https://www.poli.usp.br/noticias/grupos-de-extensao/liga-de-empreendedorismo-da-poli-lepoli/) · [Instagram](https://www.instagram.com/lepoliusp/)
-
-## Impacto social e educação
-
-Engenharia para quem precisa, cursinho e expedições pelo Brasil.
-
-- **Poli Social**: consultoria gratuita para ONGs e eventos com impacto social. [Site](https://www.grupopolisocial.com/) · [Instagram](https://www.instagram.com/grupopolisocial/)
-- **NEP, Núcleo de Engenharia Popular**: projetos feitos junto de quem vai usá-los, como um chatbot para UBS. [Site](https://www.poli.usp.br/noticias/nep-nucleo-de-engenharia-popular/)
-- **Cursinho Popular da Poli**: pré-vestibular sem mensalidade na Poli, organizado pelos alunos através do Grêmio. [Site](https://www.poli.usp.br/noticias/noticiasdapoliusp/cursinho-popular-da-poli-usp-ensino-de-qualidade-para-entrar-na-vida-academica/) · [Instagram](https://www.instagram.com/cursinhopoliusp/)
-- **Bandeira Científica**: expedições de saúde e engenharia pelo interior do Brasil. [Site](https://www.bandeiracientifica.com.br/) · [Instagram](https://www.instagram.com/bandeiracientifica/)
-- **Poli Cidadã**: o programa da Poli que apoia atividades de caráter social. [Site](https://www.poli.usp.br/cultura-e-extensao/poli-cidada-home/)
-
-## Cultura e internacional
-
-Teatro, canto a cappella e intercâmbio.
-
-- **GTP, Grupo de Teatro da Poli**: teatro na Poli desde os anos 1940, ligado ao Grêmio. As peças são abertas a toda a cidade, de graça. [Instagram](https://www.instagram.com/grupoteatropoli/)
-- **AcappoLLi**: estudantes da USP cantando a cappella, só com a voz. Fique de olho nas audições. [Instagram](https://www.instagram.com/acappolli/)
-- **iPoli**: o Escritório Politécnico Internacional, com intercâmbio, duplo diploma e apoio a quem vem de fora. [Site](https://www.ipoli.com.br/) · [Instagram](https://www.instagram.com/ipoliusp/)
-
-## Coletivos
-
-Acolhimento e representatividade.
-
-- **Poli Negra**: valorização, representatividade e permanência de estudantes negros na Poli. [Instagram](https://www.instagram.com/coletivopolinegra/)
-- **PoliPride**: diversidade e inclusão de pessoas LGBTQIA+ na Poli, com eventos, campanhas e acolhimento. [Instagram](https://www.instagram.com/coletivo.polipride/)
-- **PoliGen**: o Grupo de Estudos de Gênero da Poli, sobre gênero na engenharia e na universidade. [Instagram](https://www.instagram.com/a_poligen/)
-- **Politécnicas (R)existem**: pela presença das mulheres na engenharia, com rodas de conversa, mentorias e ações na Poli. [Instagram](https://www.instagram.com/politecnicas.r.existem/)
-
-## Seu grupo não está aqui?
-
-Fale com o Grêmio pelo [Contato](/guide/contato) para incluir o seu grupo ou corrigir uma informação.$md$),
+[A PREENCHER: data da próxima Feira.]$md$),
 
 ('minerva', null, 5, 'Minerva',
  'As grandes palestras do ano organizadas pelo Grêmio Politécnico: as Aulas Magnas e as palestras com os grupos de extensão.',

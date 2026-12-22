@@ -5,6 +5,7 @@ import { Markdown } from '@/components/markdown';
 import { PageHead, pageMetadata } from '@/components/page-head';
 import { guideItems, PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
+import { ServicesMap } from '@/components/services-map';
 import { ThemedText } from '@/components/themed-text';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, findPage, readCachedPages, type ContentPage } from '@/lib/pages';
@@ -78,6 +79,8 @@ export default function GuidePageScreen() {
               Sem conexão: mostrando a versão salva neste aparelho.
             </ThemedText>
           )}
+          {/* A página de serviços ganha o mapa de onde eles ficam; o texto continua no banco. */}
+          {page.slug === 'servicos' && <ServicesMap />}
           <Markdown source={page.body} />
           <PageList items={guideItems(childrenOf(pages, page.slug))} />
           <ThemedText type="small" themeColor="textSecondary">
