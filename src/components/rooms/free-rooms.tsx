@@ -11,9 +11,9 @@ import { formatTime, roomsByBuilding, statusLabel, type Room } from '@/lib/timet
 // Salas livres agora, por prédio. "Livre" quer dizer sem aula, prova, reunião ou evento
 // registrado no USPolis.
 //
-// O mapa de salas livres entra aqui, acima da lista, quando existir o componente do mapa do
-// campus (frente Mapa e circulares): cada prédio no mapa com o número de salas livres, e o toque
-// no prédio filtrando a lista abaixo.
+// O mapa de salas livres entra aqui, acima da lista, com o CampusMap (src/components/campus-map.tsx):
+// um marcador por prédio com o número de salas livres, na posição de src/lib/poli-buildings.ts, e o
+// toque no prédio filtrando a lista abaixo. Falta casar os nomes de prédio do USPolis com os de lá.
 
 const uspolisUrl = 'https://www.uspolis.com.br/public/allocations';
 
