@@ -63,3 +63,44 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+// Cores do mapa do campus (src/components/campus-map.tsx), no tema claro e no escuro.
+export const MapColors = {
+  light: {
+    background: '#F0F0F3',
+    campus: '#E3EBDD',
+    water: '#B9D3E8',
+    majorRoad: '#FFFFFF',
+    street: '#FFFFFF',
+    footpath: '#C9CBD1',
+    building: '#D3D4DA',
+    poliBuilding: '#8E9BB5',
+    markerStroke: '#FFFFFF',
+    label: '#000000',
+  },
+  dark: {
+    background: '#18191B',
+    campus: '#1F2620',
+    water: '#1C3347',
+    majorRoad: '#4A4D52',
+    street: '#3A3D42',
+    footpath: '#2E3135',
+    building: '#34373C',
+    poliBuilding: '#5B6A86',
+    markerStroke: '#000000',
+    label: '#FFFFFF',
+  },
+} as const;
+
+// Cores que distinguem linhas no mapa (como as de ônibus), na ordem de uso. Legíveis nos dois temas.
+export const LineColors = [
+  '#D1495B',
+  '#00798C',
+  '#7B2CBF',
+  '#C77D00',
+  '#2E7D32',
+  '#3C6EB4',
+  '#8D6E63',
+  '#AD1457',
+  '#607D8B',
+] as const;
