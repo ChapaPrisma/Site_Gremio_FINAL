@@ -2,6 +2,13 @@
 
 O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
 
+## 2026-12-21
+
+- Branch de migração: Início mostra os bandejões abertos agora, as próximas datas e os avisos; no Guia, grupos de extensão (33), projetos e parcerias, Transparência, demandas por e-mail e mapa de problemas, por enquanto só para leitura (#34)
+- Branch de migração: Manual do bixo em 8 passos, com o que já foi visto guardado só no aparelho, "Onde fica cada engenharia" no mapa do campus e uma página para cada curso; os textos dos cursos ainda não estão publicados (#33)
+- Branch de migração: Circulares, com as 9 linhas no mapa do campus feito a partir do OpenStreetMap, e a posição dos ônibus ao vivo assim que a chave da SPTrans for cadastrada (#32)
+- Regras de LGPD para o projeto (docs/lgpd.md) e seção Dados pessoais no template de PR
+
 ## 2026-12-20
 
 - Branch de migração do site antigo: a tela do Fuja, com as 16 matérias, cada prova, bloco e guia, e o PDF só baixado ao tocar; material novo aparece sem atualizar o app (#31)
