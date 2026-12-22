@@ -31,6 +31,8 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Uma página do guia some, ou o build falha ao gerar as páginas do guia | [Páginas de conteúdo](#páginas-de-conteúdo) |
 | Um PDF do Fuja abre com erro, ou um material novo não aparece na tela | [Catálogo do Fuja](#catálogo-do-fuja) |
 | Um link ou uma formatação num texto do guia aparece como texto puro | [Páginas de conteúdo](#páginas-de-conteúdo) (Markdown fora do aceito) |
+| Salas e grade diz que não conseguiu carregar, ou "O USPolis não responde desde..." | [USPolis e JupiterWeb](#uspolis-e-jupiterweb) |
+| O montador ou "Onde é a minha aula" dizem que as turmas ainda não chegaram, ou mostram o semestre passado | [USPolis e JupiterWeb](#uspolis-e-jupiterweb) (JupiterWeb entre semestres ou Edge Function parada) |
 | O Supabase CLI tenta recriar tabelas que já existem | [Plataforma Supabase](#plataforma-supabase) (nomes das migrações) |
 
 ## Por peça
@@ -173,6 +175,42 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 37 datas no `.ics`. Ao acrescentar ou corrigir datas, atualize esses números.
 
 **Por onde começar:** `select track, min(starts_on), max(ends_on) from public.events group by track;` e `npx playwright test e2e/agenda.spec.ts`.
+
+### USPolis e JupiterWeb
+
+**Do que depende:** de duas fontes da USP sem contrato de uso, que podem mudar sem aviso.
+
+- **USPolis** (`https://www.uspolis.com.br/api/`), o sistema de alocação de salas da Poli: lista de salas (`classrooms/full/`) e ocupações dos próximos 14 dias (`allocations/events`). Quem busca é `private.sync_rooms()`, pelo agendamento `sync-rooms` (no minuto 15 de cada hora, das 6h às 23h de São Paulo), com a extensão `http`. Os dados vão para `public.rooms`, `public.room_occupations` e `public.class_rooms`.
+- **JupiterWeb** (`https://uspdigital.usp.br/jupiterweb/`): turmas do semestre de cada disciplina da Poli (horários, vagas, teórica e prática). Quem busca é a Edge Function `sync-class-sections`, chamada pelo agendamento `sync-class-sections` (a cada 15 minutos, das 3h às 5h59 de São Paulo). Cada rodada lê 30 disciplinas, com 1,5 segundo entre pedidos, e cada disciplina é lida de novo a cada 3 dias. Os dados vão para `public.class_sections`.
+
+As duas migrações estão em `*_create_rooms.sql` e `*_schedule_rooms_sync.sql`; o código da função, em [supabase/functions/sync-class-sections/](../supabase/functions/sync-class-sections/).
+
+**O que pode mudar e quebrar:**
+
+- **USPolis fora do ar ou lento.** O pedido espera até 60 segundos. Com erro, nada é apagado: a tela continua com a última cópia e mostra "O USPolis não responde desde ..." quando ela tem mais de 3 horas.
+- **Formato novo no USPolis.** Nomes de campo (`building`, `name`, `capacity`, `week_day`, `start_time`, `end_time`, `rrule`...) ou a regra de que `week_day` 0 é segunda-feira. Uma resposta vazia ou que não seja uma lista faz a busca parar com erro, sem apagar nada. Um campo renomeado passa sem erro e pode deixar as salas sem ocupação (todas "livres"): confira a tela depois de qualquer aviso de mudança do USPolis.
+- **Prédios novos ou renomeados.** Salas fora da lista de prédios da Poli em `private.save_rooms()` só aparecem quando têm ocupação da Poli. Um prédio renomeado no USPolis some da tela até a lista ser corrigida numa migração.
+- **JupiterWeb fora do ar.** Um erro 5xx ou tempo esgotado encerra a rodada; as disciplinas que faltaram voltam para a fila e são lidas na rodada seguinte.
+- **Entre semestres.** O JupiterWeb tira as turmas do semestre que acabou antes de publicar as do próximo. Enquanto nenhuma disciplina tiver turma, as turmas do último semestre publicado ficam guardadas, e a tela mostra o semestre delas. Quando as do semestre novo saem, as disciplinas sem oferecimento perdem as turmas antigas.
+- **HTML novo no JupiterWeb.** A leitura ([parse.ts](../supabase/functions/sync-class-sections/parse.ts)) depende dos rótulos "Código da Turma", "Tipo da Turma", "Horário", "Vagas" e da ordem das colunas. Uma mudança faz as turmas virem vazias: a rodada registra "0 disciplinas com turmas" e nada é apagado.
+- **Bloqueio pela USP.** As duas fontes podem passar a recusar os servidores do Supabase (HTTP 403 ou 429). O ritmo já é baixo (uma busca por hora no USPolis, um pedido a cada 1,5 segundo no JupiterWeb, só de madrugada). Se acontecer, diminua ainda mais e não insista.
+- **Edge Function parada ou apagada.** O agendamento continua chamando e registra o HTTP em `private.class_section_sync_log`. A função precisa ser publicada com `verify_jwt` desligado: com ele ligado, todas as chamadas recebem 401.
+- **Rodada cortada.** A Edge Function tem limite de tempo. Se ele mudar e cortar a rodada no meio, o registro fica parado em "rodada iniciada", e as disciplinas reservadas que não foram lidas só voltam a ser lidas 3 dias depois (o que já foi gravado fica). Se isso se repetir, diminua o lote (`batchSize` em `index.ts`).
+
+**Como aparece:** `public.source_checks` com `checked_at` parado (a tela usa essa data), e `ok = false` com o erro em `detail` em `private.room_sync_log` ou `private.class_section_sync_log`.
+
+**Por onde começar:**
+
+```sql
+select * from private.room_sync_log order by id desc limit 8;
+select * from private.class_section_sync_log order by id desc limit 8;
+select * from public.source_checks;
+select status, start_time, return_message from cron.job_run_details
+  where jobid in (select jobid from cron.job where jobname in ('sync-rooms', 'sync-class-sections'))
+  order by start_time desc limit 8;
+```
+
+Depois, `npx playwright test e2e/rooms.spec.ts`. O teste de leitura do JupiterWeb usa um HTML de exemplo: se o JupiterWeb mudar, salve uma página nova, ajuste `parse.ts` e o exemplo do teste juntos.
 
 ### Expo e Expo Router
 
