@@ -314,7 +314,7 @@ Os registros da função ficam no painel, em *Edge Functions > bus-positions > L
 
 **De onde vem:** do site antigo (`assets/js/dados/extensoes.js`), que conferiu os grupos em outubro de 2026 na lista de grupos credenciados da Poli, nos sites dos grupos e no Jornal da USP. A tela mostra `[A CONFERIR]`. As logos não vieram (direitos e identidade visual em aberto).
 
-**Por onde passa:** `public.extension_groups`, uma linha por grupo. Site e app leem a tabela inteira ([src/lib/extension-groups.ts](../src/lib/extension-groups.ts)), agrupam por área em ordem alfabética e guardam uma cópia no aparelho.
+**Por onde passa:** `public.extension_groups`, uma linha por grupo. Site e app leem a tabela inteira ([src/lib/extension-groups.ts](../src/lib/extension-groups.ts)), agrupam por área (na ordem do site antigo, `areaOrder`; os grupos de cada área em ordem alfabética) e guardam uma cópia no aparelho.
 
 | Coluna | O que guarda |
 |---|---|
@@ -353,7 +353,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 ## Transparência
 
-**O que é:** as receitas e despesas do Grêmio, uma por linha. A tela **Transparência** (`/guide/transparency`) mostra o saldo, o mês a mês e o extrato, e reserva um lugar para a dívida do Grêmio, ainda sem valor.
+**O que é:** as receitas e despesas do Grêmio, uma por linha. A tela **Transparência** (`/guide/transparency`) mostra o saldo, o mês a mês e o extrato.
 
 **Por onde passa:** `public.ledger_entries`. Site e app leem a tabela inteira ([src/lib/ledger.ts](../src/lib/ledger.ts)) e guardam uma cópia no aparelho. Saldo, totais e mês a mês são calculados no aparelho, em centavos inteiros; o banco não guarda totais.
 
@@ -366,8 +366,6 @@ select area, count(*) from public.extension_groups group by area order by area;
 | `description` | O que foi, em até 200 caracteres. **Nunca o nome de uma pessoa física** |
 
 **Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. A tabela começa vazia. Depois do login, quem lança é a diretoria do Grêmio; quem lançou cada linha vai para um registro interno (schema `private`), não para uma coluna pública.
-
-**A dívida:** o valor ainda vai ser confirmado com o usuário e não está no banco. Quando estiver, os pagamentos entram como despesa da categoria `Dívida`, e a tela soma "pagos até agora".
 
 **Frágil ou pendente:** falta definir a data de início das contas e o saldo que o Grêmio tinha nesse dia (a tela mostra `[A PREENCHER]`); sem isso, o saldo é só a soma do que foi publicado. Comprovantes ficaram de fora, porque podem ter CPF e endereço. A venda da loja não entra aqui por enquanto (depende do login e da loja).
 
@@ -400,7 +398,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 **Por onde passa:**
 
-- **Bandejões agora:** uma busca em `restaurants` com `restaurant_hours` e o cardápio de hoje em `menus` ([src/lib/restaurants-now.ts](../src/lib/restaurants-now.ts)). O aparelho decide, com a hora de São Paulo, quem está aberto e qual refeição vem a seguir. Uma refeição que a USP marcou como fechada (`menus.is_closed`) conta como fechada, mesmo no horário.
+- **Bandejões agora:** uma busca em `restaurants` com `restaurant_hours` e o cardápio de hoje em `menus` ([src/lib/restaurants-now.ts](../src/lib/restaurants-now.ts)). O aparelho decide, com a hora de São Paulo, quem está aberto e qual refeição vem a seguir. Almoço e jantar só contam como abertos se a USP publicou o cardápio deles para hoje e não os marcou como fechados (`menus.is_closed`); sem cardápio, a tela diz "Sem cardápio publicado hoje". O café da manhã, que não tem cardápio, segue o almoço do mesmo dia. Restaurante sem horário cadastrado aparece como "Horário não cadastrado". Na virada do dia, a seção busca de novo o cardápio.
 - **Próximas datas:** as mesmas datas da [Agenda](#agenda).
 - **Avisos:** `public.notices` ([src/lib/notices.ts](../src/lib/notices.ts)). A tela esconde os vencidos.
 
@@ -411,7 +409,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 Qualquer pessoa lê as duas.
 
-**Frágil ou pendente:** os horários também estão em texto na página Bandejões do guia; mudou um, mude o outro. Feriados e férias só aparecem se a USP marcar o cardápio como fechado; o café da manhã não tem cardápio, então nesses dias o Central pode aparecer aberto no café.
+**Frágil ou pendente:** os horários também estão em texto na página Bandejões do guia; mudou um, mude o outro. Se a USP publicar o cardápio de um dia em que o bandejão não abre, sem marcá-lo como fechado, a tela mostra o bandejão aberto.
 
 **Migrações:** `20261221184521_create_notices` e `20261221184523_create_restaurant_hours`.
 

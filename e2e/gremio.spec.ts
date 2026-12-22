@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { demandMailto, missingFields } from '../src/lib/demands';
+import { demandMailto, maxTextLength, missingFields } from '../src/lib/demands';
 
 // Grêmio e Início: grupos de extensão, serviços no mapa, projetos, Transparência, demandas, mapa de
 // problemas e o resumo do Início. As tabelas novas começam vazias (projetos, contas, problemas,
@@ -33,6 +33,12 @@ test.describe('demandas: e-mail montado', () => {
     expect(params.get('body')).toContain('Tipo: Proposta\nAssunto: Esportes\n\nTexto de teste.');
   });
 
+  test('o texto vai no máximo com o limite de caracteres', () => {
+    const url = demandMailto('teste@example.com', { ...demand, text: 'ã'.repeat(5000) });
+    const body = new URLSearchParams(url.split('?')[1]).get('body') ?? '';
+    expect(body.split('ã').length - 1).toBe(maxTextLength);
+  });
+
   test('título e texto são obrigatórios', () => {
     expect(missingFields({ ...demand, title: ' ', text: '' })).toEqual(['title', 'text']);
     expect(missingFields(demand)).toEqual([]);
@@ -52,9 +58,9 @@ test('grupos de extensão: por área, com links, e sem internet mostra a cópia'
     'href',
     'https://www.instagram.com/projetojupiter/',
   );
-  // Áreas em ordem alfabética.
+  // Áreas na ordem do site antigo.
   const areas = await page.getByRole('heading', { level: 2 }).allTextContents();
-  expect(areas.slice(0, 2)).toEqual(['Coletivos', 'Cultura e internacional']);
+  expect(areas.slice(0, 2)).toEqual(['Equipes de competição', 'Tecnologia e estudo']);
 
   await context.route('**/rest/v1/**', (route) => route.abort());
   await page.reload();
@@ -117,12 +123,31 @@ test('projetos: mostra prazo, situação e atualizações', async ({ page }) => 
   await expect(page.getByText('01/02/2026:')).toBeVisible();
 });
 
-test('transparência: vazia, com o lugar da dívida e sem valor', async ({ page }) => {
+test('projetos: concluído não mostra quanto do prazo passou', async ({ page }) => {
+  await mockTable(page, 'projects', [
+    {
+      id: 2,
+      partner_kind: 'extension_group',
+      partner_name: null,
+      title: 'Projeto concluído de teste',
+      description: 'Descrição de teste.',
+      starts_on: '2026-01-01',
+      expected_end_on: '2036-12-31',
+      status: 'done',
+      project_updates: [],
+    },
+  ]);
+  await page.goto('guide/projects');
+  await expect(page.getByText('Concluído', { exact: true })).toBeVisible();
+  await expect(page.getByText(/do prazo já passou/)).toHaveCount(0);
+});
+
+test('transparência: vazia, sem nenhum valor e sem a dívida', async ({ page }) => {
   await page.goto('guide/transparency');
   await expect(page.getByText('Nenhum lançamento foi publicado ainda.')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Dívida do Grêmio' })).toBeVisible();
-  await expect(page.getByText('[A PREENCHER: valor da dívida do Grêmio')).toBeVisible();
   await expect(page.getByText(/R\$/)).toHaveCount(0);
+  // A dívida vai ser perguntada ao usuário: a tela não fala dela.
+  await expect(page.getByText(/dívida/i)).toHaveCount(0);
 });
 
 test('transparência: saldo, mês a mês e extrato a partir dos lançamentos', async ({ page }) => {
@@ -148,7 +173,7 @@ test('transparência: saldo, mês a mês e extrato a partir dos lançamentos', a
       occurred_on: '2027-02-05',
       kind: 'expense',
       amount: '50',
-      category: 'Dívida',
+      category: 'Estrutura e manutenção',
       description: 'Pagamento de teste',
     },
   ]);
@@ -157,7 +182,6 @@ test('transparência: saldo, mês a mês e extrato a partir dos lançamentos', a
   await expect(page.getByText('Saldo: R$ 49,90')).toBeVisible();
   await expect(page.getByText('Janeiro de 2027')).toBeVisible();
   await expect(page.getByText(/Saldo no fim do mês R\$\s99,90/)).toBeVisible();
-  await expect(page.getByText('Pagos até agora: R$ 50,00.', { exact: false })).toBeVisible();
   // O extrato começa pelo mais novo.
   const items = page.getByRole('listitem').filter({ hasText: 'Saldo depois' });
   await expect(items.first()).toContainText('Pagamento de teste');
@@ -174,6 +198,14 @@ test('demandas: avisa que não é anônimo e não envia sem o e-mail do Grêmio'
     page.getByText('[A PREENCHER: e-mail do Grêmio para demandas]', { exact: false }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Abrir no meu e-mail' })).toBeDisabled();
+  await expect(
+    page.getByText('Quem lê a mensagem é a diretoria do Grêmio.', { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('[A PREENCHER: por quanto tempo o Grêmio guarda os e-mails de demandas]'),
+  ).toBeVisible();
+  await page.getByLabel('Conte com detalhes').fill('Texto de teste');
+  await expect(page.getByText('14 de 1500 caracteres')).toBeVisible();
   // Escolher o tipo troca a seleção.
   await page.getByRole('radio', { name: 'Denúncia' }).click();
   await expect(page.getByRole('radio', { name: 'Denúncia' })).toHaveAttribute(
@@ -216,10 +248,14 @@ test.describe('início', () => {
       id: 6,
       name: 'Central',
       restaurant_hours: [
+        { weekday: 1, meal: 'breakfast', opens_at: '07:00:00', closes_at: '08:30:00' },
         { weekday: 1, meal: 'lunch', opens_at: '11:00:00', closes_at: '14:00:00' },
         { weekday: 1, meal: 'dinner', opens_at: '17:30:00', closes_at: '19:45:00' },
       ],
-      menus: [{ date: '2027-03-01', meal: 'lunch', items: ['Prato de teste'], is_closed: false }],
+      menus: [
+        { date: '2027-03-01', meal: 'lunch', items: ['Prato de teste'], is_closed: false },
+        { date: '2027-03-01', meal: 'dinner', items: ['Jantar de teste'], is_closed: false },
+      ],
     },
     {
       id: 7,
@@ -247,6 +283,49 @@ test.describe('início', () => {
     await mockTable(page, 'restaurants', restaurants);
     await page.goto('');
     await expect(page.getByText('Central: Abre às 17h30 (jantar)')).toBeVisible();
+  });
+
+  test('café da manhã segue o almoço do dia', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-03-01T07:30:00-03:00'));
+    await mockTable(page, 'restaurants', restaurants);
+    await page.goto('');
+    await expect(page.getByText('Central: Café da manhã até 8h30')).toBeVisible();
+  });
+
+  test('com o almoço fechado pela USP, o café também fica fechado', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-03-01T07:30:00-03:00'));
+    await mockTable(page, 'restaurants', [
+      {
+        ...restaurants[0],
+        menus: [
+          { date: '2027-03-01', meal: 'lunch', items: [], is_closed: true },
+          { date: '2027-03-01', meal: 'dinner', items: [], is_closed: true },
+        ],
+      },
+    ]);
+    await page.goto('');
+    await expect(page.getByText('Central: Fechado hoje, segundo a USP')).toBeVisible();
+  });
+
+  test('sem cardápio publicado hoje, nada aparece aberto', async ({ page }) => {
+    // Como no recesso de fim de ano: há horário, mas a USP não publicou cardápio para o dia.
+    await page.clock.setFixedTime(new Date('2027-03-01T12:00:00-03:00'));
+    await mockTable(page, 'restaurants', [
+      { ...restaurants[0], menus: [] },
+      { id: 8, name: 'Física', restaurant_hours: [], menus: [] },
+    ]);
+    await page.goto('');
+    await expect(page.getByText('Central: Sem cardápio publicado hoje')).toBeVisible();
+    await expect(page.getByText('Física: Horário não cadastrado')).toBeVisible();
+  });
+
+  test('cardápio só do almoço: o jantar sem cardápio não aparece como próximo', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2027-03-01T15:00:00-03:00'));
+    await mockTable(page, 'restaurants', [{ ...restaurants[0], menus: [restaurants[0].menus[0]] }]);
+    await page.goto('');
+    await expect(page.getByText('Central: Fechado por hoje')).toBeVisible();
   });
 
   test('próximas datas da Agenda, avisos válidos e atalhos', async ({ page }) => {

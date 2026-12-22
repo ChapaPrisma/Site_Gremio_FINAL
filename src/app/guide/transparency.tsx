@@ -4,7 +4,6 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { monthLabel } from '@/lib/calendar';
@@ -18,7 +17,7 @@ import {
 
 // Tela provisória: saldo, mês a mês e extrato das contas do Grêmio. Os lançamentos vêm de
 // public.ledger_entries; as contas são feitas em src/lib/ledger.ts. Só leitura: a diretoria vai
-// lançar depois que o site tiver contas.
+// lançar depois que o site tiver login.
 
 const page: PageInfo = {
   title: 'Transparência',
@@ -31,10 +30,6 @@ export const generateMetadata = () => pageMetadata(page);
 export default function TransparencyScreen() {
   const state = useCachedData(fetchLedgerEntries, readCachedLedgerEntries);
   const summary = state.status === 'ready' ? summarize(state.data) : null;
-  const debtPaid =
-    summary?.lines
-      .filter((line) => line.kind === 'expense' && line.category === 'Dívida')
-      .reduce((total, line) => total + Math.round(line.amount * 100), 0) ?? 0;
 
   return (
     <Screen>
@@ -66,7 +61,7 @@ export default function TransparencyScreen() {
       {summary && summary.lines.length === 0 && (
         <ThemedText>
           Nenhum lançamento foi publicado ainda. A diretoria do Grêmio vai lançar pelo próprio site
-          quando ele tiver contas.
+          quando ele tiver login.
         </ThemedText>
       )}
 
@@ -129,17 +124,6 @@ export default function TransparencyScreen() {
         </>
       )}
 
-      <ThemedView type="backgroundElement" style={styles.box}>
-        <ThemedText type="subtitle" role="heading" aria-level={2}>
-          Dívida do Grêmio
-        </ThemedText>
-        <ThemedText>[A PREENCHER: valor da dívida do Grêmio e de onde vem esse número]</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Os pagamentos da dívida entram no extrato na categoria Dívida.
-          {debtPaid > 0 ? ` Pagos até agora: ${formatMoney(debtPaid / 100)}.` : ''}
-        </ThemedText>
-      </ThemedView>
-
       <ThemedText>
         Viu algo estranho nas contas? Pergunte pelo{' '}
         <Link href="/guide/demands">
@@ -183,10 +167,5 @@ const styles = StyleSheet.create({
   },
   item: {
     gap: Spacing.half,
-  },
-  box: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-    gap: Spacing.two,
   },
 });

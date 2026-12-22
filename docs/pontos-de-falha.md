@@ -185,7 +185,8 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 **O que pode mudar e quebrar:**
 
 - **A USP muda um horário.** Nada avisa. Corrija a linha numa migração e o texto da página Bandejões do guia, que repete os horários.
-- **Feriado, férias ou greve.** A tabela só tem dias letivos. Se a USP não marcar o cardápio como fechado, o Início mostra o bandejão aberto. O café da manhã do Central não tem cardápio, então ele nunca aparece fechado pela USP.
+- **Feriado, férias ou greve.** A tabela só tem dias letivos. Almoço e jantar só aparecem abertos com o cardápio do dia publicado pela USP, e o café segue o almoço. Se a USP publicar o cardápio de um dia em que o bandejão não abre, sem marcá-lo como fechado, o Início mostra o bandejão aberto.
+- **A busca do cardápio falha.** Sem o cardápio de hoje, nenhum bandejão aparece aberto ("Sem cardápio publicado hoje"): ver [Fonte do cardápio da USP](#fonte-do-cardápio-da-usp).
 - **Fuso.** O dia da semana e a hora vêm de `Intl` com `America/Sao_Paulo`; ver [Datas e fuso horário](#datas-e-fuso-horário).
 
 **Por onde começar:** `select * from public.restaurant_hours order by restaurant_id, weekday, opens_at;` e `npx playwright test e2e/gremio.spec.ts -g início`.
