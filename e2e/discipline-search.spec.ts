@@ -73,6 +73,10 @@ const nicknameCases: [string, string][] = [
   ['mecflu', 'fluidos'],
   ['termo', 'termodinamica'],
   ['eletromag', 'eletromagnet'],
+  // Apelido escrito separado. O site antigo só juntava as palavras quando a primeira, sozinha,
+  // não era apelido; aqui, junta sempre que o texto inteiro, sem espaços, é um apelido.
+  ['mec flu', 'fluidos'],
+  ['res mat', 'resistencia'],
 ];
 
 for (const [query, term] of nicknameCases) {
