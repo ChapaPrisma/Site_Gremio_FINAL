@@ -2,16 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { parseSections } from '../supabase/functions/sync-class-sections/parse';
 import {
-  availablePeriods,
   clashes,
   combine,
-  fitsStudent,
   groupBySchedule,
   incompatiblePairs,
+  openToPoli,
   optionsOf,
   periodOf,
-  requiredEc3,
-  reservedForCourse,
   scores,
   type BuilderSection,
   type BuilderSubject,
@@ -22,10 +19,12 @@ import {
   buildTimetableIcs,
   decodeTimetable,
   encodeTimetable,
+  periodsOf,
   roomsByBuilding,
   roomStatus,
   searchSubjects,
   statusLabel,
+  syncMinutesBetween,
   timetableBlocks,
   type Occupation,
   type Room,
@@ -108,79 +107,29 @@ test.describe('montador: regras', () => {
     expect(value.days).toBe(2);
   });
 
-  test('grupos de vagas: curso e currículo', () => {
-    const civilEc3 = ['Obrigatória: EP - Engenharia Civil - EC-3'];
-    const civilDcn = ['Obrigatória: EP - Engenharia Civil (EC-DCN)'];
-    const unitEc3 = ['Obrigatória: EP - para toda a Unidade - só EC-3'];
-    // Vaga EC-3 só para veterano; EC-DCN só para quem entrou depois.
-    expect(fitsStudent(civilEc3, { course: 'civil', curriculum: 'ec3' })).toBe(true);
-    expect(fitsStudent(civilEc3, { course: 'civil', curriculum: 'dcn' })).toBe(false);
-    expect(fitsStudent(civilDcn, { course: 'civil', curriculum: 'dcn' })).toBe(true);
-    expect(fitsStudent(civilDcn, { course: 'civil', curriculum: 'ec3' })).toBe(false);
-    // Vaga de outro curso não serve.
-    expect(fitsStudent(civilEc3, { course: 'eletrica', curriculum: 'ec3' })).toBe(false);
-    expect(fitsStudent(unitEc3, { course: 'eletrica', curriculum: 'ec3' })).toBe(true);
-    expect(fitsStudent(unitEc3, { course: 'eletrica', curriculum: 'dcn' })).toBe(false);
-    // Turma só do Instituto de Química não serve para Engenharia Química.
-    expect(fitsStudent(['Obrigatória: IQ - para toda a Unidade'], { course: 'quimica' })).toBe(
-      false,
-    );
+  test('grupos de vagas: turma aberta à Poli', () => {
+    expect(openToPoli(['Obrigatória: EP - Engenharia Civil - EC-3'])).toBe(true);
+    // Sem detalhe de vagas, a turma fica; turma só com vaga livre também.
+    expect(openToPoli([])).toBe(true);
+    expect(openToPoli(['Optativa Livre: Qualquer Unidade da USP'])).toBe(true);
+    // Reservada a outra unidade sai, mesmo com vaga livre.
+    expect(openToPoli(['Obrigatória: IQ - para toda a Unidade'])).toBe(false);
     expect(
-      fitsStudent(['Obrigatória: EP - Engenharia Metalúrgica - EC-3'], {
-        course: 'materiais-metalurgica-nuclear',
-        curriculum: 'ec3',
-      }),
-    ).toBe(true);
-    expect(
-      fitsStudent(['Obrigatória: EP - Engenharia de Petróleo - EC 3'], {
-        course: 'minas-petroleo',
-        curriculum: 'ec3',
-      }),
-    ).toBe(true);
-    // Mecânica não conta para Mecatrônica.
-    expect(
-      fitsStudent(['Obrigatória: EP - Engenharia Mecânica (EC-DCN)'], {
-        course: 'mecatronica',
-        curriculum: 'dcn',
-      }),
+      openToPoli([
+        'Obrigatória: FEA - Bacharelado em Atuária',
+        'Optativa Livre: Qualquer Unidade da USP',
+      ]),
     ).toBe(false);
-    // Sem detalhe de vagas, a turma fica; turma da Poli só com vaga livre também.
-    expect(fitsStudent([], { course: 'civil' })).toBe(true);
-    expect(
-      fitsStudent(['Optativa Livre: Qualquer Unidade da USP'], {
-        course: 'naval',
-        curriculum: 'dcn',
-      }),
-    ).toBe(true);
-    // Turma reservada à FEA sai, mesmo com vaga livre.
-    expect(
-      fitsStudent(
-        ['Obrigatória: FEA - Bacharelado em Atuária', 'Optativa Livre: Qualquer Unidade da USP'],
-        {
-          course: 'eletrica',
-        },
-      ),
-    ).toBe(false);
-    expect(reservedForCourse(civilEc3, { course: 'civil' })).toBe(true);
-    expect(reservedForCourse(civilEc3, { course: 'civil', curriculum: 'dcn' })).toBe(false);
-    expect(
-      requiredEc3(
-        [
-          { subjectCode: 'PEF0001', groups: civilEc3 },
-          { subjectCode: 'PEF0002', groups: civilDcn },
-        ],
-        'civil',
-      ),
-    ).toEqual(['PEF0001']);
   });
 
   test('semestre letivo pelo código da turma', () => {
     expect(periodOf('2026210')?.key).toBe('2026.2');
     expect(periodOf('2026301')?.key).toBe('2026.2');
     expect(periodOf('2027101')?.key).toBe('2027.1');
-    expect(availablePeriods(['2026201', '2027101', '2026301']).map((period) => period.key)).toEqual(
-      ['2026.2', '2027.1'],
-    );
+    expect(periodsOf(['2026201', '2027101', '2026301']).map((period) => period.key)).toEqual([
+      '2026.2',
+      '2027.1',
+    ]);
   });
 });
 
@@ -304,15 +253,21 @@ test('salas: estado num horário, com ocupações encadeadas', () => {
 const sectionRow = (partial: Partial<SectionRow>): SectionRow => ({
   subjectCode: 'AAA0001',
   code: '2027101',
-  subjectName: 'Disciplina de Teste',
   kind: 'Teórica',
   theoryCode: null,
   schedule: [[0, 560, 660]],
   seats: 40,
   enrolled: 10,
   seatGroups: [],
+  startsOn: null,
+  endsOn: null,
   ...partial,
 });
+
+const names = new Map([
+  ['AAA0001', 'Disciplina de Teste'],
+  ['BBB0002', 'Cálculo de Teste'],
+]);
 
 test('turmas: JupiterWeb com a sala do USPolis, só do semestre escolhido', () => {
   const subjects = buildSubjects(
@@ -324,7 +279,7 @@ test('turmas: JupiterWeb com a sala do USPolis, só do semestre escolhido', () =
         ],
       }),
       sectionRow({ code: '2026201' }),
-      sectionRow({ subjectCode: 'BBB0002', subjectName: 'Cálculo de Teste' }),
+      sectionRow({ subjectCode: 'BBB0002' }),
     ],
     [
       {
@@ -347,9 +302,11 @@ test('turmas: JupiterWeb com a sala do USPolis, só do semestre escolhido', () =
         roomId: null,
       },
     ],
+    names,
     '2027.1',
   );
   const first = subjects.get('AAA0001')!;
+  expect(first.name).toBe('Disciplina de Teste');
   expect(first.sections.map((item) => item.code)).toEqual(['2027101']);
   expect(first.sections[0].meetings).toEqual([
     { day: 0, start: 560, end: 660, roomId: 1 },
@@ -381,7 +338,7 @@ test('minha grade: o link leva a grade e recusa o que não é turma', () => {
 });
 
 test('minha grade: .ics com aulas semanais a partir da primeira ocorrência', () => {
-  const subjects = buildSubjects([sectionRow({ schedule: [[2, 560, 660]] })], [], null);
+  const subjects = buildSubjects([sectionRow({ schedule: [[2, 560, 660]] })], [], names, null);
   const { blocks } = timetableBlocks(['AAA0001|2027101'], subjects);
   // 21/12/2026 é uma segunda: a aula de quarta começa em 23/12.
   const ics = buildTimetableIcs(
@@ -393,11 +350,47 @@ test('minha grade: .ics com aulas semanais a partir da primeira ocorrência', ()
   expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   expect(ics).toContain('DTSTART;TZID=America/Sao_Paulo:20261223T092000');
   expect(ics).toContain('DTEND;TZID=America/Sao_Paulo:20261223T110000');
-  expect(ics).toContain('RRULE:FREQ=WEEKLY');
+  // Sem data de fim no JupiterWeb, a série não tem fim.
+  expect(ics).toContain('RRULE:FREQ=WEEKLY\r\n');
   expect(ics).toContain('LOCATION:Sala a definir');
   for (const line of ics.split('\r\n')) {
     expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
   }
+});
+
+test('minha grade: .ics do início ao fim da turma, sem turma que já acabou', () => {
+  const subjects = buildSubjects(
+    [
+      sectionRow({ schedule: [[2, 560, 660]], startsOn: '2027-03-01', endsOn: '2027-07-07' }),
+      sectionRow({ subjectCode: 'BBB0002', code: '2026201', endsOn: '2026-12-01' }),
+    ],
+    [],
+    names,
+    null,
+  );
+  const { blocks } = timetableBlocks(['AAA0001|2027101', 'BBB0002|2026201'], subjects);
+  const ics = buildTimetableIcs(blocks, new Map(), '2026-12-21');
+  // 01/03/2027 é uma segunda: a primeira aula de quarta é em 03/03.
+  expect(ics).toContain('DTSTART;TZID=America/Sao_Paulo:20270303T092000');
+  // Até o último minuto de 07/07/2027 em São Paulo, em UTC.
+  expect(ics).toContain('RRULE:FREQ=WEEKLY;UNTIL=20270708T025959Z');
+  expect(ics).not.toContain('BBB0002');
+});
+
+test('salas: o atraso do USPolis não conta a madrugada', () => {
+  const at = (iso: string) => new Date(iso).getTime();
+  // Última consulta às 23h15, agora 6h10: 45 + 10 minutos de busca.
+  expect(syncMinutesBetween(at('2027-03-09T23:15:00-03:00'), at('2027-03-10T06:10:00-03:00'))).toBe(
+    55,
+  );
+  // Das 9h às 13h do mesmo dia: 4 horas.
+  expect(syncMinutesBetween(at('2027-03-10T09:00:00-03:00'), at('2027-03-10T13:00:00-03:00'))).toBe(
+    240,
+  );
+  // Um dia inteiro parado: 18 horas de busca.
+  expect(syncMinutesBetween(at('2027-03-09T10:00:00-03:00'), at('2027-03-10T10:00:00-03:00'))).toBe(
+    18 * 60,
+  );
 });
 
 // ---------- Leitura do JupiterWeb ----------
@@ -409,6 +402,7 @@ const jupiterPage = `
 <table><tr><td><div><table>
   <tr>${cell('C&oacute;digo\n da Turma:')}${cell('2027101  ')}</tr>
   <tr>${cell('In&iacute;cio:')}${cell('01/03/2027')}</tr>
+  <tr>${cell('Fim:')}${cell('\n        07/07/2027')}</tr>
   <tr>${cell('Tipo\n da Turma:')}${cell('Te&oacute;rica   ')}</tr>
 </table>
 <table>
@@ -434,8 +428,7 @@ const jupiterPage = `
 </table></div></td></tr></table>`;
 
 test('JupiterWeb: turmas, horários, vínculo e vagas, sem professores', () => {
-  const { name, sections } = parseSections(jupiterPage);
-  expect(name).toBe('Disciplina de Teste com Prática');
+  const { sections } = parseSections(jupiterPage);
   expect(sections).toEqual([
     {
       code: '2027101',
@@ -451,6 +444,8 @@ test('JupiterWeb: turmas, horários, vínculo e vagas, sem professores', () => {
         ['Obrigatória: EP - Engenharia Civil - EC-3', 20, 3],
         ['Obrigatória: FAU - Dupla Formação', 5, 1],
       ],
+      startsOn: '2027-03-01',
+      endsOn: '2027-07-07',
     },
     {
       code: '2027111',
@@ -460,6 +455,8 @@ test('JupiterWeb: turmas, horários, vínculo e vagas, sem professores', () => {
       seats: 0,
       enrolled: 0,
       seatGroups: [],
+      startsOn: '',
+      endsOn: '',
     },
   ]);
   expect(JSON.stringify(sections)).not.toContain('Pessoa');
@@ -544,7 +541,6 @@ const fixtures: Record<string, unknown[]> = {
     {
       subject_code: 'AAA0001',
       code: '2027101',
-      subject_name: 'Disciplina A de Teste',
       kind: 'Teórica',
       theory_code: null,
       schedule: [
@@ -554,11 +550,12 @@ const fixtures: Record<string, unknown[]> = {
       seats: 60,
       enrolled: 30,
       seat_groups: [['Obrigatória: EP - para toda a Unidade', 60, 30]],
+      starts_on: '2027-03-01',
+      ends_on: '2027-07-07',
     },
     {
       subject_code: 'AAA0001',
       code: '2027102',
-      subject_name: 'Disciplina A de Teste',
       kind: 'Teórica',
       theory_code: null,
       schedule: [
@@ -568,59 +565,71 @@ const fixtures: Record<string, unknown[]> = {
       seats: 60,
       enrolled: 60,
       seat_groups: [],
+      starts_on: '2027-03-01',
+      ends_on: '2027-07-07',
     },
     {
       subject_code: 'BBB0002',
       code: '2027101',
-      subject_name: 'Laboratório B de Teste',
       kind: 'Teórica',
       theory_code: null,
       schedule: [[0, 840, 940]],
       seats: 40,
       enrolled: 5,
       seat_groups: [],
+      starts_on: '2027-03-01',
+      ends_on: '2027-07-07',
     },
     {
       subject_code: 'BBB0002',
       code: '2027111',
-      subject_name: 'Laboratório B de Teste',
       kind: 'Prática Vinculada',
       theory_code: '2027101',
       schedule: [[2, 840, 940]],
       seats: 20,
       enrolled: 2,
       seat_groups: [],
+      starts_on: '2027-03-01',
+      ends_on: '2027-07-07',
     },
     {
       subject_code: 'BBB0002',
       code: '2027112',
-      subject_name: 'Laboratório B de Teste',
       kind: 'Prática Vinculada',
       theory_code: '2027101',
       schedule: [[1, 560, 660]],
       seats: 20,
       enrolled: 2,
       seat_groups: [],
+      starts_on: '2027-03-01',
+      ends_on: '2027-07-07',
     },
     {
       subject_code: 'CCC0003',
       code: '2027101',
-      subject_name: 'Disciplina C de Outra Unidade',
       kind: 'Teórica',
       theory_code: null,
       schedule: [[4, 560, 660]],
       seats: 40,
       enrolled: 10,
       seat_groups: [['Obrigatória: FEA - Bacharelado de Teste', 40, 10]],
+      starts_on: '2027-03-01',
+      ends_on: '2027-07-07',
     },
+  ],
+  disciplines: [
+    { code: 'AAA0001', name: 'Disciplina A de Teste' },
+    { code: 'BBB0002', name: 'Laboratório B de Teste' },
+    { code: 'CCC0003', name: 'Disciplina C de Outra Unidade' },
+    { code: 'DDD0004', name: 'Disciplina sem turma' },
   ],
 };
 
-async function mockDatabase(page: Page) {
+async function mockDatabase(page: Page, overrides: Record<string, unknown[]> = {}) {
   await page.clock.setFixedTime(fixedNow);
   await page.route('**/rest/v1/**', (route) => {
     const table = new URL(route.request().url()).pathname.split('/').pop() ?? '';
-    return route.fulfill({ json: fixtures[table] ?? [] });
+    return route.fulfill({ json: overrides[table] ?? fixtures[table] ?? [] });
   });
 }
 
@@ -663,6 +672,18 @@ for (const width of [375, 1024, 1440]) {
     await expect(page.getByText('3 grades sem choque de horário')).toBeVisible();
     await page.screenshot({ path: `screenshots/web/salas-montador-${width}.png`, fullPage: true });
     expect(await elementsPastRightEdge(page)).toEqual([]);
+
+    await page.getByRole('button', { name: 'Usar esta grade' }).click();
+    await page.getByRole('tab', { name: /Minha grade/ }).click();
+    await expect(page.getByRole('button', { name: 'Compartilhar o link' })).toBeVisible();
+    await page.screenshot({ path: `screenshots/web/salas-grade-${width}.png`, fullPage: true });
+    expect(await elementsPastRightEdge(page)).toEqual([]);
+
+    await page.getByRole('tab', { name: 'Onde é a minha aula' }).click();
+    await page.getByLabel('Disciplina').fill('disciplina a');
+    await expect(page.getByText('seg 9h20–11h, Prédio de Teste A Sala A-01')).toBeVisible();
+    await page.screenshot({ path: `screenshots/web/salas-busca-${width}.png`, fullPage: true });
+    expect(await elementsPastRightEdge(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 }
@@ -671,7 +692,7 @@ test('salas livres: por prédio, com até quando', async ({ page }) => {
   await mockDatabase(page);
   await page.goto('guide/rooms');
   await expect(
-    page.getByRole('heading', { level: 3, name: 'Prédio de Teste A: 1 de 2 livres' }),
+    page.getByRole('heading', { level: 2, name: 'Prédio de Teste A: 1 de 2 livres' }),
   ).toBeVisible();
   await expect(page.getByText('livre o resto do dia')).toBeVisible();
   await expect(page.getByText('livre até 11h')).toBeVisible();
@@ -679,7 +700,7 @@ test('salas livres: por prédio, com até quando', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'Só as livres' }).click();
   await expect(page.getByText('Aula de AAA0001 até 11h')).toBeVisible();
   await page.getByRole('radio', { name: 'Prédio de Teste B' }).click();
-  await expect(page.getByRole('heading', { level: 3, name: /Prédio de Teste A/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: /Prédio de Teste A/ })).toHaveCount(0);
 });
 
 test('onde é a minha aula, minha grade, .ics e link', async ({ page }) => {
@@ -740,7 +761,9 @@ test('montador: ordena, troca de grade e leva para a minha grade', async ({ page
   // A disciplina de outra unidade fica sem turma com o filtro da Poli.
   await page.getByLabel('Acrescentar disciplina').fill('CCC');
   await page.getByRole('button', { name: /CCC0003/ }).click();
-  await expect(page.getByText('Sem turma para CCC0003.')).toBeVisible();
+  await expect(
+    page.getByText(/os filtros acima escondem todas as turmas de CCC0003/).first(),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Tirar CCC0003 do montador' }).click();
 
   await page.getByRole('button', { name: 'Usar esta grade' }).click();
@@ -767,4 +790,96 @@ test('sem internet: usa a cópia guardada; sem cópia, avisa', async ({ page, co
   await expect(page.getByText('Sem conexão: mostrando os dados salvos')).toBeVisible({
     timeout: 15_000,
   });
+});
+
+test('salas livres: aviso de atraso do USPolis sem contar a madrugada', async ({ page }) => {
+  // Às 10h, a última consulta foi às 23h15 da véspera: 4h de busca perdidas (6h às 10h).
+  await mockDatabase(page, {
+    source_checks: [{ source: 'uspolis', checked_at: '2027-03-10T02:15:00Z' }],
+  });
+  await page.goto('guide/rooms');
+  await expect(page.getByText(/O USPolis não responde desde/)).toBeVisible();
+  // Às 10h, a última consulta foi às 9h15: tudo certo.
+  await page.unroute('**/rest/v1/**');
+  await mockDatabase(page);
+  await page.reload();
+  await expect(page.getByText('Às 10h, 2 de 3 salas')).toBeVisible();
+  await expect(page.getByText(/O USPolis não responde desde/)).toHaveCount(0);
+});
+
+test('semestre: a busca abre no do USPolis, o montador no mais novo', async ({ page }) => {
+  await mockDatabase(page, {
+    class_sections: [
+      ...fixtures.class_sections,
+      {
+        subject_code: 'DDD0004',
+        code: '2027201',
+        kind: 'Teórica',
+        theory_code: null,
+        schedule: [[0, 480, 580]],
+        seats: 30,
+        enrolled: 0,
+        seat_groups: [],
+        starts_on: '2027-08-02',
+        ends_on: '2027-12-04',
+      },
+    ],
+  });
+  await page.goto('guide/rooms');
+  await page.getByRole('tab', { name: 'Onde é a minha aula' }).click();
+  await expect(page.getByRole('radio', { name: '1º semestre de 2027' })).toBeChecked();
+  await page.getByRole('tab', { name: 'Montador de grade' }).click();
+  await expect(page.getByRole('radio', { name: '2º semestre de 2027' })).toBeChecked();
+});
+
+test('montador: disciplina sem turma com horário', async ({ page }) => {
+  await mockDatabase(page, {
+    class_sections: [
+      ...fixtures.class_sections,
+      {
+        subject_code: 'DDD0004',
+        code: '2027101',
+        kind: 'Teórica',
+        theory_code: null,
+        schedule: [],
+        seats: 30,
+        enrolled: 0,
+        seat_groups: [],
+        starts_on: null,
+        ends_on: null,
+      },
+    ],
+  });
+  await page.goto('guide/rooms');
+  await page.getByRole('tab', { name: 'Montador de grade' }).click();
+  await page.getByLabel('Acrescentar disciplina').fill('DDD');
+  await page.getByRole('button', { name: 'DDD0004 Disciplina sem turma' }).click();
+  await expect(page.getByText(/DDD0004 não tem turma com horário neste semestre/)).toBeVisible();
+  await expect(
+    page.getByText('As turmas desta disciplina ainda não têm horário publicado.'),
+  ).toBeVisible();
+});
+
+test('minha grade: a impressão leva só a grade', async ({ page }) => {
+  await mockDatabase(page);
+  await page.goto('guide/rooms?grade=AAA0001~2027101');
+  await page.getByRole('button', { name: 'Usar como a minha grade' }).click();
+  await expect(page.getByRole('button', { name: 'Imprimir ou salvar em PDF' })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(
+    page.getByText(/9h20–11h AAA0001 Disciplina A de Teste, turma 2027101/).first(),
+  ).toBeVisible();
+  for (const hidden of [
+    page.getByRole('heading', { level: 1, name: 'Salas e grade' }),
+    page.getByRole('link', { name: '← Guia' }),
+    page.getByRole('tab', { name: /Minha grade/ }),
+    page.getByRole('button', { name: 'Imprimir ou salvar em PDF' }),
+    page.getByRole('button', { name: 'Tirar AAA0001 da grade' }),
+    page.getByRole('navigation').first(),
+    page.getByText('De onde vêm os dados'),
+  ]) {
+    await expect(hidden).toBeHidden();
+  }
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.screenshot({ path: 'screenshots/web/salas-impressao.png', fullPage: true });
 });
