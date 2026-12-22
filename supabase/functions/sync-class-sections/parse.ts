@@ -21,6 +21,9 @@ export type ParsedSection = {
   enrolled: number;
   // [nome do grupo de vagas, vagas, matriculados]
   seatGroups: [string, number, number][];
+  // Primeiro e último dia de aula, "2027-03-01" ("" se a página não traz).
+  startsOn: string;
+  endsOn: string;
 };
 
 const entities: Record<string, string> = {
@@ -87,14 +90,15 @@ function minutes(text: string | undefined) {
 
 const count = (text: string | undefined) => (/^\d+$/.test(text ?? '') ? Number(text) : 0);
 
-// Códigos das disciplinas da lista pública (jupDisciplinaLista).
-export function parseSubjectList(html: string): string[] {
-  return [...new Set([...html.matchAll(/sgldis=([A-Z0-9]{7})/g)].map((match) => match[1]))];
+// "01/03/2027" vira "2027-03-01"; outra coisa vira "".
+function isoDate(text: string | undefined) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text ?? '');
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
 }
 
-// Nome da disciplina e turmas de uma página obterTurma. Sem turmas: "Não existe oferecimento".
-export function parseSections(html: string): { name: string; sections: ParsedSection[] } {
-  const name = /Disciplina:\s*[A-Z0-9]{7}\s*-\s*([^<]+)/.exec(decodeEntities(html));
+// Turmas de uma página obterTurma. Sem turmas: "Não existe oferecimento". O nome da disciplina,
+// que a página também traz, vem de public.disciplines.
+export function parseSections(html: string): { sections: ParsedSection[] } {
   const sections: (ParsedSection & { seatKind: string })[] = [];
   let current: (ParsedSection & { seatKind: string }) | null = null;
   let mode: 'schedule' | 'seats' | null = null;
@@ -115,6 +119,8 @@ export function parseSections(html: string): { name: string; sections: ParsedSec
         seats: 0,
         enrolled: 0,
         seatGroups: [],
+        startsOn: '',
+        endsOn: '',
         seatKind: '',
       };
       sections.push(current);
@@ -126,7 +132,15 @@ export function parseSections(html: string): { name: string; sections: ParsedSec
       current.kind = cells[1] ?? '';
       continue;
     }
-    if (/^(Início|Fim|Observações):/.test(first)) continue;
+    if (/^Início:/.test(first)) {
+      current.startsOn = isoDate(cells[1]);
+      continue;
+    }
+    if (/^Fim:/.test(first)) {
+      current.endsOn = isoDate(cells[1]);
+      continue;
+    }
+    if (/^Observações:/.test(first)) continue;
     if (first === 'Horário') {
       mode = 'schedule';
       continue;
@@ -165,7 +179,6 @@ export function parseSections(html: string): { name: string; sections: ParsedSec
   }
 
   return {
-    name: name ? name[1].trim() : '',
     sections: sections
       .filter((section) => section.code)
       .map(({ seatKind: _seatKind, ...section }) => ({
