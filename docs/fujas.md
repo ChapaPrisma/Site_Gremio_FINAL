@@ -58,14 +58,21 @@ Um nome fora desse padrão faz o script parar com erro. Ele também para quando 
    node scripts/fujas/catalogo.mjs <pasta> calculo-2/p2 > supabase/migrations/<AAAAMMDDHHMMSS>_fuja_catalog_calculo_2_p2.sql
    ```
 
-4. Aplique a migração como qualquer outra do projeto (seção Supabase do [CLAUDE.md](../CLAUDE.md#supabase)) e abra o PR com ela.
-5. Rode a consulta de conferência do [backend.md](backend.md#catálogo-do-fuja): catálogo e Storage têm de bater.
+4. Se a pasta tem `dados.json`, gere também as questões dela (Raio-X, banco de questões e simulado), numa segunda migração:
+
+   ```sh
+   node scripts/fujas/questoes.mjs <pasta> calculo-2/p2 > supabase/migrations/<AAAAMMDDHHMMSS>_fuja_questions_calculo_2_p2.sql
+   ```
+
+   O script lê só tópicos, padrões, provas e questões (número, valor, resumo, tópicos, padrões e a página do enunciado e da resolução). Ele não lê nomes de professores nem de quem transcreveu, nem as notas internas de andamento. Para com erro se faltar página, tópico, padrão, resumo ou o PDF de uma prova; o valor da questão pode ser `null` quando a prova não informa, mas o campo `pontos` tem de existir. A prova aponta para os PDFs do catálogo, e o banco recusa uma prova cujo PDF saiu dele. Por isso, quando a mudança tira ou renomeia o PDF de uma prova com questões, junte os dois SQL num arquivo só, o do catálogo primeiro: a checagem fica para o fim da transação.
+5. Aplique a migração como qualquer outra do projeto (seção Supabase do [CLAUDE.md](../CLAUDE.md#supabase)) e abra o PR com ela.
+6. Rode a consulta de conferência do [backend.md](backend.md#catálogo-do-fuja): catálogo e Storage têm de bater.
 
 Para cada pasta gerada, o SQL apaga o que o catálogo tinha dela e insere de novo. Assim, PDF renomeado ou removido também sai do catálogo, e as outras matérias não mudam. Rodar de novo o mesmo SQL não muda nada.
 
 **Tirar material:**
 
-- **Uma prova inteira** (por exemplo, a P2 de uma matéria): apague a pasta, passe-a ao script do mesmo jeito (`calculo-2/p2`) e ele gera só o `delete` dela, com um aviso.
+- **Uma prova inteira** (por exemplo, a P2 de uma matéria): apague a pasta, passe-a aos dois scripts do mesmo jeito (`calculo-2/p2`) e eles geram só o `delete` dela, com um aviso. Junte os dois SQL numa migração só: sem a parte das questões, o banco recusa apagar os PDFs que as provas usam.
 - **Uma matéria inteira:** faça o mesmo com as duas provas. A tela esconde matéria sem PDF, mas a linha dela continua em `fuja_subjects`; para apagá-la, escreva à mão uma migração com `delete from public.fuja_subjects where slug = '...'` e tire a matéria de `SUBJECTS`.
 
 ### De onde vem o catálogo

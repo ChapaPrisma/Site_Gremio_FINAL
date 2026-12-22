@@ -192,6 +192,34 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 
 **Cota:** 170 MB ocupam cerca de 17% do 1 GB do plano gratuito. O que pode apertar é o tráfego de download, dividido com o resto da organização; veja em *Organization* > *Usage*.
 
+## Questões do Fuja
+
+**O que é:** para cada matéria e prova (P2 ou P3) com `dados.json`, os tópicos, os padrões de questão (como reconhecer e como atacar), as provas analisadas e cada questão delas: número, valor, resumo, tópicos, padrões e a página do PDF do enunciado e da resolução. A tela `/fujas/<matéria>/<p2|p3>` monta com isso o Raio-X (em quantas provas cada tópico caiu e quanto vale), o banco de questões com filtro e o simulado.
+
+**Como os dados chegam:**
+
+1. Quem mantém o Fuja roda [scripts/fujas/questoes.mjs](../scripts/fujas/questoes.mjs) sobre a pasta do material e aplica o SQL gerado como migração ([passo a passo](fujas.md#material-novo-passo-a-passo)).
+2. Site e app leem as cinco tabelas pela [src/lib/fuja-questions.ts](../src/lib/fuja-questions.ts), uma prova por vez, e guardam uma cópia no aparelho. As contas do Raio-X são feitas no aparelho, a partir das questões.
+3. O simulado (prova escolhida, minutos e horário de término) fica só no aparelho, no armazenamento local. Nada vai para o servidor.
+
+**Tabelas:**
+
+| Tabela | O que guarda | Quem lê | Quem escreve |
+|---|---|---|---|
+| `public.fuja_taxonomies` | Uma linha por matéria e prova analisada: se a lista de tópicos ainda é proposta (`draft`) e o resumo do que a prova cobra. Apagar a linha apaga o resto em cascata | Qualquer pessoa | Só migrações |
+| `public.fuja_topics` | Tópicos: slug, nome, grupo e ordem | Qualquer pessoa | Só migrações |
+| `public.fuja_patterns` | Padrões: código (`P-LAGRANGE`), nome, como reconhecer, como atacar e ordem | Qualquer pessoa | Só migrações |
+| `public.fuja_papers` | Provas analisadas: id (`MAT2454-2024-P2`), ano, duração quando se sabe, se é material complementar (fora das contas) e os PDFs do enunciado e da resolução, que apontam para `fuja_files` | Qualquer pessoa | Só migrações |
+| `public.fuja_questions` | Questões: número, valor (vazio quando a prova não informa), resumo, tópicos e padrões (listas; o primeiro padrão é o principal), páginas e se foi anulada | Qualquer pessoa | Só migrações |
+
+**Cuidados:**
+
+- Os PDFs de `fuja_papers` apontam para `fuja_files` com checagem no fim da transação: o catálogo pode apagar e reinserir os PDFs de uma pasta, mas não deixar uma prova sem PDF. Por isso as migrações do catálogo e das questões de uma pasta vão juntas.
+- Tópicos e padrões de cada questão são listas, sem chave estrangeira: quem confere que existem é o script.
+- Nenhum nome de pessoa: o script ignora professor, transcrição, revisão e materiais de professor dos `dados.json`.
+
+**Migrações:** `20261221181701_create_fuja_questions` (tabelas e políticas), `20261222001312_seed_fuja_questions_calculo_2` (Cálculo II, P2 e P3, aplicada) e `20261222003000_seed_fuja_questions` (as outras 20 provas, **ainda não aplicada**: precisa de alguém com acesso ao projeto; depois, renomeie o arquivo para a versão que o Supabase registrar).
+
 ## Catálogo do Fuja
 
 **O que é:** a lista do que existe no Fuja, por matéria e prova (P2 e P3): provas por ano, blocos por assunto, questões avulsas e guias, cada um com o caminho do PDF no bucket `fujas`. A tela do Fuja lê daqui; por isso material novo não exige atualizar o app.
@@ -201,7 +229,7 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 1. Quem mantém o Fuja põe o PDF na pasta do material e no Storage, roda [scripts/fujas/catalogo.mjs](../scripts/fujas/catalogo.mjs) e aplica o SQL gerado como migração ([passo a passo](fujas.md#material-novo-passo-a-passo)).
 2. Site e app leem as duas tabelas numa busca só ([src/lib/fujas.ts](../src/lib/fujas.ts)) e guardam uma cópia no aparelho. A lista abre sem internet; o PDF, não.
 3. O endereço do PDF é montado a partir do caminho: `https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/<path>`. Ele só é baixado quando a pessoa toca no link.
-4. No build do site, a mesma busca gera um HTML por matéria, com título e descrição ([src/app/fujas/[subject].tsx](../src/app/fujas/[subject].tsx)).
+4. No build do site, a mesma busca gera um HTML por matéria, com título e descrição ([src/app/fujas/[subject]/index.tsx](../src/app/fujas/[subject]/index.tsx)).
 
 **Tabelas:**
 

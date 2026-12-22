@@ -106,6 +106,17 @@ export default function FujaSubjectScreen() {
               <ThemedText type="subtitle" role="heading" aria-level={2}>
                 {exam.toUpperCase()}
               </ThemedText>
+              {subject.analyzed?.includes(exam) && (
+                <Link
+                  href={{
+                    pathname: '/fujas/[subject]/[exam]',
+                    params: { subject: subject.slug, exam },
+                  }}>
+                  <ThemedText type="linkPrimary" style={styles.pdf}>
+                    Raio-X, banco de questões e simulado da {exam.toUpperCase()}
+                  </ThemedText>
+                </Link>
+              )}
               {sections.map((section) => {
                 const items = materials.filter((material) => material.kind === section.kind);
                 if (items.length === 0) return null;

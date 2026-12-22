@@ -146,6 +146,18 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 **Por onde começar:** a consulta de conferência em [backend.md](backend.md#catálogo-do-fuja), que lista o que está só num dos lados. Depois, `npx playwright test e2e/fujas.spec.ts`.
 
+### Questões do Fuja
+
+**Do que depende:** das tabelas de questões ([backend.md](backend.md#questões-do-fuja)), geradas dos `dados.json` da pasta local do material por `scripts/fujas/questoes.mjs`, e do catálogo, para onde as provas apontam.
+
+**O que pode quebrar e como aparece:**
+
+- **Página errada no `dados.json`.** O link do banco abre o PDF na página errada. O script não confere o número de páginas do PDF; a conferência de 2026-12-21 achou as 493 páginas dentro dos PDFs.
+- **`#page=N` ignorado.** Alguns leitores de PDF (sobretudo no Android) abrem na primeira página. O link continua levando ao PDF certo.
+- **Prova sem questões no banco.** A matéria não mostra o link do Raio-X daquela prova, e a página dela diz "Prova não encontrada".
+
+**Por onde começar:** `npx playwright test e2e/fuja-raio-x.spec.ts` e a consulta `select subject_slug, exam, count(*) from fuja_papers group by 1, 2`.
+
 ### Conversão e conferência do Fuja
 
 **Do que depende:** do `pdftotext` (pacote poppler), dos scripts em [scripts/fujas/](../scripts/fujas/) e do modelo com que os PDFs foram feitos (cabeçalho, rodapé, créditos e títulos de questão). O padrão está em [fujas.md](fujas.md).
