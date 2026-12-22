@@ -59,6 +59,17 @@ test('disciplinas: a ficha tem a ementa, onde é dada e o link para o JupiterWeb
   await expect(page.getByText(/Copiada do JupiterWeb em \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
 });
 
+test('disciplinas: a ficha não baixa o catálogo inteiro', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/rest/v1/')) requests.push(request.url());
+  });
+  await page.goto('guide/disciplines/0313101');
+  await expect(page.getByRole('heading', { level: 2, name: 'No 1º semestre de' })).toBeVisible();
+  expect(requests.filter((url) => url.includes('/rest/v1/courses'))).toEqual([]);
+  expect(requests.filter((url) => url.includes('/rest/v1/disciplines'))).toHaveLength(1);
+});
+
 test('disciplinas: sigla que não está no catálogo avisa', async ({ page }) => {
   await page.goto('guide/disciplines/ZZZ9999');
   await expect(
@@ -107,6 +118,24 @@ test('disciplinas: sem internet, a busca e a ficha já aberta usam a cópia', as
   await expect(page.getByText('Sem conexão: mostrando a ficha salva')).toBeVisible({
     timeout: 15_000,
   });
+});
+
+test('disciplinas: sem internet, a ficha nunca aberta usa o catálogo salvo pela busca', async ({
+  page,
+  context,
+}) => {
+  await page.goto('guide/disciplines');
+  await expect(page.getByRole('heading', { level: 3, name: 'Engenharia Civil' })).toBeVisible();
+
+  await context.route('**/rest/v1/**', (route) => route.abort());
+  await page.goto('guide/disciplines/MAT2453');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Cálculo Diferencial e Integral I' }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'No 1º semestre de' })).toBeVisible();
+  await expect(
+    page.getByText('Sem conexão: a ficha desta disciplina precisa de internet'),
+  ).toBeVisible({ timeout: 15_000 });
 });
 
 test('disciplinas: sem internet e sem cópia, avisa o erro', async ({ page, context }) => {

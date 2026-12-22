@@ -1,4 +1,5 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { PageHead, pageMetadata } from '@/components/page-head';
@@ -9,8 +10,8 @@ import { useCachedData } from '@/hooks/use-cached-data';
 import {
   cleanCode,
   creditsText,
-  fetchDisciplineCatalog,
   fetchFicha,
+  fetchGradeDisciplines,
   fichaDescription,
   firstSemesterCourses,
   jupiterUrl,
@@ -20,27 +21,28 @@ import {
   type CatalogDiscipline,
   type DisciplineCatalog,
   type Ficha,
+  type GradeDiscipline,
 } from '@/lib/disciplines';
 
 // Tela provisória da ficha de uma disciplina: créditos, onde é dada, a ficha do JupiterWeb e os
 // cursos que a têm no 1º semestre. Os dados vêm de public.disciplines (src/lib/disciplines.ts).
 
-// No build do site, uma busca só serve a lista de fichas e os metadados de todas.
-let catalogForBuild: Promise<DisciplineCatalog> | undefined;
-const loadCatalogForBuild = () => (catalogForBuild ??= fetchDisciplineCatalog());
+// No build do site, uma busca só serve a lista de páginas e os metadados de todas.
+let gradeForBuild: Promise<GradeDiscipline[]> | undefined;
+const loadGradeForBuild = () => (gradeForBuild ??= fetchGradeDisciplines());
 
-// Um HTML por disciplina com ficha buscada, com título e descrição. As outras abrem pela
-// navegação do site e pelo app, e ganham o próprio HTML num build depois de a ficha chegar.
+// Um HTML, com título e descrição, por disciplina que está na grade de algum curso da Poli. As
+// outras do catálogo abrem pela busca do site e pelo app, sem HTML próprio.
 export async function generateStaticParams() {
-  const catalog = await loadCatalogForBuild();
-  return catalog.disciplines.filter((item) => item.checked).map((item) => ({ code: item.code }));
+  const grade = await loadGradeForBuild();
+  return grade.map((item) => ({ code: item.code }));
 }
 
 export async function generateMetadata(_request: unknown, params: Record<string, unknown>) {
-  const catalog = await loadCatalogForBuild();
-  const item = catalog.disciplines.find((discipline) => discipline.code === String(params.code));
+  const grade = await loadGradeForBuild();
+  const item = grade.find((discipline) => discipline.code === String(params.code));
   if (!item) return null;
-  return pageMetadata({ title: item.name, description: fichaDescription(item.name, item.code) });
+  return pageMetadata({ title: item.name, description: fichaDescription(item) });
 }
 
 export default function DisciplineScreen() {
@@ -64,13 +66,22 @@ function DisciplineContent({ code }: { code: string }) {
     () => fetchFicha(code),
     () => readCachedFicha(code),
   );
-  const catalogState = useCachedData(fetchDisciplineCatalog, readCachedDisciplineCatalog);
-  const catalog = catalogState.status === 'ready' ? catalogState.data : null;
-  const fromCatalog = catalog?.disciplines.find((item) => item.code === code);
+  // A cópia do catálogo que a busca guardou no aparelho, se houver. Não pede nada à rede: serve
+  // só quando a ficha não chega (sem internet e nunca aberta).
+  const [catalog, setCatalog] = useState<DisciplineCatalog | null>(null);
+  useEffect(() => {
+    let active = true;
+    readCachedDisciplineCatalog().then((saved) => active && setCatalog(saved));
+    return () => {
+      active = false;
+    };
+  }, []);
   const ficha = state.status === 'ready' ? state.data : null;
-  // Sem a ficha (sem internet e nunca aberta), o nome e os créditos vêm do catálogo guardado.
+  const fromCatalog = catalog?.disciplines.find((item) => item.code === code);
   const discipline: Ficha | CatalogDiscipline | null | undefined = ficha ?? fromCatalog;
-  const courses = catalog ? firstSemesterCourses(catalog, code) : [];
+  const courses =
+    ficha?.courses ??
+    (catalog ? firstSemesterCourses(catalog, code).map((course) => course.name) : []);
 
   const filled = ficha ? sections.filter((section) => section.text(ficha).some(Boolean)) : [];
   const place = placeOf(code);
@@ -143,7 +154,7 @@ function DisciplineContent({ code }: { code: string }) {
               <ThemedText type="subtitle" role="heading" aria-level={2}>
                 No 1º semestre de
               </ThemedText>
-              <ThemedText>{courses.map((course) => course.name).join(', ')}.</ThemedText>
+              <ThemedText>{courses.join(', ')}.</ThemedText>
             </View>
           )}
 

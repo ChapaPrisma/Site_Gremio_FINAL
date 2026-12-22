@@ -37,6 +37,8 @@ export type Ficha = {
   bibliography: string | null;
   // Quando a ficha foi buscada no JupiterWeb; vazio se ainda não foi.
   checkedAt: string | null;
+  // Os cursos que têm a disciplina no 1º semestre. Falta nas cópias guardadas antes deste campo.
+  courses?: string[];
 };
 
 const catalogKey = 'disciplines:catalog';
@@ -125,16 +127,20 @@ type FichaRow = Omit<CatalogRow, 'checked_at'> & {
   recovery: string | null;
   bibliography: string | null;
   checked_at: string | null;
+  course_disciplines: { courses: { name: string } | null }[];
 };
 
-// A ficha de uma disciplina, ou null se a sigla não está no catálogo.
+const fichaColumns =
+  'code, name, credits_class, credits_work, summary, objectives, program, evaluation, criteria, recovery, bibliography, checked_at';
+
+// A ficha de uma disciplina e os cursos que a têm no 1º semestre, num pedido só; null se a sigla
+// não está no catálogo.
 export async function fetchFicha(code: string): Promise<Ficha | null> {
   const { data, error } = await supabase
     .from('disciplines')
-    .select(
-      'code, name, credits_class, credits_work, summary, objectives, program, evaluation, criteria, recovery, bibliography, checked_at',
-    )
+    .select(`${fichaColumns}, course_disciplines(courses(name))`)
     .eq('code', code)
+    .eq('course_disciplines.semester', 1)
     .maybeSingle();
   if (error) throw error;
   const row = data as FichaRow | null;
@@ -151,6 +157,11 @@ export async function fetchFicha(code: string): Promise<Ficha | null> {
     recovery: row.recovery,
     bibliography: row.bibliography,
     checkedAt: row.checked_at,
+    courses: [
+      ...new Set(
+        row.course_disciplines.flatMap((item) => (item.courses ? [item.courses.name] : [])),
+      ),
+    ].sort((a, b) => a.localeCompare(b, 'pt-BR')),
   };
   if (ficha) await writeItem(fichaKey(code), JSON.stringify(ficha));
   return ficha;
@@ -238,7 +249,61 @@ export function jupiterUrl(code: string): string {
   return `https://uspdigital.usp.br/jupiterweb/obterDisciplina?sgldis=${encodeURIComponent(code)}`;
 }
 
-// A ficha em uma frase, para a descrição da página.
-export function fichaDescription(name: string, code: string): string {
-  return `Créditos, ementa, avaliação e bibliografia de ${name} (${code}), como estão no JupiterWeb da USP.`;
+// As disciplinas que estão na grade de algum curso da Poli, com o que a descrição da página
+// precisa. Só para o build do site, que gera um HTML para cada uma.
+export type GradeDiscipline = {
+  code: string;
+  name: string;
+  // As partes da ficha que o JupiterWeb tem, em palavras ("ementa", "programa"...).
+  parts: string[];
+  hasCredits: boolean;
+};
+
+type GradeRow = {
+  code: string;
+  name: string;
+  credits_class: number | null;
+  credits_work: number | null;
+  summary: string | null;
+  program: string | null;
+  evaluation: string | null;
+  bibliography: string | null;
+};
+
+export async function fetchGradeDisciplines(): Promise<GradeDiscipline[]> {
+  const rows: GradeRow[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from('disciplines')
+      .select(
+        'code, name, credits_class, credits_work, summary, program, evaluation, bibliography, course_disciplines!inner(semester)',
+      )
+      .order('code')
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data as GradeRow[]));
+    if (data.length < pageSize) break;
+  }
+  return rows.map((row) => ({
+    code: row.code,
+    name: row.name,
+    parts: [
+      row.summary && 'ementa',
+      row.program && 'programa',
+      row.evaluation && 'avaliação',
+      row.bibliography && 'bibliografia',
+    ].filter((part): part is string => Boolean(part)),
+    hasCredits: Boolean(row.credits_class || row.credits_work),
+  }));
+}
+
+// A página em uma frase, para a descrição. Só promete as partes da ficha que existem.
+export function fichaDescription({ name, code, parts, hasCredits }: GradeDiscipline): string {
+  const items = [...(hasCredits ? ['créditos'] : []), ...parts];
+  if (items.length === 0) {
+    return `${name} (${code}), disciplina da grade da Poli, com o link para a ficha no JupiterWeb da USP.`;
+  }
+  const list =
+    items.length === 1 ? items[0] : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
+  return `${list[0].toUpperCase()}${list.slice(1)} de ${name} (${code}), segundo o JupiterWeb da USP.`;
 }
