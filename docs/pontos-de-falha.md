@@ -21,6 +21,7 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Todas as telas com dados dão erro, no site e no app | [Plataforma Supabase](#plataforma-supabase) (projeto pausado ou chave trocada) |
 | O aviso "Sem conexão" aparece com internet | [Plataforma Supabase](#plataforma-supabase) ou [biblioteca do Supabase](#biblioteca-do-supabase-no-app) |
 | "Hoje" mostra o dia errado perto da meia-noite | [Datas e fuso horário](#datas-e-fuso-horário) |
+| O Início diz que um bandejão está aberto num feriado, ou fechado quando abriu | [Horários dos bandejões](#horários-dos-bandejões) |
 | O build falha com "Faltam EXPO_PUBLIC_SUPABASE_URL..." | [GitHub Pages e Actions](#github-pages-e-github-actions) (variáveis do repositório) |
 | O site publicado fica em branco, sem estilo ou com links quebrados | [GitHub Pages e Actions](#github-pages-e-github-actions) (`baseUrl`) |
 | Título ou descrição errados ao compartilhar um link, ou o teste "HTML estático" falha | [Expo e Expo Router](#expo-e-expo-router) (metadados) |
@@ -132,6 +133,7 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **O build depende do banco.** Com o Supabase fora do ar ou pausado, o build do site falha ao listar as páginas.
 - **Página nova sem HTML próprio.** Ela abre normalmente, mas até o build seguinte o endereço responde com o código 404, e buscadores não a encontram. Rodar o fluxo de publicação de novo (*Actions* > deploy-web > *Run workflow*) resolve.
 - **Markdown fora do subconjunto.** Tabelas, imagens, listas numeradas e links com endereço que não seja `https://`, `mailto:` ou `/rota` aparecem como texto. Isso é de propósito, para um texto no banco não rodar código no site. Para aceitar mais, mude `src/lib/markdown.ts` e os testes em `e2e/markdown.spec.ts`.
+- **Vídeo do YouTube fora do ar.** Os textos das tradições levam a vídeos do YouTube por link, sem player embutido. Se o vídeo for apagado ou ficar privado, o link abre a página de vídeo indisponível do YouTube: troque ou tire o link no texto.
 - **Mudança de Expo Router.** O build hoje espera `generateStaticParams` assíncrono e passa os parâmetros da rota para `generateMetadata(request, params)`. Se isso mudar, os testes do guia falham.
 
 **Por onde começar:** `npx playwright test -g "guia|markdown"` e a consulta da árvore do guia em [backend.md](backend.md#páginas-de-conteúdo).
@@ -177,6 +179,19 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 37 datas no `.ics`. Ao acrescentar ou corrigir datas, atualize esses números.
 
 **Por onde começar:** `select track, min(starts_on), max(ends_on) from public.events group by track;` e `npx playwright test e2e/agenda.spec.ts`.
+
+### Horários dos bandejões
+
+**Do que depende:** de `public.restaurant_hours`, com os horários de dias letivos que vieram do site antigo (a conferir), e do "fechado" que a USP publica no cardápio (`menus.is_closed`). A conta de aberto ou fechado está em [src/lib/restaurants-now.ts](../src/lib/restaurants-now.ts), com a hora de São Paulo.
+
+**O que pode mudar e quebrar:**
+
+- **A USP muda um horário.** Nada avisa. Corrija a linha numa migração e o texto da página Bandejões do guia, que repete os horários.
+- **Feriado, férias ou greve.** A tabela só tem dias letivos. Almoço e jantar só aparecem abertos com o cardápio do dia publicado pela USP, e o café segue o almoço. Se a USP publicar o cardápio de um dia em que o bandejão não abre, sem marcá-lo como fechado, o Início mostra o bandejão aberto.
+- **A busca do cardápio falha.** Sem o cardápio de hoje, nenhum bandejão aparece aberto ("Sem cardápio publicado hoje"): ver [Fonte do cardápio da USP](#fonte-do-cardápio-da-usp).
+- **Fuso.** O dia da semana e a hora vêm de `Intl` com `America/Sao_Paulo`; ver [Datas e fuso horário](#datas-e-fuso-horário).
+
+**Por onde começar:** `select * from public.restaurant_hours order by restaurant_id, weekday, opens_at;` e `npx playwright test e2e/gremio.spec.ts -g início`.
 
 ### Trajetos dos circulares (GTFS)
 
@@ -250,7 +265,8 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Atualização de `react-native-svg`.** O mapa usa `vectorEffect="non-scaling-stroke"` (a espessura das linhas não muda com o zoom). Se uma versão parar de aceitar, as linhas engrossam ao aproximar.
 - **Atualização de `react-native-gesture-handler`.** O iOS e o Android usam a API de hooks da versão 3 (`usePanGesture`, `usePinchGesture`, `useSimultaneousGestures`) com `runOnJS`. Mudança nessa API quebra o arrasto; os botões + e − continuam. Arrasto com um dedo só começa de lado (`activeOffsetX`/`failOffsetY`), para a página continuar rolando; com dois dedos, em qualquer direção.
 - **Ainda não testado num celular de verdade:** o arrasto dentro da tela que rola e o desempenho do desenho com zoom.
-- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa, que o recorta (`overflow: hidden`). Hoje a checagem de `e2e/web.spec.ts` passa sem exceção, porque o SVG tem a largura da moldura. Se um dia o desenho reprovar a página, ignore só o que estiver dentro do `svg` (`element.closest('svg')`), não tudo o que um contêiner recorta: o `body` e as áreas de rolagem também têm overflow escondido, e a checagem deixaria de achar qualquer coisa.
+- **Teste de "nada passando da borda".** O desenho continua além da moldura do mapa, que o recorta (`overflow: hidden`). Com o mapa aproximado (como em "Onde fica cada engenharia"), as ruas e os prédios passam da borda da tela. Por isso a checagem de `e2e/web.spec.ts` ignora o que está dentro de um `svg`, mas confere o próprio `svg`. Não troque isso por ignorar tudo o que um contêiner recorta: o `body` e as áreas de rolagem também têm overflow escondido, e a checagem deixaria de achar qualquer coisa.
+- **Prédios da Poli fora do desenho.** As posições dos prédios de cada curso ("Onde fica cada engenharia") estão em [src/lib/poli-buildings.ts](../src/lib/poli-buildings.ts), separadas do `campus-map.json`. Gerar o mapa de novo não as muda; um prédio novo ou mudado se corrige ali.
 
 **Por onde começar:** `npx playwright test e2e/buses.spec.ts`. Para gerar o mapa de novo: `node scripts/campus-map/build.mjs` e confira a tela das circulares.
 

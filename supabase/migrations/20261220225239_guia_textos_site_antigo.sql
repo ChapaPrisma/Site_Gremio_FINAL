@@ -18,9 +18,9 @@ insert into public.pages (slug, parent_slug, position, title, description, body)
 
 ('ingressante', null, 1, 'Guia do ingressante',
  'O que todo bixo precisa saber para começar na Poli: matrícula, documentos, bolsas, bandejões, salas e semana de recepção.',
- $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas.
+ $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda, Fujas), veja o [Manual do bixo](/guide/first-steps).
 
-Nas primeiras semanas, você vai receber muito papel, ser chamado por todos os grupos de extensão e se sentir perdido. É normal: ninguém lê tudo, e você aprende conforme precisa. Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
+Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes). Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
 
 ('cursos', null, 2, 'Cursos e CAs',
  'Os centros acadêmicos da Poli, os cursos de cada um e onde fica o prédio de cada curso.',
@@ -84,11 +84,9 @@ Centro Moraes Rêgo. Reúne os estudantes de Engenharia de Materiais, Metalúrgi
 - **Prédios**: Minas e Petróleo na Av. Prof. Mello Moraes, 2373; Metalúrgica, Materiais e Nuclear no nº 2463. A Nuclear tem parte das aulas no IPEN.
 - **Instagram**: [@cmr.poli](https://www.instagram.com/cmr.poli/)
 
-## O guia de cada curso
+## A página de cada curso
 
-Os CAs estão preparando um guia de cada curso, com as matérias do primeiro semestre e dicas de quem já passou por elas.
-
-[A PREENCHER: o guia de cada curso, escrito pelo CA.]$md$),
+Cada curso tem uma página, listada abaixo, com as matérias do primeiro semestre e o prédio. Os CAs vão completá-las com dicas de quem já passou por elas. O mapa com o prédio de cada curso e os minutos a pé desde o Biênio está em [Onde fica cada engenharia](/guide/buildings).$md$),
 
 ('tradicoes', null, 3, 'Tradições',
  'As tradições da Poli e do Grêmio, e a história por trás de cada uma.',
@@ -100,9 +98,9 @@ Os textos das tradições partem dos do [Politécnicos](https://www.politecnicos
 
 ('extensao', null, 4, 'Grupos de extensão',
  'Os grupos de extensão e coletivos da Poli: o que cada um faz, onde encontrá-los e a Feira de Extensão.',
- $md$Grupo de extensão é onde se aprende o que não está na grade: equipes que constroem carros e foguetes, ligas de mercado, projetos sociais, teatro e coletivos. Cada um tem o seu jeito de entrar. Os links levam ao site ou ao Instagram de cada grupo.
+ $md$Grupo de extensão é onde se aprende o que não está na grade: equipes que constroem carros e foguetes, ligas de mercado, projetos sociais, teatro e coletivos. Cada um tem o seu jeito de entrar.
 
-[A CONFERIR: lista de grupos, descrições e links, do site antigo, que os conferiu em outubro de 2026 na lista de grupos credenciados da Poli, nos sites dos grupos e no Jornal da USP]
+A lista dos grupos e coletivos, por área, com o site e as redes de cada um, está em [Grupos de extensão e coletivos](/guide/extension-groups).
 
 ## Feira de Extensão
 
@@ -110,74 +108,7 @@ Duas vezes por ano, o Grêmio reúne os grupos de extensão e os coletivos da Po
 
 [A CONFERIR: frequência da Feira e números de 2026]
 
-[A PREENCHER: data da próxima Feira.]
-
-## Equipes de competição
-
-Carros, aviões, foguetes, satélites, robôs, drones e barcos, projetados e construídos pelos alunos.
-
-- **Equipe Poli de Baja**: projeta, constrói e testa carros off-road para a competição Baja SAE. [Site](https://www.equipepoli.com.br/) · [Instagram](https://www.instagram.com/polibaja/)
-- **Equipe Poli Racing**: carros do tipo fórmula para a Fórmula SAE, do projeto à pista. [Instagram](https://www.instagram.com/equipepoliracing/)
-- **Keep Flying**: a equipe de aerodesign da Poli, com aviões radiocontrolados para a SAE AeroDesign. [Instagram](https://www.instagram.com/keepflyingpoliusp/)
-- **Projeto Jupiter**: foguetes projetados, construídos e lançados pelos alunos. [Site](https://www.projetojupiter.com/) · [Instagram](https://www.instagram.com/projetojupiter/)
-- **PoliSat**: CubeSats e outras soluções espaciais, da concepção da missão à eletrônica embarcada. [Instagram](https://www.instagram.com/polisat.usp/)
-- **ThundeRatz**: robótica de competição, com robôs que enfrentam outros robôs em torneios no Brasil e fora dele. [Site](https://thunderatz.org/) · [Instagram](https://www.instagram.com/thunderatz/)
-- **Skyrats**: drones autônomos para competições nacionais e internacionais, com alunos de vários institutos da USP. [Site](https://skyrats.com.br/) · [Instagram](https://www.instagram.com/skyrats_drones/)
-- **PoliMilhagem**: veículos elétricos de altíssima eficiência, para ir o mais longe possível com o mínimo de energia. [Instagram](https://www.instagram.com/polimilhagem/)
-- **Poli Náutico**: embarcações para competições universitárias. [Instagram](https://www.instagram.com/polinautico/)
-
-## Tecnologia e estudo
-
-Inteligência artificial, blockchain, saúde e os grupos PET.
-
-- **Turing USP**: inteligência artificial e ciência de dados, com projetos para hospitais, escolas e empresas. [Site](https://www.turingusp.com/) · [Instagram](https://www.instagram.com/turing.usp/)
-- **Polichain.xyz**: o grupo de estudos de blockchain, com hackathons e projetos internos e com parceiros. [Site](https://polichain.xyz/) · [Instagram](https://www.instagram.com/polichain.xyz/)
-- **ZIMA**: soluções médico-hospitalares para hospitais públicos. [Site](https://zimausp.org/) · [Instagram](https://www.instagram.com/zima.poliusp/)
-- **PET Mecânica**: ensino, pesquisa e extensão juntos, no programa PET. [Instagram](https://www.instagram.com/pet_mecanica/)
-- **PET Mecatrônica**: o grupo PET da Mecatrônica, com projetos, cursos e atividades para a graduação. [Site](https://www.petmecatronica.poli.usp.br/)
-- **Poli Cerevisiae**: estuda o mercado cervejeiro, com foco em inovação e em engenharia na prática. [Instagram](https://www.instagram.com/policerevisiae/)
-
-## Mercado e empreendedorismo
-
-Empresa júnior, ligas de finanças, negócios, consultoria e startups.
-
-- **Poli Júnior**: a empresa júnior da Poli, gerida pelos alunos. [Site](https://polijunior.com.br/) · [Instagram](https://www.instagram.com/polijuniorusp/)
-- **Poli Finance**: a liga de mercado financeiro da Poli, com eventos, treinamentos e competições. [Site](https://www.polifinance.com.br/) · [Instagram](https://www.instagram.com/poli_finance/)
-- **PoliQuant**: finanças quantitativas, com matemática, estatística e algoritmos aplicados ao mercado. [Site](https://poliquant.com.br/) · [Instagram](https://www.instagram.com/poli_quant/)
-- **GNPoli**: o Grupo de Negócios da Poli, com mercado financeiro, consultoria estratégica e empreendedorismo. [Instagram](https://www.instagram.com/gnpoliusp/)
-- **Poli Consulting Club**: treinamentos, casos e preparação para os processos seletivos de consultoria. [Site](https://www.policonsultingclub.com.br/) · [Instagram](https://www.instagram.com/poli_consultingclub/)
-- **LEPoli**: a Liga de Empreendedorismo da Poli, com eventos, contato com startups e a aceleradora LEPoli Ventures. [Site](https://www.poli.usp.br/noticias/grupos-de-extensao/liga-de-empreendedorismo-da-poli-lepoli/) · [Instagram](https://www.instagram.com/lepoliusp/)
-
-## Impacto social e educação
-
-Engenharia para quem precisa, cursinho e expedições pelo Brasil.
-
-- **Poli Social**: consultoria gratuita para ONGs e eventos com impacto social. [Site](https://www.grupopolisocial.com/) · [Instagram](https://www.instagram.com/grupopolisocial/)
-- **NEP, Núcleo de Engenharia Popular**: projetos feitos junto de quem vai usá-los, como um chatbot para UBS. [Site](https://www.poli.usp.br/noticias/nep-nucleo-de-engenharia-popular/)
-- **Cursinho Popular da Poli**: pré-vestibular sem mensalidade na Poli, organizado pelos alunos através do Grêmio. [Site](https://www.poli.usp.br/noticias/noticiasdapoliusp/cursinho-popular-da-poli-usp-ensino-de-qualidade-para-entrar-na-vida-academica/) · [Instagram](https://www.instagram.com/cursinhopoliusp/)
-- **Bandeira Científica**: expedições de saúde e engenharia pelo interior do Brasil. [Site](https://www.bandeiracientifica.com.br/) · [Instagram](https://www.instagram.com/bandeiracientifica/)
-- **Poli Cidadã**: o programa da Poli que apoia atividades de caráter social. [Site](https://www.poli.usp.br/cultura-e-extensao/poli-cidada-home/)
-
-## Cultura e internacional
-
-Teatro, canto a cappella e intercâmbio.
-
-- **GTP, Grupo de Teatro da Poli**: teatro na Poli desde os anos 1940, ligado ao Grêmio. As peças são abertas a toda a cidade, de graça. [Instagram](https://www.instagram.com/grupoteatropoli/)
-- **AcappoLLi**: estudantes da USP cantando a cappella, só com a voz. Fique de olho nas audições. [Instagram](https://www.instagram.com/acappolli/)
-- **iPoli**: o Escritório Politécnico Internacional, com intercâmbio, duplo diploma e apoio a quem vem de fora. [Site](https://www.ipoli.com.br/) · [Instagram](https://www.instagram.com/ipoliusp/)
-
-## Coletivos
-
-Acolhimento e representatividade.
-
-- **Poli Negra**: valorização, representatividade e permanência de estudantes negros na Poli. [Instagram](https://www.instagram.com/coletivopolinegra/)
-- **PoliPride**: diversidade e inclusão de pessoas LGBTQIA+ na Poli, com eventos, campanhas e acolhimento. [Instagram](https://www.instagram.com/coletivo.polipride/)
-- **PoliGen**: o Grupo de Estudos de Gênero da Poli, sobre gênero na engenharia e na universidade. [Instagram](https://www.instagram.com/a_poligen/)
-- **Politécnicas (R)existem**: pela presença das mulheres na engenharia, com rodas de conversa, mentorias e ações na Poli. [Instagram](https://www.instagram.com/politecnicas.r.existem/)
-
-## Seu grupo não está aqui?
-
-Fale com o Grêmio pelo [Contato](/guide/contato) para incluir o seu grupo ou corrigir uma informação.$md$),
+[A PREENCHER: data da próxima Feira.]$md$),
 
 ('minerva', null, 5, 'Minerva',
  'As grandes palestras do ano organizadas pelo Grêmio Politécnico: as Aulas Magnas e as palestras com os grupos de extensão.',
@@ -217,7 +148,7 @@ A ideia é que a Minerva também aproxime os alunos do Poli Alumni, a antiga Ass
 
 ## As etapas da matrícula
 
-- **Pré-matrícula virtual.** Depois da aprovação, entre na [matrícula de ingressante do JupiterWeb](https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante), preencha os formulários e envie os documentos pedidos, dentro do prazo do seu edital (Fuvest, Enem-Sisu ou Provão Paulista).
+- **Pré-matrícula virtual.** Depois da aprovação, entre na [matrícula de ingressante do JupiterWeb](https://uspdigital.usp.br/jupiterweb/graduacaoMatriculaIngressante), preencha os formulários e envie digitalizados os documentos pedidos, dentro do prazo do seu edital (Fuvest, Enem-Sisu ou Provão Paulista).
 - **Efetivação.** A USP confere os documentos e confirma a matrícula. Se faltar algo, o aviso chega por e-mail e pelo JupiterWeb.
 - **Senha Única e e-mail USP.** Com a matrícula feita, você cria a Senha Única e ganha um e-mail @usp.br.
 - **Disciplinas do primeiro semestre.** Já vêm na sua grade: a Poli matricula você nas obrigatórias.
@@ -266,7 +197,7 @@ Para achar a sala de cada aula, veja [Como achar sua sala](/guide/salas). Quem c
 
 ('documentos', 'ingressante', 2, 'BUSP, Bilhete Único e carteirinha',
  'Como pedir o BUSP, o Bilhete Único de estudante e a carteirinha da USP.',
- $md$Os três se pedem pelo [JupiterWeb](https://uspdigital.usp.br/jupiterweb/), com a Senha Única. Peça logo no começo: a carteirinha demora.
+ $md$Os três se pedem pelo [JupiterWeb](https://uspdigital.usp.br/jupiterweb/), com a Senha Única. Peça logo no começo: a carteirinha demora. Os nomes dos menus mudam de um ano para outro: se não achar, procure algo parecido.
 
 ## Carteirinha da USP
 
@@ -431,7 +362,11 @@ Vale para quem joga, para quem toca e para quem só vai torcer.
 - Fique de olho nos avisos da Atlética sobre ônibus, alojamento e pacote.
 - Não sabe os gritos? Até o InterUSP, você vai saber todos.
 
-[A PREENCHER: data, cidade e como comprar o pacote do próximo InterUSP.]$md$),
+[A PREENCHER: data, cidade e como comprar o pacote do próximo InterUSP.]
+
+## Vídeo
+
+[Ver no YouTube a Rateria puxando o Guerreiro no InterUSP de 2008](https://www.youtube.com/watch?v=hbn74w5dvVg), vídeo que aparece no Politécnicos.$md$),
 
 ('integrapoli', 'tradicoes', 3, 'IntegraPoli',
  'A disputa entre os centros acadêmicos da Poli: a lista de tarefas, as provas e a caça ao tesouro.',
@@ -450,6 +385,8 @@ Vale para quem joga, para quem toca e para quem só vai torcer.
 - **O Caça.** Uma caça ao tesouro com pistas espalhadas pela USP. Gente dormindo no centrinho, decifrando pista de madrugada e correndo de um prédio para outro.
 
 O Integra foi uma das tradições que mais perderam força nos últimos anos.
+
+Para ter uma ideia, [veja no YouTube "Monóxido de Dihidrogênio"](https://www.youtube.com/watch?v=HVxW8hg-vk8), o vídeo do CEE no IntegraPoli de 2017, do canal do CEE.
 
 ## Como participar
 

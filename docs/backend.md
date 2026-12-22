@@ -103,6 +103,8 @@ select slug from public.pages where body like '%[A CONFERIR%';
 
 **Textos do site antigo (só na branch de migração):** a migração [20261220225239_guia_textos_site_antigo.sql](../supabase/migrations/20261220225239_guia_textos_site_antigo.sql) reescreve os textos do guia do ingressante, de cursos e CAs, tradições, extensão e Minerva a partir do site antigo, e cria as páginas de matrícula, bolsas, BichUSP, InterUSP e IntegraPoli. Ela **não está aplicada em produção**, porque a `main` lê a mesma tabela: só deve ser aplicada quando a branch `feat/migracao-site-antigo` virar a principal. Só reescreve uma página que já existe se o texto dela ainda for o de `20261218220514_create_pages.sql` (conferido pelo md5): uma edição feita no painel não se perde. Pode rodar mais de uma vez e não mexe em `parcerias` nem em `contato`. Ao aplicar, renomeie o arquivo para a versão que o Supabase registrar.
 
+A migração [20261221184416_cursos_e_bixos_e_bixetes.sql](../supabase/migrations/20261221184416_cursos_e_bixos_e_bixetes.sql), também **não aplicada**, cria a página de cada curso, filhas de `cursos` (11 páginas: Materiais, Metalúrgica e Nuclear numa só, e Minas e Petróleo noutra, como no site antigo), e Bixos e bixetes, filha de `tradicoes`. Cada página de curso tem o centro acadêmico, as matérias do primeiro semestre do JupiterWeb, o prédio e lugares `[A PREENCHER]` para as dicas do CA. Ela só cria páginas (`on conflict do nothing`): não mexe em nenhuma que já exista e dá o mesmo resultado antes ou depois das outras duas migrações de textos. Aplique as três juntas.
+
 **Frágil ou pendente:**
 
 - Não há histórico de edições: uma edição errada só se desfaz reescrevendo o texto.
@@ -307,6 +309,117 @@ Os registros da função ficam no painel, em *Edge Functions > bus-positions > L
 - Chamada sem limite por pessoa: o cache segura o número de pedidos à SPTrans (por instância da função), mas não o número de chamadas à função.
 
 **Migrações:** `20261221154051_create_bus_lines` (tabela, política e textos) `20261221154417_seed_bus_lines_directions` (trajetos e paradas, gerados pelo script) e `20261221182415_bus_lines_weekend_from_gtfs` (dias e horário das 8012 e 8022 como o GTFS traz). Função: [supabase/functions/bus-positions/index.ts](../supabase/functions/bus-positions/index.ts), publicada com verificação de JWT desligada (a chave publicável não é um JWT e os dados são públicos).
+
+## Grupos de extensão
+
+**O que é:** a lista dos grupos de extensão e coletivos da Poli, com área, o que cada um faz e os links (site, Instagram, YouTube). Aparece na tela **Grupos de extensão e coletivos** (`/guide/extension-groups`), ligada à página `extensao` do guia, que tem o texto sobre extensão e a Feira de Extensão.
+
+**De onde vem:** do site antigo (`assets/js/dados/extensoes.js`), que conferiu os grupos em outubro de 2026 na lista de grupos credenciados da Poli, nos sites dos grupos e no Jornal da USP. A tela mostra `[A CONFERIR]`. As logos não vieram (direitos e identidade visual em aberto).
+
+**Por onde passa:** `public.extension_groups`, uma linha por grupo. Site e app leem a tabela inteira ([src/lib/extension-groups.ts](../src/lib/extension-groups.ts)), agrupam por área (na ordem do site antigo, `areaOrder`; os grupos de cada área em ordem alfabética) e guardam uma cópia no aparelho.
+
+| Coluna | O que guarda |
+|---|---|
+| `slug` | Identificador estável do grupo (`baja`). Com o login, é ele que a tabela de papéis por entidade vai referenciar |
+| `name`, `summary` | Nome e o que o grupo faz, em uma ou duas frases |
+| `area` | Uma das seis áreas (o banco recusa outra) |
+| `site_url`, `instagram_url`, `youtube_url` | Links públicos, só `https://` |
+| `updated_at` | Quando a linha foi criada; com a edição pelos grupos, passa a marcar a última edição |
+
+**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve: grupos novos e correções entram por migração. Depois do login, cada grupo edita a própria linha (descrição e links) e o Grêmio cuida da área e de incluir ou tirar grupos ([decisão 0004](decisoes/0004-modelo-de-acesso.md)). Nenhuma coluna guarda dado de pessoa.
+
+**Como conferir:**
+
+```sql
+select area, count(*) from public.extension_groups group by area order by area;
+```
+
+**Frágil ou pendente:** links de Instagram e sites mudam sem aviso; ninguém confere se continuam no ar. A lista de áreas está na restrição da tabela: área nova pede migração.
+
+**Migração:** `20261221184433_create_extension_groups` (tabela, política e os 33 grupos).
+
+## Projetos e parcerias
+
+**O que é:** os projetos do Grêmio com grupos de extensão e as parcerias com empresas, com início, término previsto, objetivo, situação e as atualizações do andamento. Tela **Projetos com grupos e empresas** (`/guide/projects`).
+
+**Por onde passa:** `public.projects` (um projeto por linha) e `public.project_updates` (as atualizações de cada um). Site e app leem as duas numa busca ([src/lib/projects.ts](../src/lib/projects.ts)) e guardam uma cópia no aparelho. O "quanto do prazo já passou" é calculado no aparelho.
+
+| Tabela | O que guarda |
+|---|---|
+| `public.projects` | `partner_kind` (`extension_group` ou `company`), `partner_name` (o nome da organização, nunca de uma pessoa), `title`, `description`, `starts_on`, `expected_end_on`, `status` (`planned`, `in_progress`, `done`) |
+| `public.project_updates` | `project_id`, `posted_on` e o texto da atualização. Apagar um projeto apaga as atualizações |
+
+**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. As tabelas começam vazias: nenhum projeto foi inventado, e a tela diz que nada foi publicado. Depois do login, quem escreve é a diretoria do Grêmio.
+
+**Migração:** `20261221184514_create_projects`.
+
+## Transparência
+
+**O que é:** as receitas e despesas do Grêmio, uma por linha. A tela **Transparência** (`/guide/transparency`) mostra o saldo, o mês a mês e o extrato.
+
+**Por onde passa:** `public.ledger_entries`. Site e app leem a tabela inteira ([src/lib/ledger.ts](../src/lib/ledger.ts)) e guardam uma cópia no aparelho. Saldo, totais e mês a mês são calculados no aparelho, em centavos inteiros; o banco não guarda totais.
+
+| Coluna | O que guarda |
+|---|---|
+| `occurred_on` | Dia do lançamento |
+| `kind` | `income` (receita) ou `expense` (despesa) |
+| `amount` | Valor positivo, com centavos |
+| `category` | Uma da lista fixa (Eventos, Serviços, Loja, Projetos, Patrocínio, Doações, Estrutura e manutenção, Pessoal, Taxas e impostos, Dívida, Outros) |
+| `description` | O que foi, em até 200 caracteres. **Nunca o nome de uma pessoa física** |
+
+**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. A tabela começa vazia. Depois do login, quem lança é a diretoria do Grêmio; quem lançou cada linha vai para um registro interno (schema `private`), não para uma coluna pública.
+
+**Frágil ou pendente:** falta definir a data de início das contas e o saldo que o Grêmio tinha nesse dia (a tela mostra `[A PREENCHER]`); sem isso, o saldo é só a soma do que foi publicado. Comprovantes ficaram de fora, porque podem ter CPF e endereço. A venda da loja não entra aqui por enquanto (depende do login e da loja).
+
+**Migração:** `20261221184516_create_ledger_entries`.
+
+## Mapa de problemas
+
+**O que é:** os problemas do campus (bebedouro, banheiro, iluminação, limpeza, estrutura, ar, Wi-Fi, acessibilidade, segurança) num mapa, com a situação e quantas pessoas também viram. Tela **Mapa de problemas** (`/guide/problems`), com o mapa do campus ([campus-map.tsx](../src/components/campus-map.tsx)).
+
+**Só leitura por enquanto:** ninguém registra nem apoia. Se o registro continua anônimo (como no site antigo, que guardava o IP embaralhado) ou passa a exigir login ainda vai ser decidido. Por isso a tabela não tem coluna de IP, de código da conexão, de autor nem de foto.
+
+**Por onde passa:** `public.campus_problems`. Site e app leem as colunas públicas ([src/lib/problems.ts](../src/lib/problems.ts)) e guardam uma cópia no aparelho.
+
+| Coluna | O que guarda |
+|---|---|
+| `category` | Uma das dez categorias (os nomes em português estão em `src/lib/problems.ts`) |
+| `body` | O texto do problema, de 3 a 500 caracteres |
+| `lat`, `lon` | O lugar, dentro do retângulo do mapa do campus |
+| `status` | `open`, `forwarded` (levado à diretoria), `resolved` ou `discarded` |
+| `supports` | Quantas pessoas disseram "eu também vi isso" |
+| `created_at` | Quando foi registrado |
+
+**Quem pode o quê:** a leitura pública é **por coluna**: `anon` e `authenticated` só têm permissão de ler as colunas acima, e uma coluna nova nasce sem leitura pública. A política esconde os registros `discarded`. Pela API ninguém escreve. A tabela começa vazia.
+
+**Migração:** `20261221184519_create_campus_problems`.
+
+## Início
+
+**O que é:** o resumo da página inicial: bandejões abertos agora e o prato, as três próximas datas da Agenda, os avisos do Grêmio que ainda valem e os atalhos para as ferramentas.
+
+**Por onde passa:**
+
+- **Bandejões agora:** uma busca em `restaurants` com `restaurant_hours` e o cardápio de hoje em `menus` ([src/lib/restaurants-now.ts](../src/lib/restaurants-now.ts)). O aparelho decide, com a hora de São Paulo, quem está aberto e qual refeição vem a seguir. Almoço e jantar só contam como abertos se a USP publicou o cardápio deles para hoje e não os marcou como fechados (`menus.is_closed`); sem cardápio, a tela diz "Sem cardápio publicado hoje". O café da manhã, que não tem cardápio, segue o almoço do mesmo dia. Restaurante sem horário cadastrado aparece como "Horário não cadastrado". Na virada do dia, a seção busca de novo o cardápio.
+- **Próximas datas:** as mesmas datas da [Agenda](#agenda).
+- **Avisos:** `public.notices` ([src/lib/notices.ts](../src/lib/notices.ts)). A tela esconde os vencidos.
+
+| Tabela | O que guarda | Quem escreve |
+|---|---|---|
+| `public.restaurant_hours` | Horário de cada bandejão em dias letivos: restaurante, dia da semana (0 = domingo), refeição (`breakfast`, `lunch`, `dinner`), abre e fecha. Vem do site antigo, a conferir | Só migrações |
+| `public.notices` | `title`, `body`, `link_url` (`https://` ou uma página do site) e `valid_until` (último dia; vazio = até alguém apagar). Começa vazia | Ninguém pela API; depois do login, a diretoria |
+
+Qualquer pessoa lê as duas.
+
+**Frágil ou pendente:** os horários também estão em texto na página Bandejões do guia; mudou um, mude o outro. Se a USP publicar o cardápio de um dia em que o bandejão não abre, sem marcá-lo como fechado, a tela mostra o bandejão aberto.
+
+**Migrações:** `20261221184521_create_notices` e `20261221184523_create_restaurant_hours`.
+
+## Demandas
+
+**O que é:** o formulário que monta um e-mail para o Grêmio (proposta, demanda ou denúncia, com assunto, título e texto) e abre o app de e-mail de quem escreve (`mailto:`). Tela **Demandas** (`/guide/demands`); a lógica está em [src/lib/demands.ts](../src/lib/demands.ts).
+
+**Não usa o backend:** o site não envia nem guarda nada. A mensagem sai do e-mail da pessoa, e a tela avisa que por isso não é anônima. O e-mail do Grêmio ainda não foi definido (`demandsEmail` em `src/lib/demands.ts`): enquanto for `null`, a tela mostra `[A PREENCHER]` e o botão fica desligado.
 
 ## Disciplinas
 
