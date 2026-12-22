@@ -243,26 +243,27 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 ### USPolis e JupiterWeb
 
-**Do que depende:** de duas fontes da USP sem contrato de uso, que podem mudar sem aviso.
+**Do que depende:** de duas fontes da USP sem contrato de uso, que podem mudar sem aviso, e da lista de disciplinas da frente Disciplinas (`public.disciplines`).
 
 - **USPolis** (`https://www.uspolis.com.br/api/`), o sistema de alocação de salas da Poli: lista de salas (`classrooms/full/`) e ocupações dos próximos 14 dias (`allocations/events`). Quem busca é `private.sync_rooms()`, pelo agendamento `sync-rooms` (no minuto 15 de cada hora, das 6h às 23h de São Paulo), com a extensão `http`. Os dados vão para `public.rooms`, `public.room_occupations` e `public.class_rooms`.
-- **JupiterWeb** (`https://uspdigital.usp.br/jupiterweb/`): turmas do semestre de cada disciplina da Poli (horários, vagas, teórica e prática). Quem busca é a Edge Function `sync-class-sections`, chamada pelo agendamento `sync-class-sections` (a cada 15 minutos, das 3h às 5h59 de São Paulo). Cada rodada lê 30 disciplinas, com 1,5 segundo entre pedidos, e cada disciplina é lida de novo a cada 3 dias. Os dados vão para `public.class_sections`.
+- **JupiterWeb** (`https://uspdigital.usp.br/jupiterweb/`): turmas do semestre de cada disciplina (horários, vagas, teórica e prática, início e fim). Quem busca é a Edge Function `sync-class-sections`, chamada pelo agendamento `sync-class-sections` (a cada 10 minutos, das 3h às 5h50 de São Paulo). Cada rodada lê até 15 disciplinas de `public.disciplines` e de `public.class_rooms`, com 1,5 segundo entre pedidos. Em geral, as que têm turma são lidas de novo a cada 3 dias, e as sem oferecimento a cada 2 semanas. Os dados vão para `public.class_sections`.
 
 As duas migrações estão em `*_create_rooms.sql` e `*_schedule_rooms_sync.sql`; o código da função, em [supabase/functions/sync-class-sections/](../supabase/functions/sync-class-sections/).
 
 **O que pode mudar e quebrar:**
 
-- **USPolis fora do ar ou lento.** O pedido espera até 60 segundos. Com erro, nada é apagado: a tela continua com a última cópia e mostra "O USPolis não responde desde ..." quando ela tem mais de 3 horas.
+- **USPolis fora do ar ou lento.** Cada pedido espera até 25 segundos. Com erro, nada é apagado: a tela continua com a última cópia e mostra "O USPolis não responde desde ..." quando ela tem mais de 3 horas de atraso, sem contar a madrugada (das 23h às 6h a busca não roda).
 - **Formato novo no USPolis.** Nomes de campo (`building`, `name`, `capacity`, `week_day`, `start_time`, `end_time`, `rrule`...) ou a regra de que `week_day` 0 é segunda-feira. Uma resposta vazia ou que não seja uma lista faz a busca parar com erro, sem apagar nada. Um campo renomeado passa sem erro e pode deixar as salas sem ocupação (todas "livres"): confira a tela depois de qualquer aviso de mudança do USPolis.
 - **Prédios novos ou renomeados.** Salas fora da lista de prédios da Poli em `private.save_rooms()` só aparecem quando têm ocupação da Poli. Um prédio renomeado no USPolis some da tela até a lista ser corrigida numa migração.
-- **JupiterWeb fora do ar.** Um erro 5xx ou tempo esgotado encerra a rodada; as disciplinas que faltaram voltam para a fila e são lidas na rodada seguinte.
+- **JupiterWeb fora do ar.** Erro do servidor (5xx), recusa (403, 429) ou mais de 25 segundos sem resposta encerram a rodada. A disciplina que falhou fica para a noite seguinte; as que não chegaram a ser lidas continuam na fila como estavam e entram na rodada seguinte. Uma página com outro erro (404, por exemplo) adia só aquela disciplina, e a rodada segue.
 - **Entre semestres.** O JupiterWeb tira as turmas do semestre que acabou antes de publicar as do próximo. Enquanto nenhuma disciplina tiver turma, as turmas do último semestre publicado ficam guardadas, e a tela mostra o semestre delas. Quando as do semestre novo saem, as disciplinas sem oferecimento perdem as turmas antigas.
 - **HTML novo no JupiterWeb.** A leitura ([parse.ts](../supabase/functions/sync-class-sections/parse.ts)) depende dos rótulos "Código da Turma", "Tipo da Turma", "Horário", "Vagas" e da ordem das colunas. Uma mudança faz as turmas virem vazias: a rodada registra "0 disciplinas com turmas" e nada é apagado.
-- **Bloqueio pela USP.** As duas fontes podem passar a recusar os servidores do Supabase (HTTP 403 ou 429). O ritmo já é baixo (uma busca por hora no USPolis, um pedido a cada 1,5 segundo no JupiterWeb, só de madrugada). Se acontecer, diminua ainda mais e não insista.
-- **Edge Function parada ou apagada.** O agendamento continua chamando e registra o HTTP em `private.class_section_sync_log`. A função precisa ser publicada com `verify_jwt` desligado: com ele ligado, todas as chamadas recebem 401.
-- **Rodada cortada.** A Edge Function tem limite de tempo. Se ele mudar e cortar a rodada no meio, o registro fica parado em "rodada iniciada", e as disciplinas reservadas que não foram lidas só voltam a ser lidas 3 dias depois (o que já foi gravado fica). Se isso se repetir, diminua o lote (`batchSize` em `index.ts`).
+- **Bloqueio pela USP.** As duas fontes podem passar a recusar os servidores do Supabase (HTTP 403 ou 429). O ritmo já é baixo (uma busca por hora no USPolis; no JupiterWeb, um pedido a cada 1,5 segundo, só de madrugada, e 403 ou 429 param a rodada). Se acontecer sempre, diminua ainda mais e não insista.
+- **Lista de disciplinas.** A fila é `public.disciplines`, da frente Disciplinas. Se ela parar de atualizar, disciplina nova só entra se o USPolis a tiver. Com a tabela vazia, nenhuma turma é apagada.
+- **Edge Function parada ou apagada.** O agendamento continua chamando e registra o HTTP em `private.class_section_sync_log`. A função precisa ser publicada com `verify_jwt` desligado: com ele ligado, todas as chamadas recebem 401. Chamada à mão fora das 3h às 6h, ela não faz nada: a trava está no banco.
+- **Rodada cortada.** A Edge Function tem limite de tempo. Se ele mudar e cortar a rodada no meio, o registro fica em "rodada iniciada", com `ok` vazio. O que já foi gravado fica; as disciplinas que não chegaram a ser lidas continuam na fila como estavam. Uma rodada aberta segura as seguintes por 30 minutos. Se isso se repetir, diminua o lote (`batchSize` em `index.ts`).
 
-**Como aparece:** `public.source_checks` com `checked_at` parado (a tela usa essa data), e `ok = false` com o erro em `detail` em `private.room_sync_log` ou `private.class_section_sync_log`.
+**Como aparece:** `public.source_checks` com `checked_at` parado (a tela usa essa data), e `ok = false` com o erro em `detail` em `private.room_sync_log` ou `private.class_section_sync_log`. Os registros não copiam trechos das respostas: no USPolis, dizem só o tipo e as chaves do que veio; para ver o conteúdo, repita o pedido fora do banco (`curl` nos endereços acima).
 
 **Por onde começar:**
 

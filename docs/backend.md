@@ -423,21 +423,27 @@ Qualquer pessoa lê as duas.
 
 ## Salas e grade
 
-**O que é:** os dados da tela [Salas e grade](../src/app/guide/rooms.tsx): as salas da Poli e o que o USPolis registra nelas nos próximos 14 dias (para "salas livres agora"), a sala de cada aula semanal e as turmas do semestre, com horários, vagas e o vínculo entre teórica e prática (para "Onde é a minha aula" e o montador de grade). A "Minha grade" não passa pelo servidor: fica só no aparelho.
+**O que é:** os dados da tela [Salas e grade](../src/app/guide/rooms.tsx): as salas da Poli e o que o USPolis registra nelas nos próximos 14 dias (para "salas livres agora"), a sala de cada aula semanal e as turmas do semestre, com horários, vagas, o vínculo entre teórica e prática e o primeiro e o último dia de aula (para "Onde é a minha aula", o montador de grade e o `.ics`). A "Minha grade" não passa pelo servidor: fica só no aparelho.
 
-**Situação:** as migrações `*_create_rooms.sql` e `*_schedule_rooms_sync.sql` e a Edge Function `sync-class-sections` **ainda não estão em produção**: a aplicação pede a confirmação de uma pessoa. Até lá, a tela diz que não conseguiu carregar as salas.
+**Situação:** as migrações `20261222001324_create_rooms.sql` e `20261222001325_schedule_rooms_sync.sql` e a Edge Function `sync-class-sections` **ainda não estão em produção**. Elas dependem de `public.disciplines`, da frente Disciplinas (migração `20261222001311_create_disciplines`), que precisa estar aplicada antes. Até lá, a tela diz que não conseguiu carregar as salas.
 
 **De onde vem:**
 
 - **USPolis** ([uspolis.com.br](https://www.uspolis.com.br/public/allocations)), o sistema de alocação de salas da Poli: `GET /api/classrooms/full/` e `GET /api/allocations/events?start=...&end=...`, sem login. Ele depende de alguém registrar cada aula, prova, reunião e evento.
-- **JupiterWeb**: as páginas públicas `jupDisciplinaLista?codcg=3` (disciplinas da Poli) e `obterTurma?sgldis=...` (turmas de uma disciplina), sem login. A ideia de lê-las vem do [MatrUSP](https://github.com/matrusp/matrusp).
+- **JupiterWeb**: a página pública `obterTurma?sgldis=...` (turmas de uma disciplina), sem login. A ideia de lê-la vem do [MatrUSP](https://github.com/matrusp/matrusp). A lista de disciplinas e o nome de cada uma vêm de `public.disciplines`, que a frente Disciplinas mantém.
 
 **Por onde passa:**
 
-1. **USPolis, de hora em hora das 6h às 23h:** o pg_cron roda `private.sync_rooms()`, que pede as salas e as ocupações de hoje a 13 dias depois, pela extensão `http` (o mesmo caminho do cardápio). A função tem uma trava própria: no máximo uma consulta a cada 55 minutos, mesmo chamada à mão e mesmo se a anterior falhou.
-2. `private.save_rooms()` troca, numa transação, `public.rooms`, `public.room_occupations` e `public.class_rooms`. Salas de teste e salas de outros prédios sem uso pela Poli ficam de fora. Cada busca vai para `private.room_sync_log`.
-3. **JupiterWeb, de 15 em 15 minutos das 3h às 5h45:** o pg_cron chama `private.request_class_sections_sync()`, que faz um POST na Edge Function [`sync-class-sections`](../supabase/functions/sync-class-sections/index.ts). Ela responde na hora e trabalha em segundo plano: pega até 30 disciplinas vencidas (`private.claim_class_section_batch`), lê uma página por vez, com pausa de 1,5 s ([parse.ts](../supabase/functions/sync-class-sections/parse.ts)), e grava em `public.class_sections` por funções do schema `private`, pela conexão do próprio projeto (`SUPABASE_DB_URL`). Cada disciplina vale 3 dias; a lista de disciplinas da Poli é relida uma vez por dia; as disciplinas que só o USPolis tem (MAT, MAC, Física...) entram também.
-4. Site e app leem as cinco tabelas ([src/lib/rooms.ts](../src/lib/rooms.ts)), só as ocupações de hoje, e guardam uma cópia no aparelho. Salas livres, junção das turmas com as salas, busca, `.ics` e link da grade são montados no aparelho ([src/lib/timetable.ts](../src/lib/timetable.ts)); o montador, em [src/lib/schedule-builder.ts](../src/lib/schedule-builder.ts).
+1. **USPolis, de hora em hora das 6h às 23h:** o pg_cron roda `private.sync_rooms()`, que pede as salas e as ocupações de hoje a 13 dias depois, pela extensão `http` (o mesmo caminho do cardápio), com 25 s de limite por pedido. A função tem uma trava própria: no máximo uma consulta a cada 55 minutos, mesmo chamada à mão e mesmo se a anterior falhou.
+2. `private.save_rooms()` troca, numa transação, `public.rooms`, `public.room_occupations` e `public.class_rooms`. Salas de teste e salas de outros prédios sem uso pela Poli ficam de fora. Cada busca vai para `private.room_sync_log`; num erro, o registro diz só a forma da resposta (o tipo e as chaves), sem copiar o conteúdo.
+3. **JupiterWeb, de 10 em 10 minutos das 3h às 5h50:** o pg_cron chama `private.request_class_sections_sync()`, que faz um POST na Edge Function [`sync-class-sections`](../supabase/functions/sync-class-sections/index.ts). Ela responde na hora e trabalha em segundo plano:
+   - pede ao banco até 15 disciplinas (`private.claim_class_section_batch`). A fila é `public.disciplines` mais as disciplinas de `public.class_rooms`; primeiro as nunca lidas, depois as vencidas (3 dias para as que têm turma ou sala, 14 para as sem oferecimento). O banco só entrega disciplinas entre 3h e 6h de São Paulo, uma rodada por vez e no máximo uma a cada 8 minutos;
+   - lê uma página por vez, com pausa de 1,5 s e 25 s de limite ([parse.ts](../supabase/functions/sync-class-sections/parse.ts)), e grava em `public.class_sections` (`private.save_class_sections`). A disciplina só conta como lida depois de lida (`private.class_section_checks`);
+   - uma página com erro adia a disciplina para a noite seguinte (`private.defer_class_section_subject`). Recusa (403, 429), erro do servidor (5xx) ou demora encerram a rodada, e as disciplinas que não chegaram a ser lidas continuam na fila como estavam;
+   - a rodada fica em `private.class_section_sync_log`: aberta com `ok` vazio, fechada com o resumo.
+
+   Com cerca de 1.700 disciplinas na fila (dezembro de 2026) e umas 270 páginas por noite, a primeira volta leva cerca de uma semana.
+4. Site e app leem as tabelas e os nomes de `public.disciplines` ([src/lib/rooms.ts](../src/lib/rooms.ts)), só as ocupações de hoje, e guardam uma cópia no aparelho. Salas livres, junção das turmas com as salas, busca, `.ics` e link da grade são montados no aparelho ([src/lib/timetable.ts](../src/lib/timetable.ts)); o montador, em [src/lib/schedule-builder.ts](../src/lib/schedule-builder.ts).
 
 **Tabelas:**
 
@@ -445,29 +451,30 @@ Qualquer pessoa lê as duas.
 |---|---|---|---|
 | `public.rooms` | Prédio, nome, lugares, andar e acessibilidade de cada sala (o id é o do USPolis) | Qualquer pessoa | Só `private.save_rooms` |
 | `public.room_occupations` | Ocupações de hoje a 13 dias, em minutos do dia: tipo (aula, prova, reunião, evento) e, em aulas e provas, o código da disciplina e da turma | Qualquer pessoa | Só `private.save_rooms` |
-| `public.class_rooms` | A sala de cada aula semanal de cada turma (vazia se ainda não alocada) | Qualquer pessoa | Só `private.save_rooms` |
-| `public.class_sections` | Turmas: tipo, teórica vinculada, horários, vagas, matriculados e vagas por grupo | Qualquer pessoa | Só a Edge Function, por `private.save_class_sections` |
+| `public.class_rooms` | A sala de cada aula semanal de cada turma (vazia se ainda não alocada) e o nome da disciplina no USPolis | Qualquer pessoa | Só `private.save_rooms` |
+| `public.class_sections` | Turmas: tipo, teórica vinculada, horários, vagas, matriculados, vagas por grupo, início e fim (sem o nome da disciplina, que está em `public.disciplines`) | Qualquer pessoa | Só a Edge Function, por `private.save_class_sections` |
 | `public.source_checks` | Última busca certa no USPolis e no JupiterWeb | Qualquer pessoa | Só as buscas |
 | `private.room_sync_log`, `private.class_section_sync_log` | Resultado de cada busca, 30 dias | Ninguém pela API | Só as buscas |
-| `private.class_section_subjects` | Disciplinas a consultar e quando cada uma foi consultada | Ninguém pela API | Só as buscas |
+| `private.class_section_checks` | Quando cada disciplina foi lida no JupiterWeb | Ninguém pela API | Só as buscas |
 
-**Dados pessoais:** o USPolis e o JupiterWeb publicam o nome de professores e de quem reservou cada sala, e o título de reuniões ("Reunião Prof. ..."). **Nada disso é guardado**: de reuniões e eventos fica só o tipo; de aulas e provas, os códigos. A leitura do JupiterWeb pula a coluna de professores. Para passar a mostrar professores (decisão do Grêmio, ver [lgpd.md](lgpd.md), regra 10): leia a 4ª célula das linhas de horário em `parseSections`, acrescente `professors text[]` em `public.class_sections` e em `private.save_class_sections`, e mostre em `SectionInfo` ([section-info.tsx](../src/components/rooms/section-info.tsx)).
+**Dados pessoais:** o USPolis e o JupiterWeb publicam o nome de professores e de quem reservou cada sala, e o título de reuniões ("Reunião Prof. ..."). **Nada disso é guardado**: de reuniões e eventos fica só o tipo; de aulas e provas, os códigos. A leitura do JupiterWeb pula a coluna de professores, e os registros de erro não copiam trechos das respostas. Para passar a mostrar professores (decisão do Grêmio, ver [lgpd.md](lgpd.md), regra 10): leia a 4ª célula das linhas de horário em `parseSections`, acrescente `professors text[]` em `public.class_sections` e em `private.save_class_sections`, e mostre em `SectionInfo` ([section-info.tsx](../src/components/rooms/section-info.tsx)).
 
-**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. A Edge Function é pública (sem JWT), mas chamá-la a mais não consulta mais o JupiterWeb: ela só pega disciplinas vencidas e no máximo uma rodada a cada 10 minutos. A "Minha grade" fica no aparelho de cada um (`rooms:my-timetable`), e o link de compartilhar leva a grade no próprio endereço (`?grade=PCS3110~2027101`), sem servidor.
+**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. A Edge Function é pública (sem JWT), mas chamá-la a mais não consulta mais o JupiterWeb: fora da janela das 3h às 6h, com uma rodada em andamento ou logo depois de outra, o banco não entrega disciplina nenhuma. A "Minha grade" fica no aparelho de cada um (`rooms:my-timetable`), e o link de compartilhar leva a grade no próprio endereço público do site (`?grade=PCS3110~2027101`), sem servidor.
 
 **Como conferir** (no SQL Editor do Supabase):
 
 ```sql
--- Últimas buscas no USPolis e no JupiterWeb
+-- Últimas buscas no USPolis e no JupiterWeb (ok vazio: rodada em andamento ou cortada)
 select * from private.room_sync_log order by id desc limit 5;
 select * from private.class_section_sync_log order by id desc limit 5;
 -- O que está no ar
 select (select count(*) from public.rooms) as salas,
        (select count(*) from public.room_occupations where date = current_date) as ocupacoes_hoje,
        (select count(*) from public.class_sections) as turmas,
-       (select count(*) from private.class_section_subjects where checked_at is null) as nunca_consultadas;
--- Buscar agora (o USPolis respeita a trava de 1 hora; o JupiterWeb, a de 10 minutos)
+       (select count(*) from private.class_section_checks) as disciplinas_lidas;
+-- Buscar no USPolis agora (respeita a trava de 1 hora)
 select private.sync_rooms();
+-- Pedir uma rodada do JupiterWeb (só faz algo entre 3h e 6h de São Paulo)
 select private.request_class_sections_sync();
 ```
 
@@ -476,5 +483,5 @@ select private.request_class_sections_sync();
 - As duas fontes são internas e não documentadas: mudam sem aviso. O que fazer está em [pontos de falha](pontos-de-falha.md#uspolis-e-jupiterweb).
 - O USPolis só tem o que alguém registrou: "livre" quer dizer "sem nada registrado". Fora do período letivo quase não há ocupações.
 - Entre um semestre e outro, o JupiterWeb tira as turmas do ar antes de publicar as novas. As turmas do último semestre publicado ficam guardadas enquanto nenhuma disciplina da rodada vier com turmas.
-- Uma rodada que a plataforma interrompe no meio deixa as disciplinas que faltaram marcadas como consultadas: elas só voltam em 3 dias.
-- O `.ics` não tem data de fim (o semestre não vem nos dados): a tela explica como apagar a série.
+- Depende de `public.disciplines`: se a frente Disciplinas parar de atualizar a lista, disciplina nova não entra na fila (a não ser que o USPolis a tenha).
+- O `.ics` vai até o último dia de aula que o JupiterWeb publica. Turma sem essa data fica sem fim, e a tela explica como apagar a série.
