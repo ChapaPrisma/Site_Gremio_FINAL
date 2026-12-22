@@ -37,6 +37,54 @@ const pages = [
     title: 'Sobre · Grêmio Politécnico',
   },
   { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
+  {
+    path: 'guide/buses',
+    name: 'circulares',
+    h1: 'Circulares',
+    title: 'Circulares · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/extension-groups',
+    name: 'grupos-de-extensao',
+    h1: 'Grupos de extensão e coletivos',
+    title: 'Grupos de extensão e coletivos · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/projects',
+    name: 'projetos',
+    h1: 'Projetos com grupos e empresas',
+    title: 'Projetos com grupos e empresas · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/transparency',
+    name: 'transparencia',
+    h1: 'Transparência',
+    title: 'Transparência · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/demands',
+    name: 'demandas',
+    h1: 'Demandas',
+    title: 'Demandas · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/problems',
+    name: 'mapa-de-problemas',
+    h1: 'Mapa de problemas',
+    title: 'Mapa de problemas · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/first-steps',
+    name: 'manual-do-bixo',
+    h1: 'Manual do bixo',
+    title: 'Manual do bixo · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/buildings',
+    name: 'onde-fica-cada-engenharia',
+    h1: 'Onde fica cada engenharia',
+    title: 'Onde fica cada engenharia · Grêmio Politécnico',
+  },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {
@@ -66,9 +114,12 @@ function collectErrors(page: Page, expectedNotFound?: RegExp) {
 }
 
 // Elementos que passam da borda direita da tela: rolagem horizontal ou conteúdo cortado.
+// O desenho dentro de um <svg> (como as ruas do mapa aproximado) é cortado pelo próprio svg, que
+// continua sendo conferido; por isso os elementos de dentro dele não contam.
 function elementsPastRightEdge(page: Page) {
   return page.evaluate(() =>
     Array.from(document.querySelectorAll('#root *'))
+      .filter((element) => !element.parentElement?.closest('svg'))
       .filter((element) => {
         const box = element.getBoundingClientRect();
         return box.width > 0 && box.right > window.innerWidth + 1;
