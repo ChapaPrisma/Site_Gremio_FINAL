@@ -17,6 +17,7 @@ import {
   nowInSaoPaulo,
   readCachedRestaurantHours,
   restaurantsNow,
+  type SaoPauloNow,
 } from '@/lib/restaurants-now';
 
 // Tela provisória: um resumo do que serve agora (bandejões abertos e o prato, as próximas datas
@@ -132,14 +133,18 @@ function NoticeItem({ notice }: { notice: Notice }) {
 }
 
 function RestaurantsNow() {
-  const state = useCachedData(fetchRestaurantHours, readCachedRestaurantHours);
   // Atualiza a cada minuto: o bandejão que fecha às 14h some da lista de abertos às 14h.
   const [now, setNow] = useState(() => nowInSaoPaulo());
   useEffect(() => {
     const timer = setInterval(() => setNow(nowInSaoPaulo()), 60_000);
     return () => clearInterval(timer);
   }, []);
+  // A chave é o dia: na virada da meia-noite a seção recomeça e busca o cardápio do dia novo.
+  return <RestaurantsToday key={now.date} now={now} />;
+}
 
+function RestaurantsToday({ now }: { now: SaoPauloNow }) {
+  const state = useCachedData(fetchRestaurantHours, readCachedRestaurantHours);
   const restaurants = state.status === 'ready' ? restaurantsNow(state.data, now) : [];
 
   return (

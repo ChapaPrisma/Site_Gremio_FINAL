@@ -4,8 +4,8 @@ import { supabase } from './supabase';
 
 // Quais bandejões estão abertos agora e o que tem no prato, para o Início. Junta os horários de
 // dias letivos (public.restaurant_hours, do site antigo, a conferir) com o cardápio de hoje
-// (public.menus, da USP). Quando a USP marca uma refeição como fechada (feriado, férias), ela
-// conta como fechada, mesmo dentro do horário.
+// (public.menus, da USP). Uma refeição só conta como aberta se a USP publicou o cardápio dela para
+// hoje e não a marcou como fechada; o café da manhã segue o almoço.
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner';
 
@@ -117,16 +117,29 @@ export function formatTime(minutes: number): string {
   return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
 }
 
+// Uma refeição só conta como aberta se a USP publicou o cardápio dela para hoje e não a marcou
+// como fechada: sem cardápio, não dá para saber se o bandejão abriu (férias, recesso). O café da
+// manhã não tem cardápio na USP: ele segue o almoço do mesmo dia.
 export function restaurantNow(restaurant: RestaurantHours, now: SaoPauloNow): RestaurantNow {
+  const base = { id: restaurant.id, name: restaurant.name };
+  if (!restaurant.hours.length) {
+    return { ...base, open: false, status: 'Horário não cadastrado', dish: [] };
+  }
+
   const menus = restaurant.menus.filter((menu) => menu.date === now.date);
-  const closedByUsp = (meal: Meal) => menus.some((menu) => menu.meal === meal && menu.isClosed);
-  const slots = restaurant.hours
-    .filter((h) => h.weekday === now.weekday && !closedByUsp(h.meal))
+  const menuOf = (meal: Meal) =>
+    menus.find((menu) => menu.meal === (meal === 'breakfast' ? 'lunch' : meal));
+  const served = (meal: Meal) => {
+    const menu = menuOf(meal);
+    return menu !== undefined && !menu.isClosed;
+  };
+  const dishOf = (meal: Meal) => (meal === 'breakfast' ? [] : (menuOf(meal)?.items ?? []));
+
+  const today = restaurant.hours.filter((h) => h.weekday === now.weekday);
+  const slots = today
+    .filter((h) => served(h.meal))
     .map((h) => ({ meal: h.meal, opens: toMinutes(h.opensAt), closes: toMinutes(h.closesAt) }))
     .sort((a, b) => a.opens - b.opens);
-  const dishOf = (meal: Meal) =>
-    menus.find((menu) => menu.meal === meal && !menu.isClosed)?.items ?? [];
-  const base = { id: restaurant.id, name: restaurant.name };
 
   const current = slots.find((s) => now.minutes >= s.opens && now.minutes < s.closes);
   if (current) {
@@ -146,11 +159,11 @@ export function restaurantNow(restaurant: RestaurantHours, now: SaoPauloNow): Re
       dish: dishOf(next.meal),
     };
   }
-  const today = restaurant.hours.filter((h) => h.weekday === now.weekday);
-  let status = now.weekday === 0 ? 'Fechado aos domingos' : 'Fechado hoje';
-  if (today.length && today.every((h) => closedByUsp(h.meal)))
-    status = 'Fechado hoje, segundo a USP';
-  else if (today.length) status = 'Fechado por hoje';
+
+  let status = 'Fechado por hoje';
+  if (!today.length) status = now.weekday === 0 ? 'Fechado aos domingos' : 'Fechado hoje';
+  else if (!menus.length) status = 'Sem cardápio publicado hoje';
+  else if (today.every((h) => menuOf(h.meal)?.isClosed)) status = 'Fechado hoje, segundo a USP';
   return { ...base, open: false, status, dish: [] };
 }
 
