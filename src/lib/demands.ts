@@ -6,6 +6,11 @@
 // Nunca use aqui o e-mail de uma chapa nem o de uma pessoa.
 export const demandsEmail: string | null = null;
 
+// Limite do texto: um endereço mailto: muito longo é cortado ou recusado por alguns apps de e-mail
+// e navegadores. Com 1500 caracteres, mesmo com acentos codificados, o endereço fica abaixo de
+// uns 15 mil caracteres.
+export const maxTextLength = 1500;
+
 export const demandKinds = ['Proposta', 'Demanda', 'Denúncia'] as const;
 export type DemandKind = (typeof demandKinds)[number];
 
@@ -37,7 +42,7 @@ export function demandMailto(email: string, demand: Demand): string {
     `Tipo: ${demand.kind}`,
     `Assunto: ${demand.topic}`,
     '',
-    demand.text.trim(),
+    demand.text.trim().slice(0, maxTextLength),
     '',
     'Enviado pelo formulário de demandas do site do Grêmio Politécnico.',
   ].join('\n');

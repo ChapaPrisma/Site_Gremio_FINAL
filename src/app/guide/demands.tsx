@@ -13,6 +13,7 @@ import {
   demandMailto,
   demandsEmail,
   demandTopics,
+  maxTextLength,
   missingFields,
   type DemandKind,
   type DemandTopic,
@@ -116,15 +117,26 @@ export default function DemandsScreen() {
           onChangeText={setText}
           multiline
           numberOfLines={6}
-          maxLength={4000}
+          maxLength={maxTextLength}
           style={[inputStyle, styles.textarea]}
         />
+        <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
+          {text.length} de {maxTextLength} caracteres
+        </ThemedText>
       </Field>
 
       <ThemedText>
         A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. O site não
         guarda nada do que você escreve.
       </ThemedText>
+      <View>
+        <ThemedText>
+          Quem lê a mensagem é a diretoria do Grêmio. Por quanto tempo ela fica guardada:
+        </ThemedText>
+        <ThemedText>
+          [A PREENCHER: por quanto tempo o Grêmio guarda os e-mails de demandas]
+        </ThemedText>
+      </View>
       <ThemedText type="small" themeColor="textSecondary">
         Evite pôr nome ou dados de outras pessoas, e informações de saúde, religião ou opinião
         política, quando não forem necessários.
