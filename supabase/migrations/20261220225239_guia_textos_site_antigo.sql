@@ -110,11 +110,7 @@ Duas vezes por ano, o Grêmio reúne os grupos de extensão e os coletivos da Po
 
 [A CONFERIR: frequência da Feira e números de 2026]
 
-[A PREENCHER: data da próxima Feira.]
-
-## Seu grupo não está aqui?
-
-Fale com o Grêmio pelo [Contato](/guide/contato) para incluir o seu grupo ou corrigir uma informação.$md$),
+[A PREENCHER: data da próxima Feira.]$md$),
 
 ('minerva', null, 5, 'Minerva',
  'As grandes palestras do ano organizadas pelo Grêmio Politécnico: as Aulas Magnas e as palestras com os grupos de extensão.',

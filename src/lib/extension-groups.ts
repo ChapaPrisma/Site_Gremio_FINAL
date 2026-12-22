@@ -51,12 +51,29 @@ export function readCachedExtensionGroups(): Promise<ExtensionGroup[] | null> {
   return readCachedJson<ExtensionGroup[]>(cacheKey);
 }
 
-const byName = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
+// As áreas na ordem do site antigo, a mesma da restrição da tabela. Uma área que não esteja aqui
+// vai para o fim.
+export const areaOrder = [
+  'Equipes de competição',
+  'Tecnologia e estudo',
+  'Mercado e empreendedorismo',
+  'Impacto social e educação',
+  'Cultura e internacional',
+  'Coletivos',
+];
 
-// Áreas em ordem alfabética e, em cada uma, os grupos em ordem alfabética. Sem coluna de ordem:
-// um grupo novo entra no lugar certo sem ninguém precisar escolher a posição.
+const byName = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
+const areaRank = (area: string) => {
+  const index = areaOrder.indexOf(area);
+  return index === -1 ? areaOrder.length : index;
+};
+
+// Áreas na ordem de areaOrder e, em cada uma, os grupos em ordem alfabética. Sem coluna de ordem
+// nos grupos: um grupo novo entra no lugar certo sem ninguém escolher a posição.
 export function groupByArea(groups: ExtensionGroup[]): GroupArea[] {
-  const areas = [...new Set(groups.map((group) => group.area))].sort(byName);
+  const areas = [...new Set(groups.map((group) => group.area))].sort(
+    (a, b) => areaRank(a) - areaRank(b) || byName(a, b),
+  );
   return areas.map((area) => ({
     area,
     groups: groups.filter((group) => group.area === area).sort((a, b) => byName(a.name, b.name)),

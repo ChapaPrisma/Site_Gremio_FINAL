@@ -78,7 +78,7 @@ export default function ExtensionGroupsScreen() {
         <Link href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
           <ThemedText type="linkPrimary">Contato</ThemedText>
         </Link>{' '}
-        para incluir o grupo ou corrigir uma informação. Quando o site tiver contas, cada grupo vai
+        para incluir o grupo ou corrigir uma informação. Quando o site tiver login, cada grupo vai
         poder editar a própria descrição e os links.
       </ThemedText>
     </Screen>

@@ -19,7 +19,7 @@ import {
 
 // Tela provisória: os projetos do Grêmio com grupos de extensão e as parcerias com empresas, com
 // prazo e andamento. Os dados vêm de public.projects e public.project_updates
-// (src/lib/projects.ts). Só leitura: a diretoria vai lançar depois que o site tiver contas.
+// (src/lib/projects.ts). Só leitura: a diretoria vai lançar depois que o site tiver login.
 
 const page: PageInfo = {
   title: 'Projetos com grupos e empresas',
@@ -97,14 +97,15 @@ export default function ProjectsScreen() {
 
       <ThemedText type="small" themeColor="textSecondary">
         Quem publica os projetos é a diretoria do Grêmio. Isso vai ser feito pelo próprio site
-        quando ele tiver contas.
+        quando ele tiver login.
       </ThemedText>
     </Screen>
   );
 }
 
 function ProjectCard({ project, today }: { project: Project; today: string }) {
-  const progress = deadlineProgress(project, today);
+  // Projeto concluído não mostra o prazo que passou.
+  const progress = project.status === 'done' ? null : deadlineProgress(project, today);
   const dates = [
     project.startsOn && `Início: ${formatDate(project.startsOn)}`,
     project.expectedEndOn && `Término previsto: ${formatDate(project.expectedEndOn)}`,
