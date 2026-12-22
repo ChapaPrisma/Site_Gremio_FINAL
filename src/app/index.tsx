@@ -41,6 +41,12 @@ const shortcuts: PageListItem[] = [
     description: 'Os ônibus que entram no campus, no mapa e ao vivo.',
   },
   {
+    key: 'first-steps',
+    href: '/guide/first-steps',
+    title: 'Manual do bixo',
+    description: 'Os primeiros passos de quem acabou de entrar na Poli.',
+  },
+  {
     key: 'extension-groups',
     href: '/guide/extension-groups',
     title: 'Grupos de extensão e coletivos',
