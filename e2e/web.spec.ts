@@ -35,6 +35,36 @@ const pages = [
     h1: 'Circulares',
     title: 'Circulares · Grêmio Politécnico',
   },
+  {
+    path: 'guide/extension-groups',
+    name: 'grupos-de-extensao',
+    h1: 'Grupos de extensão e coletivos',
+    title: 'Grupos de extensão e coletivos · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/projects',
+    name: 'projetos',
+    h1: 'Projetos com grupos e empresas',
+    title: 'Projetos com grupos e empresas · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/transparency',
+    name: 'transparencia',
+    h1: 'Transparência',
+    title: 'Transparência · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/demands',
+    name: 'demandas',
+    h1: 'Demandas',
+    title: 'Demandas · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/problems',
+    name: 'mapa-de-problemas',
+    h1: 'Mapa de problemas',
+    title: 'Mapa de problemas · Grêmio Politécnico',
+  },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {
