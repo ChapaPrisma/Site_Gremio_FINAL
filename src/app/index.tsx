@@ -38,6 +38,7 @@ export default function HomeScreen() {
         </Link>
         : como o projeto é mantido e onde fica o código.
       </ThemedText>
+      <ThemedText><Link href="/guide/rooms"><ThemedText type="linkPrimary">Salas e grade</ThemedText></Link>: salas livres agora, a sala de cada turma e um montador de grade.</ThemedText>
     </Screen>
   );
 }

@@ -1,0 +1,414 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Chip } from '@/components/chip';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Spacing } from '@/constants/theme';
+import {
+  combine,
+  fitsStudent,
+  groupBySchedule,
+  incompatiblePairs,
+  optionsOf,
+  scores,
+  sortOrders,
+  type BuilderSection,
+  type BuilderSubject,
+  type SortOrder,
+} from '@/lib/schedule-builder';
+import {
+  isFull,
+  searchSubjects,
+  timetableBlocks,
+  timetableKey,
+  type ClassSection,
+  type Room,
+  type Subject,
+} from '@/lib/timetable';
+
+import { SectionInfo, SubjectSearchInput } from './section-info';
+import { TimetableDays } from './timetable-days';
+
+// Montador de grade: todas as combinações de turmas sem choque de horário, ordenáveis. A ideia
+// vem do MatrUSP (https://github.com/matrusp/matrusp). A lógica está em src/lib/schedule-builder.ts.
+
+const limit = 2000;
+
+const toBuilder = (section: ClassSection): BuilderSection => ({
+  subjectCode: section.subjectCode,
+  code: section.code,
+  theoryCode: section.theoryCode,
+  schedule: section.meetings.map((meeting) => [meeting.day, meeting.start, meeting.end]),
+});
+
+export function Builder({
+  subjects,
+  rooms,
+  onUse,
+}: {
+  subjects: Map<string, Subject>;
+  rooms: Map<number, Room>;
+  // Leva para a Minha grade as turmas escolhidas destas disciplinas.
+  onUse: (subjectCodes: string[], keys: string[]) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [excluded, setExcluded] = useState<string[]>([]);
+  const [onlyPoli, setOnlyPoli] = useState(true);
+  const [hideFull, setHideFull] = useState(false);
+  const [order, setOrder] = useState<SortOrder>('gaps');
+  const [current, setCurrent] = useState(0);
+  // Turma escolhida entre as que têm o mesmo horário, por disciplina.
+  const [alternative, setAlternative] = useState<Record<string, number>>({});
+  const [used, setUsed] = useState(false);
+
+  function changed() {
+    setCurrent(0);
+    setAlternative({});
+    setUsed(false);
+  }
+
+  const suggestions = searchSubjects(subjects, query, 8).filter(
+    (subject) => !chosen.includes(subject.code),
+  );
+  const usable = (section: ClassSection) =>
+    section.meetings.length > 0 &&
+    (!hideFull || !isFull(section)) &&
+    (!onlyPoli || fitsStudent(section.groups));
+
+  const list: BuilderSubject[] = chosen.map((code) => {
+    const sections = (subjects.get(code)?.sections ?? []).filter(
+      (section) => section.meetings.length > 0,
+    );
+    const accepted = sections.filter(
+      (section) => usable(section) && !excluded.includes(timetableKey(code, section.code)),
+    );
+    return {
+      code,
+      options: groupBySchedule(optionsOf(accepted.map(toBuilder), sections.map(toBuilder))),
+    };
+  });
+
+  const empty = list
+    .filter((subject) => subject.options.length === 0)
+    .map((subject) => subject.code);
+  const result = chosen.length > 0 && empty.length === 0 ? combine(list, limit) : null;
+  const combos = (result?.combinations ?? [])
+    .map((choice) => ({
+      choice,
+      scores: scores(
+        choice.flatMap((optionIndex, index) => list[index].options[optionIndex].schedule),
+      ),
+    }))
+    .sort((a, b) => sortOrders[order].compare(a.scores, b.scores));
+  const index = Math.min(current, Math.max(0, combos.length - 1));
+  const combo = combos[index];
+
+  const keysOf = (choice: number[]) =>
+    choice.flatMap((optionIndex, subjectIndex) => {
+      const option = list[subjectIndex].options[optionIndex];
+      const pick = Math.min(
+        alternative[list[subjectIndex].code] ?? 0,
+        option.alternatives.length - 1,
+      );
+      return option.alternatives[pick].keys;
+    });
+
+  return (
+    <View style={styles.section}>
+      <ThemedText>
+        Escolha as disciplinas que você quer cursar. O montador mostra todas as grades sem choque de
+        horário; leve a que preferir para a Minha grade. A matrícula continua no JupiterWeb.
+      </ThemedText>
+
+      <SubjectSearchInput label="Acrescentar disciplina" value={query} onChange={setQuery} />
+      {suggestions.length > 0 && (
+        <View style={styles.chips}>
+          {suggestions.map((subject) => (
+            <Chip
+              key={subject.code}
+              role="button"
+              onPress={() => {
+                setChosen([...chosen, subject.code]);
+                setQuery('');
+                changed();
+              }}>
+              {subject.code} {subject.name}
+            </Chip>
+          ))}
+        </View>
+      )}
+
+      {chosen.length === 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Nenhuma disciplina ainda.
+        </ThemedText>
+      ) : (
+        <>
+          <View style={styles.chips}>
+            <Chip
+              role="checkbox"
+              selected={onlyPoli}
+              onPress={() => {
+                setOnlyPoli(!onlyPoli);
+                changed();
+              }}>
+              Só turmas com vaga para a Poli
+            </Chip>
+            <Chip
+              role="checkbox"
+              selected={hideFull}
+              onPress={() => {
+                setHideFull(!hideFull);
+                changed();
+              }}>
+              Esconder turmas lotadas
+            </Chip>
+          </View>
+
+          <View style={styles.result} aria-live="polite">
+            {empty.length > 0 && (
+              <ThemedText>
+                Sem turma para {empty.join(', ')}. Marque ao menos uma turma ou tire a disciplina.
+              </ThemedText>
+            )}
+            {result && combos.length === 0 && <NoCombination list={list} />}
+            {combo && (
+              <>
+                <ThemedText type="smallBold">
+                  {combos.length}
+                  {result?.truncated ? '+' : ''} {combos.length === 1 ? 'grade' : 'grades'} sem
+                  choque de horário
+                  {result?.truncated ? '. São muitas: desmarque turmas para ver menos.' : ''}
+                </ThemedText>
+                <View style={styles.chips} role="radiogroup" aria-label="Ordenar as grades">
+                  {(Object.keys(sortOrders) as SortOrder[]).map((key) => (
+                    <Chip
+                      key={key}
+                      role="radio"
+                      selected={order === key}
+                      onPress={() => {
+                        setOrder(key);
+                        setCurrent(0);
+                      }}>
+                      {sortOrders[key].label}
+                    </Chip>
+                  ))}
+                </View>
+                <View style={styles.nav}>
+                  <Chip
+                    role="button"
+                    label="Grade anterior"
+                    onPress={() => {
+                      setCurrent((index - 1 + combos.length) % combos.length);
+                      setUsed(false);
+                    }}>
+                    ←
+                  </Chip>
+                  <ThemedText type="small">
+                    {index + 1} de {combos.length}
+                  </ThemedText>
+                  <Chip
+                    role="button"
+                    label="Próxima grade"
+                    onPress={() => {
+                      setCurrent((index + 1) % combos.length);
+                      setUsed(false);
+                    }}>
+                    →
+                  </Chip>
+                </View>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {summary(combo.scores)}
+                </ThemedText>
+                {combo.choice.map((optionIndex, subjectIndex) => {
+                  const option = list[subjectIndex].options[optionIndex];
+                  if (option.alternatives.length < 2) return null;
+                  const code = list[subjectIndex].code;
+                  const pick = Math.min(alternative[code] ?? 0, option.alternatives.length - 1);
+                  return (
+                    <View
+                      key={code}
+                      style={styles.chips}
+                      role="radiogroup"
+                      aria-label={`Turma de ${code}`}>
+                      <ThemedText type="small">{code}, turmas no mesmo horário:</ThemedText>
+                      {option.alternatives.map((alt, altIndex) => (
+                        <Chip
+                          key={alt.keys.join()}
+                          role="radio"
+                          selected={pick === altIndex}
+                          onPress={() => {
+                            setAlternative({ ...alternative, [code]: altIndex });
+                            setUsed(false);
+                          }}>
+                          {alt.sections.map((section) => section.code).join(' + ')}
+                        </Chip>
+                      ))}
+                    </View>
+                  );
+                })}
+                <TimetableDays
+                  blocks={timetableBlocks(keysOf(combo.choice), subjects).blocks}
+                  rooms={rooms}
+                />
+                <View style={styles.nav}>
+                  <Chip
+                    role="button"
+                    onPress={() => {
+                      onUse(chosen, keysOf(combo.choice));
+                      setUsed(true);
+                    }}>
+                    Usar esta grade
+                  </Chip>
+                  {used && (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      Está na Minha grade.
+                    </ThemedText>
+                  )}
+                </View>
+              </>
+            )}
+          </View>
+          <ThemedText type="smallBold" role="heading" aria-level={3}>
+            Turmas de cada disciplina
+          </ThemedText>
+          {chosen.map((code) => {
+            const subject = subjects.get(code);
+            const sections = (subject?.sections ?? []).filter(usable);
+            return (
+              <View key={code} style={styles.subject}>
+                <View style={styles.subjectHead}>
+                  <ThemedText type="smallBold" role="heading" aria-level={4} style={styles.grow}>
+                    {code} {subject?.name}
+                  </ThemedText>
+                  <Chip
+                    role="button"
+                    label={`Tirar ${code} do montador`}
+                    onPress={() => {
+                      setChosen(chosen.filter((item) => item !== code));
+                      changed();
+                    }}>
+                    Tirar
+                  </Chip>
+                </View>
+                {sections.length === 0 ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {subject?.sections.length
+                      ? 'As turmas desta disciplina reservam vaga para outras unidades ou estão lotadas. Desmarque os filtros acima para ver todas.'
+                      : 'Sem turma neste semestre.'}
+                  </ThemedText>
+                ) : (
+                  <>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      Desmarque as turmas que você não quer.
+                    </ThemedText>
+                    {sections.map((section) => {
+                      const key = timetableKey(code, section.code);
+                      const accepted = !excluded.includes(key);
+                      return (
+                        <Pressable
+                          key={section.code}
+                          role="checkbox"
+                          aria-checked={accepted}
+                          onPress={() => {
+                            setExcluded(
+                              accepted
+                                ? [...excluded, key]
+                                : excluded.filter((item) => item !== key),
+                            );
+                            changed();
+                          }}>
+                          <ThemedView
+                            type={accepted ? 'backgroundSelected' : 'backgroundElement'}
+                            style={styles.option}>
+                            <SectionInfo section={section} rooms={rooms} />
+                            <ThemedText type="small" themeColor="textSecondary">
+                              {accepted ? 'Entra no montador' : 'Fora do montador'}
+                            </ThemedText>
+                          </ThemedView>
+                        </Pressable>
+                      );
+                    })}
+                  </>
+                )}
+              </View>
+            );
+          })}
+        </>
+      )}
+    </View>
+  );
+}
+
+// "3 dias com aula, 1h40 de janelas na semana."
+function summary(value: { days: number; gaps: number }) {
+  const hours = Math.floor(value.gaps / 60);
+  const minutes = Math.round(value.gaps % 60);
+  const gaps = value.gaps
+    ? `${hours ? `${hours} h` : ''}${hours && minutes ? ' e ' : ''}${minutes ? `${minutes} min` : ''} de janelas`
+    : 'sem janelas';
+  return `${value.days} ${value.days === 1 ? 'dia' : 'dias'} com aula, ${gaps} na semana.`;
+}
+
+// Quando nada cabe: os pares que nunca cabem juntos e quantas grades sobram sem cada disciplina.
+function NoCombination({ list }: { list: BuilderSubject[] }) {
+  const pairs = incompatiblePairs(list);
+  const without = list
+    .map((subject) => ({
+      code: subject.code,
+      count: combine(
+        list.filter((other) => other !== subject),
+        limit,
+      ).combinations.length,
+    }))
+    .filter((item) => item.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+  return (
+    <ThemedText>
+      Não existe grade sem choque de horário com todas estas disciplinas e turmas.
+      {pairs.length > 0 &&
+        ` Não cabem juntas de jeito nenhum: ${pairs.map(([a, b]) => `${a} e ${b}`).join('; ')}.`}
+      {without.length > 0 &&
+        ` Tirando uma disciplina: ${without.map((item) => `sem ${item.code}, ${item.count}${item.count >= limit ? '+' : ''} ${item.count === 1 ? 'grade' : 'grades'}`).join('; ')}.`}
+    </ThemedText>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: {
+    gap: Spacing.three,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  subject: {
+    gap: Spacing.two,
+  },
+  subjectHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  grow: {
+    flex: 1,
+  },
+  option: {
+    padding: Spacing.two,
+    borderRadius: Spacing.two,
+    gap: Spacing.one,
+  },
+  result: {
+    gap: Spacing.three,
+  },
+  nav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+});

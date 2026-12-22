@@ -7,3 +7,17 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* Versão para imprimir (Minha grade, em Salas e grade): sem a barra de navegação, e com a página
+   inteira, e não só a parte visível da área que rola. */
+@media print {
+  [role='navigation'] {
+    display: none !important;
+  }
+  #root,
+  #root div {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
