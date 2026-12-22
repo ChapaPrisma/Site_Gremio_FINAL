@@ -35,6 +35,7 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Circulares: "A posição ao vivo dos ônibus não está funcionando agora" o tempo todo | [Posição ao vivo (Olho Vivo)](#posição-ao-vivo-olho-vivo) |
 | Circulares: uma linha some do mapa, uma parada está no lugar errado ou o horário não bate | [Trajetos dos circulares (GTFS)](#trajetos-dos-circulares-gtfs) |
 | O mapa do campus fica em branco, sem prédios, ou não arrasta | [Mapa do campus (OpenStreetMap)](#mapa-do-campus-openstreetmap) |
+| Disciplinas: a ficha diz que ainda não foi copiada há dias, ou a busca não acha uma disciplina nova | [JupiterWeb (disciplinas)](#jupiterweb-disciplinas) |
 
 ## Por peça
 
@@ -206,6 +207,36 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Linha nova.** A lista `LINES` da função precisa ter a linha; senão o mapa mostra o trajeto e nunca os ônibus.
 
 **Por onde começar:** `curl -s https://pltakuckkespejbqgviw.supabase.co/functions/v1/bus-positions` mostra o `motivo`. Os registros ficam no painel do Supabase, em *Edge Functions > bus-positions > Logs*. Para testar a SPTrans fora da função: `curl -s -X POST "https://api.olhovivo.sptrans.com.br/v2.1/Login/Autenticar?token=<a chave>"` deve responder `true`.
+
+### JupiterWeb (disciplinas)
+
+**Do que depende:** de três páginas públicas do [JupiterWeb](https://uspdigital.usp.br/jupiterweb/), sem documentação: a lista `jupDisciplinaLista` (HTML) e as consultas `pubListarCursoEntrada`, `pubGradeCurricular` e `pubObterDisciplina` do `ControlePublicoDWR` (protocolo DWR). Quem pede é `private.sync_disciplines()`, pela extensão `http` e pelo agendamento `sync-disciplines` do pg_cron, na migração `*_create_disciplines.sql` ([backend.md](backend.md#disciplinas)).
+
+**O que pode mudar e quebrar:**
+
+- **O endereço ou o nome de uma consulta.** O JupiterWeb responde com erro HTTP ou com `handleException`. A etapa falha e o registro guarda a mensagem; numa falha de rede ou HTTP, a rodada de fichas para e tenta de novo 15 minutos depois.
+- **Os campos do pedido.** O corpo imita o que a página pública manda (`callCount`, `c0-scriptName`, `c0-param0=string:<consulta>`, os parâmetros como `c0-e1` e `c0-param1=Object_Object:{...}`, `page=/jupiterweb/jupCarreira.jsp`). Um campo novo obrigatório faz o JupiterWeb recusar.
+- **O formato da resposta DWR.** O leitor espera `remote.handleCallback("..","..",<valor>);` seguido de `})();` e `//#DWR-END#`, com as strings entre aspas duplas e acentos escapados (`\u00E1`). Uma string com aspas simples ou um escape que o JSON não aceita (como `\'`) quebra a leitura daquele pedido.
+- **Os nomes dos campos.** Grade: `coddis`, `nomdis`, `creaul`, `cretrb`, `tipobg` (`O`, `L`, `V`), `numsemidl`. Cursos: `codcur`, `codhab`, `nomhab`. Ficha: `nomdis`, `creaul`, `cretrb`, `pgmrsudis`, `objdis`, `pgmdis`, `dscmtdavl`, `crtavl`, `dscnorrcp`, `dscbbgdis`. Campo renomeado: a ficha chega vazia ou sem nome (e a etapa registra "ficha sem nome").
+- **A lista do catálogo em HTML.** A função procura `sgldis=<sigla>&verdis=<n>...>nome<`. Se a página mudar e vierem menos de 800 disciplinas, a etapa falha de propósito e nada é sobrescrito.
+- **Codificação.** As páginas vêm em ISO-8859-1. A extensão `http` converte pelo `charset` do cabeçalho; se a USP deixar de mandá-lo, os acentos do catálogo saem trocados (a ficha não, porque vem escapada).
+- **Bloqueio ou lentidão.** O JupiterWeb pode limitar pedidos vindos do Supabase (servidores da AWS em São Paulo). O tempo de espera é 30 s por pedido e 120 s para o catálogo.
+
+**Como aparece:** `private.discipline_sync_log` com `ok = false` e o erro em `detail`. A tela continua mostrando o que já foi buscado; a ficha nunca buscada diz que ainda não foi copiada, e a data "Copiada do JupiterWeb em" para de avançar.
+
+**Por onde começar:**
+
+1. Leia o erro: `select ran_at, step, target, ok, detail from private.discipline_sync_log order by id desc limit 10;`
+2. Repita o pedido de uma ficha fora do banco. Se a resposta começar por `throw 'allowScriptTagRemoting is false.';` e tiver `handleCallback("0","0",{coddis:"MAT2453",...`, o JupiterWeb está igual e o problema é do nosso lado:
+
+   ```sh
+   curl -s https://uspdigital.usp.br/jupiterweb/dwr/call/plaincall/ControlePublicoDWR.obter.dwr \
+     -H 'Content-Type: text/plain' \
+     --data-binary $'callCount=1\nwindowName=\nc0-scriptName=ControlePublicoDWR\nc0-methodName=obter\nc0-id=0\nc0-param0=string:pubObterDisciplina\nc0-e1=string:MAT2453\nc0-e2=number:0\nc0-param1=Object_Object:{coddis:reference:c0-e1, verdis:reference:c0-e2}\nbatchId=0\ninstanceId=0\npage=%2Fjupiterweb%2FjupCarreira.jsp\nscriptSessionId=0000000000000000\n'
+   ```
+
+3. Se mudou, abra a ficha de uma disciplina no JupiterWeb com as ferramentas de desenvolvedor na aba Rede e veja que pedido a página faz agora. O projeto [usp-mcp](https://github.com/CaioCastro1/mcp-usp), que mapeou esse caminho, pode já ter se adaptado.
+4. Corrija numa migração nova, com `create or replace function`, e rode `select private.sync_disciplines();` para conferir.
 
 ### Mapa do campus (OpenStreetMap)
 

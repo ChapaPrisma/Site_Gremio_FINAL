@@ -307,3 +307,64 @@ Os registros da função ficam no painel, em *Edge Functions > bus-positions > L
 - Chamada sem limite por pessoa: o cache segura o número de pedidos à SPTrans (por instância da função), mas não o número de chamadas à função.
 
 **Migrações:** `20261221154051_create_bus_lines` (tabela, política e textos) `20261221154417_seed_bus_lines_directions` (trajetos e paradas, gerados pelo script) e `20261221182415_bus_lines_weekend_from_gtfs` (dias e horário das 8012 e 8022 como o GTFS traz). Função: [supabase/functions/bus-positions/index.ts](../supabase/functions/bus-positions/index.ts), publicada com verificação de JWT desligada (a chave publicável não é um JWT e os dados são públicos).
+
+## Disciplinas
+
+**O que é:** a tela **Disciplinas** (`/guide/disciplines`): a busca de disciplinas da Poli, as do 1º semestre de cada curso e a ficha de cada uma (`/guide/disciplines/<sigla>`), com créditos, do que trata, objetivos, programa, avaliação, recuperação e bibliografia. A matéria do Fuja leva à ficha pelo código.
+
+**De onde vem:** do [JupiterWeb](https://uspdigital.usp.br/jupiterweb/), pelas mesmas chamadas que as páginas públicas dele fazem, sem login nem chave. São três:
+
+- `jupDisciplinaLista?letra=A-Z&tipo=D&codcg=3`: a lista em HTML das disciplinas ativas da Poli (sigla e nome, umas 1.640).
+- `ControlePublicoDWR`, consultas `pubListarCursoEntrada` (os 11 cursos de entrada da Poli) e `pubGradeCurricular` (a grade de cada um, com o semestre ideal, o tipo e os créditos).
+- `ControlePublicoDWR`, consulta `pubObterDisciplina`: a ficha de uma disciplina, na versão vigente.
+
+O caminho até o `ControlePublicoDWR` foi mapeado pelo projeto [usp-mcp](https://github.com/CaioCastro1/mcp-usp). O leitor das respostas (`private.dwr_to_jsonb`) foi escrito neste projeto, no mesmo estilo do leitor do cardápio, e não deriva do código deles.
+
+**Por onde passa:**
+
+1. A cada 15 minutos (aos 2, 17, 32 e 47, em UTC), o pg_cron roda `private.sync_disciplines()`. Ela faz **uma** etapa por rodada, a primeira que estiver vencida:
+   - **grades**, uma vez por mês: os cursos e a grade de cada um (12 pedidos, com 1,5 s entre eles). Disciplinas de outras unidades (MAT, Física, Química) entram no catálogo por aqui;
+   - **catálogo**, uma vez por semana: a lista da Poli (1 pedido, uma página de 1,4 MB);
+   - **fichas**: até 5 fichas vencidas, com 1,5 s entre os pedidos. Uma ficha vale 120 dias (um semestre). Primeiro as do 1º semestre dos cursos, depois as das grades, depois o resto. A primeira carga do catálogo inteiro leva uns 4 dias; depois, umas 14 fichas por dia.
+   Quando nada venceu, a rodada termina sem pedir nada à USP.
+2. As respostas viram linhas em `public.disciplines`, `public.courses` e `public.course_disciplines`. Cada etapa, certa ou errada, fica em `private.discipline_sync_log` por 30 dias.
+3. Site e app leem o catálogo inteiro (sigla, nome e créditos, em 2 pedidos de até 1.000 linhas) e o 1º semestre de cada curso ([src/lib/disciplines.ts](../src/lib/disciplines.ts)), e guardam uma cópia no aparelho. A busca roda no aparelho, sobre essa cópia ([src/lib/discipline-search.ts](../src/lib/discipline-search.ts)), e funciona sem internet.
+4. A ficha vem uma a uma, quando alguém abre, e também fica guardada no aparelho.
+5. No build do site, cada disciplina com ficha buscada ganha um HTML com título e descrição.
+
+**Tabelas:**
+
+| Tabela | O que guarda | Quem lê | Quem escreve |
+|---|---|---|---|
+| `public.disciplines` | Sigla, nome, créditos-aula e créditos-trabalho, os campos da ficha (`summary`, `objectives`, `program`, `evaluation`, `criteria`, `recovery`, `bibliography`), `listed_at` (última vez no catálogo da Poli) e `checked_at` (última busca da ficha; preenchido com a ficha vazia quer dizer que o JupiterWeb não a tem) | Qualquer pessoa | Só a função de busca |
+| `public.courses` | Os cursos de entrada da Poli como o JupiterWeb os chama; o `id` é `<código do curso>-<habilitação>` (`3023-3000` é a Civil) | Qualquer pessoa | Só a função de busca |
+| `public.course_disciplines` | A grade pública de cada curso: disciplina, semestre ideal e tipo (`required`, `elective`, `free`) | Qualquer pessoa | Só a função de busca |
+| `private.discipline_sync_log` | Resultado de cada etapa | Ninguém pela API | Só a função de busca |
+
+**Dados pessoais:** nenhum. A ficha do JupiterWeb não traz o nome do professor nessas consultas, e a função só guarda os campos acima. A bibliografia cita autores de livros, que são referência pública. O texto da ficha é escrito pelos departamentos e pode, em tese, citar um docente pelo nome; a conferência abaixo mostra se isso acontecer.
+
+**Como conferir:**
+
+```sql
+-- O que já chegou
+select count(*) filter (where checked_at is not null) as fichas, count(*) as disciplinas,
+  (select count(*) from public.courses) as cursos from public.disciplines;
+-- As últimas etapas
+select ran_at, step, target, ok, detail from private.discipline_sync_log order by id desc limit 10;
+-- Buscar agora, sem esperar o agendador (uma etapa por chamada)
+select private.sync_disciplines();
+-- Texto de ficha que cite um docente (deve voltar vazio, ou só frases sem nome)
+select code, substring(concat_ws(' ', summary, objectives, program, evaluation, criteria, recovery)
+  from '.{0,40}(?:[Pp]rof\.|[Pp]rofessora? [A-Z]).{0,40}') from public.disciplines
+where concat_ws(' ', summary, objectives, program, evaluation, criteria, recovery) ~ '[Pp]rof\.|[Pp]rofessora? [A-Z]';
+```
+
+**Frágil ou pendente:**
+
+- As três chamadas imitam páginas públicas do JupiterWeb, sem documentação. Se a USP mudar alguma, a etapa falha, o registro mostra o erro e o que já foi buscado continua no ar ([pontos de falha](pontos-de-falha.md#jupiterweb-disciplinas)).
+- Disciplina desativada continua no catálogo e na busca: `listed_at` para de avançar, mas nada a tira da tabela.
+- "Onde é dada" sai da sigla (o departamento ou a unidade), numa lista em `src/lib/disciplines.ts` que veio do site antigo, com `[A CONFERIR]` na tela. Não diz a sala: algumas turmas têm aula em outro prédio.
+- As fichas são as da versão vigente. O histórico das ementas e a análise semestral, que o site antigo fazia para a gestão, ficam para depois do login.
+- Cada ficha com HTML próprio ocupa uns 24 KB no site publicado; com o catálogo inteiro, uns 40 MB.
+
+**Migração:** `20261222001311_create_disciplines` (tabelas, funções e o agendamento `sync-disciplines`).
