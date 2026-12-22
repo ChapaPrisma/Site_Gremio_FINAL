@@ -200,13 +200,13 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 
 1. Quem mantém o Fuja roda [scripts/fujas/questoes.mjs](../scripts/fujas/questoes.mjs) sobre a pasta do material e aplica o SQL gerado como migração ([passo a passo](fujas.md#material-novo-passo-a-passo)).
 2. Site e app leem as cinco tabelas pela [src/lib/fuja-questions.ts](../src/lib/fuja-questions.ts), uma prova por vez, e guardam uma cópia no aparelho. As contas do Raio-X são feitas no aparelho, a partir das questões.
-3. O simulado (prova escolhida, minutos e horário de término) fica só no aparelho, no armazenamento local. Nada vai para o servidor.
+3. O simulado (prova escolhida, minutos e horário de término) fica só no aparelho, no armazenamento local. Nada vai para o servidor. A duração proposta é a da prova; sem ela, a sugerida da matéria (`mock_duration_min`); sem ela, a mediana das provas contadas (sem material complementar); sem nenhuma, 110 min. A tela diz de onde veio o número.
 
 **Tabelas:**
 
 | Tabela | O que guarda | Quem lê | Quem escreve |
 |---|---|---|---|
-| `public.fuja_taxonomies` | Uma linha por matéria e prova analisada: se a lista de tópicos ainda é proposta (`draft`) e o resumo do que a prova cobra. Apagar a linha apaga o resto em cascata | Qualquer pessoa | Só migrações |
+| `public.fuja_taxonomies` | Uma linha por matéria e prova analisada: se a lista de tópicos ainda é proposta (`draft`), o resumo do que a prova cobra e a duração sugerida para o simulado (`mock_duration_min`, do `simulado.duracao` do `dados.json`, quando há). Apagar a linha apaga o resto em cascata | Qualquer pessoa | Só migrações |
 | `public.fuja_topics` | Tópicos: slug, nome, grupo e ordem | Qualquer pessoa | Só migrações |
 | `public.fuja_patterns` | Padrões: código (`P-LAGRANGE`), nome, como reconhecer, como atacar e ordem | Qualquer pessoa | Só migrações |
 | `public.fuja_papers` | Provas analisadas: id (`MAT2454-2024-P2`), ano, duração quando se sabe, se é material complementar (fora das contas) e os PDFs do enunciado e da resolução, que apontam para `fuja_files` | Qualquer pessoa | Só migrações |
@@ -218,7 +218,7 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 - Tópicos e padrões de cada questão são listas, sem chave estrangeira: quem confere que existem é o script.
 - Nenhum nome de pessoa: o script ignora professor, transcrição, revisão e materiais de professor dos `dados.json`.
 
-**Migrações:** `20261221181701_create_fuja_questions` (tabelas e políticas), `20261222001312_seed_fuja_questions_calculo_2` (Cálculo II, P2 e P3, aplicada) e `20261222003000_seed_fuja_questions` (as outras 20 provas, **ainda não aplicada**: precisa de alguém com acesso ao projeto; depois, renomeie o arquivo para a versão que o Supabase registrar).
+**Migrações:** `20261221181701_create_fuja_questions` (tabelas e políticas), `20261222001312_seed_fuja_questions_calculo_2` (Cálculo II, P2 e P3) e `20261222003601_add_fuja_taxonomy_mock_duration` (duração sugerida do simulado; preenche Cálculo II P2 com 120). As outras 20 pastas com `dados.json` **ainda não estão no banco**: cada uma entra numa migração própria gerada por `node scripts/fujas/questoes.mjs <pasta> <matéria>/<prova>`, aplicada uma a uma. Até lá, as matérias delas não mostram o link do Raio-X.
 
 ## Catálogo do Fuja
 
