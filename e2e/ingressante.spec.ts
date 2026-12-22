@@ -24,15 +24,11 @@ const coursesMigration = `${migrations}/20261221184416_cursos_e_bixos_e_bixetes.
 
 test.describe('textos das migrações', () => {
   // Rotas de src/app/ que os textos podem citar, além das páginas do guia.
-  const routes = [
-    '/menu',
-    '/fujas',
-    '/agenda',
-    '/guide',
-    '/guide/buses',
-    '/guide/buildings',
-    '/guide/first-steps',
-  ];
+  // As telas do Guia saem da própria pasta de rotas, para uma tela nova não exigir mexer aqui.
+  const guideScreens = readdirSync('src/app/guide')
+    .filter((file) => /^[a-z0-9-]+\.tsx$/.test(file) && file !== 'index.tsx')
+    .map((file) => `/guide/${file.replace(/\.tsx$/, '')}`);
+  const routes = ['/menu', '/fujas', '/agenda', '/guide', ...guideScreens];
 
   test('todo link interno dos textos e do Manual do bixo leva a uma página ou rota que existe', () => {
     const sql = readdirSync(migrations)
