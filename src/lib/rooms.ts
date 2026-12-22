@@ -6,7 +6,8 @@ import type { ClassRoom, Occupation, OccupationKind, Room, SectionRow } from './
 
 // Dados da tela Salas e grade. Chegam ao banco por buscas agendadas no USPolis e no JupiterWeb
 // (supabase/migrations/*_create_rooms.sql e supabase/functions/sync-class-sections); aqui só
-// lemos as tabelas e guardamos uma cópia no aparelho. A lógica fica em src/lib/timetable.ts.
+// lemos as tabelas e guardamos uma cópia no aparelho. O nome de cada disciplina vem de
+// public.disciplines (frente Disciplinas). A lógica fica em src/lib/timetable.ts.
 
 export type RoomsData = {
   rooms: Room[];
@@ -15,6 +16,8 @@ export type RoomsData = {
   occupations: Occupation[];
   classRooms: ClassRoom[];
   sections: SectionRow[];
+  // Nome de cada disciplina que tem turma ou sala, por código.
+  disciplineNames: Record<string, string>;
   // Última busca certa em cada fonte (ISO 8601).
   uspolisCheckedAt: string | null;
   jupiterCheckedAt: string | null;
@@ -57,18 +60,19 @@ type ClassRoomRow = {
 type SectionDbRow = {
   subject_code: string;
   code: string;
-  subject_name: string;
   kind: string | null;
   theory_code: string | null;
   schedule: Slot[];
   seats: number | null;
   enrolled: number | null;
   seat_groups: [string, number, number][];
+  starts_on: string | null;
+  ends_on: string | null;
 };
 
 export async function fetchRoomsData(): Promise<RoomsData> {
   const date = todayInSaoPaulo();
-  const [checks, rooms, occupations, classRooms, sections] = await Promise.all([
+  const [checks, rooms, occupations, classRooms, sections, disciplines] = await Promise.all([
     supabase.from('source_checks').select('source, checked_at'),
     fetchAll<RoomRow>('rooms', 'id, building, name, capacity, floor, accessible', ['id']),
     supabase
@@ -84,9 +88,10 @@ export async function fetchRoomsData(): Promise<RoomsData> {
     ),
     fetchAll<SectionDbRow>(
       'class_sections',
-      'subject_code, code, subject_name, kind, theory_code, schedule, seats, enrolled, seat_groups',
+      'subject_code, code, kind, theory_code, schedule, seats, enrolled, seat_groups, starts_on, ends_on',
       ['subject_code', 'code'],
     ),
+    fetchAll<{ code: string; name: string }>('disciplines', 'code, name', ['code']),
   ]);
   if (checks.error) throw checks.error;
   if (occupations.error) throw occupations.error;
@@ -94,6 +99,15 @@ export async function fetchRoomsData(): Promise<RoomsData> {
     (checks.data as { source: string; checked_at: string | null }[]).find(
       (row) => row.source === source,
     )?.checked_at ?? null;
+
+  // Só os nomes que a tela usa, para a cópia no aparelho ficar pequena.
+  const used = new Set([
+    ...sections.map((row) => row.subject_code),
+    ...classRooms.map((row) => row.subject_code),
+  ]);
+  const disciplineNames = Object.fromEntries(
+    disciplines.filter((row) => used.has(row.code)).map((row) => [row.code, row.name]),
+  );
 
   const data: RoomsData = {
     rooms,
@@ -118,14 +132,16 @@ export async function fetchRoomsData(): Promise<RoomsData> {
     sections: sections.map((row) => ({
       subjectCode: row.subject_code,
       code: row.code,
-      subjectName: row.subject_name,
       kind: row.kind,
       theoryCode: row.theory_code,
       schedule: row.schedule,
       seats: row.seats,
       enrolled: row.enrolled,
       seatGroups: row.seat_groups,
+      startsOn: row.starts_on,
+      endsOn: row.ends_on,
     })),
+    disciplineNames,
     uspolisCheckedAt: checkedAt('uspolis'),
     jupiterCheckedAt: checkedAt('jupiterweb'),
   };

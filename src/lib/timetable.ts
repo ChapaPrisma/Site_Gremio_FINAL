@@ -39,17 +39,20 @@ export type ClassRoom = {
   roomId: number | null;
 };
 
-// Uma turma como o JupiterWeb publica (public.class_sections).
+// Uma turma como o JupiterWeb publica (public.class_sections). O nome da disciplina vem de
+// public.disciplines.
 export type SectionRow = {
   subjectCode: string;
   code: string;
-  subjectName: string;
   kind: string | null;
   theoryCode: string | null;
   schedule: Slot[];
   seats: number | null;
   enrolled: number | null;
   seatGroups: [string, number, number][];
+  // Primeiro e último dia de aula ("2027-03-01"), quando o JupiterWeb publica.
+  startsOn: string | null;
+  endsOn: string | null;
 };
 
 export type Meeting = { day: number; start: number; end: number; roomId: number | null };
@@ -65,6 +68,8 @@ export type ClassSection = {
   enrolled: number | null;
   groups: string[];
   meetings: Meeting[];
+  startsOn: string | null;
+  endsOn: string | null;
 };
 
 export type Subject = { code: string; name: string; sections: ClassSection[] };
@@ -92,6 +97,22 @@ export function minuteInSaoPaulo(now = new Date()): number {
 }
 
 // ---------- Salas livres ----------
+
+// Minutos entre dois instantes (em milissegundos) contados só das 6h à meia-noite de São Paulo,
+// quando a busca no USPolis roda (de hora em hora). Serve ao aviso "O USPolis não responde desde":
+// a pausa da madrugada não conta como atraso. São Paulo está em UTC-3 o ano todo.
+export function syncMinutesBetween(from: number, to: number): number {
+  const day = 24 * 60 * 60_000;
+  const offset = 3 * 60 * 60_000;
+  const start = from - offset;
+  const end = to - offset;
+  let total = 0;
+  for (let midnight = Math.floor(start / day) * day; midnight < end; midnight += day) {
+    const overlap = Math.min(end, midnight + day) - Math.max(start, midnight + 6 * 60 * 60_000);
+    if (overlap > 0) total += overlap;
+  }
+  return total / 60_000;
+}
 
 export type RoomStatus =
   { free: true; until: number | null } | { free: false; until: number; occupation: Occupation };
@@ -178,21 +199,23 @@ export function statusLabel(status: RoomStatus): string {
 
 // ---------- Turmas ----------
 
-// Os semestres que as turmas do JupiterWeb cobrem, do mais antigo ao mais novo.
-export function sectionPeriods(sections: SectionRow[]): Period[] {
+// Os semestres de uma lista de códigos de turma, do mais antigo ao mais novo.
+export function periodsOf(sectionCodes: string[]): Period[] {
   const periods = new Map<string, Period>();
-  for (const section of sections) {
-    const period = periodOf(section.code);
+  for (const code of sectionCodes) {
+    const period = periodOf(code);
     if (period) periods.set(period.key, period);
   }
   return [...periods.values()].sort((a, b) => a.year - b.year || a.term - b.term);
 }
 
 // Junta as turmas do JupiterWeb e as salas do USPolis, só do semestre escolhido (period, como
-// "2027.1"; null para todos). Código de turma fora do padrão fica em qualquer semestre.
+// "2027.1"; null para todos). Código de turma fora do padrão fica em qualquer semestre. O nome de
+// cada disciplina vem de `names` (public.disciplines) ou, se ela não estiver lá, do USPolis.
 export function buildSubjects(
   sections: SectionRow[],
   classRooms: ClassRoom[],
+  names: Map<string, string>,
   period: string | null,
 ): Map<string, Subject> {
   const inPeriod = (code: string) => {
@@ -201,7 +224,7 @@ export function buildSubjects(
   };
   const subjects = new Map<string, Subject>();
   const subjectOf = (code: string, name: string) => {
-    const subject = subjects.get(code) ?? { code, name, sections: [] };
+    const subject = subjects.get(code) ?? { code, name: names.get(code) ?? name, sections: [] };
     if (!subject.name && name) subject.name = name;
     subjects.set(code, subject);
     return subject;
@@ -218,6 +241,8 @@ export function buildSubjects(
         enrolled: null,
         groups: [],
         meetings: [],
+        startsOn: null,
+        endsOn: null,
       };
       subject.sections.push(section);
     }
@@ -237,12 +262,14 @@ export function buildSubjects(
 
   for (const row of sections) {
     if (!inPeriod(row.code)) continue;
-    const section = sectionOf(subjectOf(row.subjectCode, row.subjectName), row.code);
+    const section = sectionOf(subjectOf(row.subjectCode, ''), row.code);
     section.kind = row.kind;
     section.theoryCode = row.theoryCode;
     section.seats = row.seats;
     section.enrolled = row.enrolled;
     section.groups = row.seatGroups.map(([name]) => name);
+    section.startsOn = row.startsOn;
+    section.endsOn = row.endsOn;
     // Aula do JupiterWeb que o USPolis não tem (nem num horário que se sobreponha) entra sem sala.
     for (const [day, start, end] of row.schedule) {
       const known = section.meetings.some(
@@ -336,6 +363,9 @@ export type TimetableBlock = {
   start: number;
   end: number;
   roomId: number | null;
+  // Primeiro e último dia de aula da turma, quando o JupiterWeb publica.
+  startsOn: string | null;
+  endsOn: string | null;
   // Choca com uma aula de outra turma da grade.
   conflict: boolean;
 };
@@ -364,6 +394,8 @@ export function timetableBlocks(
         start: meeting.start,
         end: meeting.end,
         roomId: meeting.roomId,
+        startsOn: section.startsOn,
+        endsOn: section.endsOn,
         conflict: false,
       });
     }
@@ -388,13 +420,23 @@ export function weeklyMinutes(blocks: TimetableBlock[]): number {
   return blocks.reduce((total, block) => total + block.end - block.start, 0);
 }
 
+// Dia da semana de uma data "2027-03-01", com 0 = segunda.
+const weekdayOf = (date: string) => (new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7;
+
+// Fim da série: o último minuto do último dia de aula em São Paulo, em UTC (o formato exige UTC
+// quando o início tem fuso). São Paulo está em UTC-3 o ano todo.
+function icsUntil(date: string) {
+  return `${addDays(date, 1).replace(/-/g, '')}T025959Z`;
+}
+
 function icsLocal(date: string, minute: number) {
   const time = `${String(Math.floor(minute / 60)).padStart(2, '0')}${String(minute % 60).padStart(2, '0')}00`;
   return `${date.replace(/-/g, '')}T${time}`;
 }
 
-// Arquivo .ics com cada aula se repetindo toda semana, a partir da primeira ocorrência de hoje
-// em diante. Sem data de fim: o semestre não vem nos dados, e a tela explica como apagar a série.
+// Arquivo .ics com cada aula se repetindo toda semana, da primeira ocorrência (a partir de hoje e
+// do início da turma) até o último dia de aula que o JupiterWeb publica. Turma sem data de fim
+// fica sem fim, e a tela explica como apagar a série; turma que já acabou fica de fora.
 export function buildTimetableIcs(
   blocks: TimetableBlock[],
   rooms: Map<number, Room>,
@@ -402,8 +444,7 @@ export function buildTimetableIcs(
   now = new Date(),
 ): string {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  // Dia da semana de hoje com 0 = segunda.
-  const todayWeekday = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const todayWeekday = weekdayOf(today);
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -423,7 +464,12 @@ export function buildTimetableIcs(
     'END:VTIMEZONE',
   ];
   for (const block of blocks) {
-    const date = addDays(today, (block.day - todayWeekday + 7) % 7);
+    if (block.endsOn && block.endsOn < today) continue;
+    // A partir de hoje ou do início da turma, o que vier depois.
+    const from = block.startsOn && block.startsOn > today ? block.startsOn : today;
+    const fromWeekday = from === today ? todayWeekday : weekdayOf(from);
+    const date = addDays(from, (block.day - fromWeekday + 7) % 7);
+    if (block.endsOn && date > block.endsOn) continue;
     const room = block.roomId === null ? undefined : rooms.get(block.roomId);
     lines.push(
       'BEGIN:VEVENT',
@@ -431,7 +477,7 @@ export function buildTimetableIcs(
       `DTSTAMP:${stamp}`,
       `DTSTART;TZID=America/Sao_Paulo:${icsLocal(date, block.start)}`,
       `DTEND;TZID=America/Sao_Paulo:${icsLocal(date, block.end)}`,
-      'RRULE:FREQ=WEEKLY',
+      block.endsOn ? `RRULE:FREQ=WEEKLY;UNTIL=${icsUntil(block.endsOn)}` : 'RRULE:FREQ=WEEKLY',
       `SUMMARY:${icsText(`${block.subjectCode} ${block.subjectName}`.trim())}`,
       `LOCATION:${icsText(room ? `${room.building}, ${room.name}` : 'Sala a definir')}`,
       `DESCRIPTION:${icsText(`Turma ${block.sectionCode}\nSala segundo o USPolis: confira antes da primeira aula.`)}`,

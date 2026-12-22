@@ -14,11 +14,12 @@ import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { todayInSaoPaulo } from '@/lib/calendar';
 import { fetchRoomsData, readCachedRoomsData, readMyTimetable, saveMyTimetable } from '@/lib/rooms';
+import { periodOf } from '@/lib/schedule-builder';
 import {
   buildSubjects,
   decodeTimetable,
   minuteInSaoPaulo,
-  sectionPeriods,
+  periodsOf,
   type Room,
 } from '@/lib/timetable';
 
@@ -72,13 +73,35 @@ export default function RoomsScreen() {
   }, []);
 
   const data = state.status === 'ready' ? state.data : null;
-  const periods = useMemo(() => sectionPeriods(data?.sections ?? []), [data]);
-  // O semestre mais novo, a não ser que a pessoa escolha outro.
+  const periods = useMemo(
+    () => periodsOf((data?.sections ?? []).map((section) => section.code)),
+    [data],
+  );
+  // O semestre que o USPolis cobre (o das aulas que estão acontecendo), o mais novo das salas.
+  const roomsPeriod = useMemo(
+    () => periodsOf((data?.classRooms ?? []).map((item) => item.classCode)).at(-1)?.key ?? null,
+    [data],
+  );
+  const timetableKeys = shared ?? mine;
+  // O semestre aberto, a não ser que a pessoa escolha outro: em "Onde é a minha aula", o do
+  // USPolis; na Minha grade, o das turmas dela; no montador, o mais novo (o da próxima matrícula).
+  const defaultPeriod =
+    (tab === 'search' && roomsPeriod) ||
+    (tab === 'timetable' &&
+      timetableKeys.length > 0 &&
+      periodOf(timetableKeys[0].split('|')[1] ?? '')?.key) ||
+    periods.at(-1)?.key ||
+    null;
   const activePeriod =
-    period && periods.some((item) => item.key === period) ? period : (periods.at(-1)?.key ?? null);
+    period && periods.some((item) => item.key === period)
+      ? period
+      : defaultPeriod && periods.some((item) => item.key === defaultPeriod)
+        ? defaultPeriod
+        : (periods.at(-1)?.key ?? null);
+  const names = useMemo(() => new Map(Object.entries(data?.disciplineNames ?? {})), [data]);
   const subjects = useMemo(
-    () => buildSubjects(data?.sections ?? [], data?.classRooms ?? [], activePeriod),
-    [data, activePeriod],
+    () => buildSubjects(data?.sections ?? [], data?.classRooms ?? [], names, activePeriod),
+    [data, names, activePeriod],
   );
   const rooms = useMemo(
     () => new Map<number, Room>((data?.rooms ?? []).map((room) => [room.id, room])),
@@ -158,10 +181,10 @@ export default function RoomsScreen() {
             </View>
           )}
 
-          <View role="tabpanel" style={styles.panel}>
-            <ThemedText type="subtitle" role="heading" aria-level={2}>
-              {tabs.find((item) => item.key === tab)?.label}
-            </ThemedText>
+          <View
+            role="tabpanel"
+            aria-label={tabs.find((item) => item.key === tab)?.label}
+            style={styles.panel}>
             {tab === 'free' && (
               <FreeRooms
                 data={data}
@@ -199,7 +222,7 @@ export default function RoomsScreen() {
             )}
             {tab === 'timetable' && (
               <MyTimetable
-                keys={shared ?? mine}
+                keys={timetableKeys}
                 shared={shared !== null}
                 subjects={subjects}
                 rooms={rooms}
@@ -238,8 +261,8 @@ export default function RoomsScreen() {
               {data.jupiterCheckedAt
                 ? ` (última consulta em ${formatDate(data.jupiterCheckedAt)})`
                 : ''}
-              . Cada disciplina é conferida a cada 3 dias. A ideia do montador e o caminho até as
-              turmas vêm do{' '}
+              . As páginas são lidas de madrugada, aos poucos: as disciplinas com turma, em geral a
+              cada 3 dias. A ideia do montador e o caminho até as turmas vêm do{' '}
               <Link href={'https://github.com/matrusp/matrusp' as Href}>
                 <ThemedText type="small" style={styles.link}>
                   MatrUSP

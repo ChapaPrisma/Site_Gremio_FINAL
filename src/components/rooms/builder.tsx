@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
@@ -7,7 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import {
   combine,
-  fitsStudent,
+  openToPoli,
   groupBySchedule,
   incompatiblePairs,
   optionsOf,
@@ -34,6 +34,10 @@ import { TimetableDays } from './timetable-days';
 // vem do MatrUSP (https://github.com/matrusp/matrusp). A lógica está em src/lib/schedule-builder.ts.
 
 const limit = 2000;
+
+// A turma passa pelos filtros "Só turmas com vaga para a Poli" e "Esconder turmas lotadas"?
+const passes = (section: ClassSection, onlyPoli: boolean, hideFull: boolean) =>
+  (!hideFull || !isFull(section)) && (!onlyPoli || openToPoli(section.groups));
 
 const toBuilder = (section: ClassSection): BuilderSection => ({
   subjectCode: section.subjectCode,
@@ -72,36 +76,49 @@ export function Builder({
   const suggestions = searchSubjects(subjects, query, 8).filter(
     (subject) => !chosen.includes(subject.code),
   );
-  const usable = (section: ClassSection) =>
-    section.meetings.length > 0 &&
-    (!hideFull || !isFull(section)) &&
-    (!onlyPoli || fitsStudent(section.groups));
+  const scheduled = (code: string) =>
+    (subjects.get(code)?.sections ?? []).filter((section) => section.meetings.length > 0);
+  const passesFilters = (section: ClassSection) => passes(section, onlyPoli, hideFull);
 
-  const list: BuilderSubject[] = chosen.map((code) => {
-    const sections = (subjects.get(code)?.sections ?? []).filter(
-      (section) => section.meetings.length > 0,
-    );
-    const accepted = sections.filter(
-      (section) => usable(section) && !excluded.includes(timetableKey(code, section.code)),
-    );
-    return {
-      code,
-      options: groupBySchedule(optionsOf(accepted.map(toBuilder), sections.map(toBuilder))),
-    };
-  });
+  // As combinações só são refeitas quando a escolha muda, e não a cada toque na navegação.
+  const { list, empty, result, combos } = useMemo(() => {
+    const list: BuilderSubject[] = chosen.map((code) => {
+      const sections = (subjects.get(code)?.sections ?? []).filter(
+        (section) => section.meetings.length > 0,
+      );
+      const accepted = sections.filter(
+        (section) =>
+          passes(section, onlyPoli, hideFull) &&
+          !excluded.includes(timetableKey(code, section.code)),
+      );
+      return {
+        code,
+        options: groupBySchedule(optionsOf(accepted.map(toBuilder), sections.map(toBuilder))),
+      };
+    });
+    const empty = list
+      .filter((subject) => subject.options.length === 0)
+      .map((subject) => subject.code);
+    const result = chosen.length > 0 && empty.length === 0 ? combine(list, limit) : null;
+    const combos = (result?.combinations ?? [])
+      .map((choice) => ({
+        choice,
+        scores: scores(
+          choice.flatMap((optionIndex, index) => list[index].options[optionIndex].schedule),
+        ),
+      }))
+      .sort((a, b) => sortOrders[order].compare(a.scores, b.scores));
+    return { list, empty, result, combos };
+  }, [chosen, excluded, hideFull, onlyPoli, order, subjects]);
 
-  const empty = list
-    .filter((subject) => subject.options.length === 0)
-    .map((subject) => subject.code);
-  const result = chosen.length > 0 && empty.length === 0 ? combine(list, limit) : null;
-  const combos = (result?.combinations ?? [])
-    .map((choice) => ({
-      choice,
-      scores: scores(
-        choice.flatMap((optionIndex, index) => list[index].options[optionIndex].schedule),
-      ),
-    }))
-    .sort((a, b) => sortOrders[order].compare(a.scores, b.scores));
+  // Por que uma disciplina ficou sem turma no montador.
+  function emptyReason(code: string) {
+    const sections = scheduled(code);
+    if (sections.length === 0) return `${code} não tem turma com horário neste semestre`;
+    if (!sections.some(passesFilters))
+      return `os filtros acima escondem todas as turmas de ${code}`;
+    return `você desmarcou todas as turmas de ${code}`;
+  }
   const index = Math.min(current, Math.max(0, combos.length - 1));
   const combo = combos[index];
 
@@ -170,7 +187,8 @@ export function Builder({
           <View style={styles.result} aria-live="polite">
             {empty.length > 0 && (
               <ThemedText>
-                Sem turma para {empty.join(', ')}. Marque ao menos uma turma ou tire a disciplina.
+                Nenhuma grade ainda: {empty.map(emptyReason).join('; ')}. Tire a disciplina,
+                desmarque os filtros ou marque ao menos uma turma.
               </ThemedText>
             )}
             {result && combos.length === 0 && <NoCombination list={list} />}
@@ -271,16 +289,17 @@ export function Builder({
               </>
             )}
           </View>
-          <ThemedText type="smallBold" role="heading" aria-level={3}>
+          <ThemedText type="smallBold" role="heading" aria-level={2}>
             Turmas de cada disciplina
           </ThemedText>
           {chosen.map((code) => {
             const subject = subjects.get(code);
-            const sections = (subject?.sections ?? []).filter(usable);
+            const withSchedule = scheduled(code);
+            const sections = withSchedule.filter(passesFilters);
             return (
               <View key={code} style={styles.subject}>
                 <View style={styles.subjectHead}>
-                  <ThemedText type="smallBold" role="heading" aria-level={4} style={styles.grow}>
+                  <ThemedText type="smallBold" role="heading" aria-level={3} style={styles.grow}>
                     {code} {subject?.name}
                   </ThemedText>
                   <Chip
@@ -295,9 +314,11 @@ export function Builder({
                 </View>
                 {sections.length === 0 ? (
                   <ThemedText type="small" themeColor="textSecondary">
-                    {subject?.sections.length
-                      ? 'As turmas desta disciplina reservam vaga para outras unidades ou estão lotadas. Desmarque os filtros acima para ver todas.'
-                      : 'Sem turma neste semestre.'}
+                    {withSchedule.length > 0
+                      ? 'Os filtros acima escondem todas as turmas desta disciplina (vagas reservadas a outras unidades ou turmas lotadas). Desmarque-os para ver todas.'
+                      : subject?.sections.length
+                        ? 'As turmas desta disciplina ainda não têm horário publicado.'
+                        : 'Sem turma neste semestre.'}
                   </ThemedText>
                 ) : (
                   <>

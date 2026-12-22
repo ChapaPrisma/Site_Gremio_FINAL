@@ -18,7 +18,7 @@ export function TimetableDays({
     <View style={styles.days}>
       {days.map((day) => (
         <View key={day} style={styles.day}>
-          <ThemedText type="smallBold" role="heading" aria-level={3}>
+          <ThemedText type="smallBold" role="heading" aria-level={2}>
             {weekdayNames[day][0].toUpperCase()}
             {weekdayNames[day].slice(1)}
           </ThemedText>

@@ -43,7 +43,7 @@ export function ClassSearch({
       </ThemedText>
       {found.map((subject) => (
         <View key={subject.code} style={styles.subject}>
-          <ThemedText type="smallBold" role="heading" aria-level={3}>
+          <ThemedText type="smallBold" role="heading" aria-level={2}>
             {subject.code} {subject.name}
           </ThemedText>
           {subject.sections.map((section) => {

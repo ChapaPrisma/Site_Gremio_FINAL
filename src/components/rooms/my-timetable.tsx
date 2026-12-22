@@ -19,7 +19,9 @@ import {
 import { TimetableDays } from './timetable-days';
 
 // "Minha grade": fica só neste aparelho, sem servidor. Sai daqui pelo link (a grade vai no próprio
-// endereço), pelo arquivo .ics (aulas semanais) e pela versão para imprimir ou salvar em PDF.
+// endereço), pelo arquivo .ics (aulas semanais) e pela versão para imprimir ou salvar em PDF. Na
+// impressão sai só o bloco timetable-print (resumo e aulas por dia); o resto da página fica de
+// fora (src/global.css).
 export function MyTimetable({
   keys,
   shared,
@@ -66,7 +68,9 @@ export function MyTimetable({
       'text/calendar;charset=utf-8',
     );
     setMessage(
-      'O arquivo minha-grade-poli.ics foi baixado. Abra-o no celular ou importe no Google Agenda (Configurações, Importar). Cada aula se repete toda semana a partir desta; no fim do semestre, apague a série inteira numa das aulas.',
+      blocks.every((block) => block.endsOn)
+        ? 'O arquivo minha-grade-poli.ics foi baixado. Abra-o no celular ou importe no Google Agenda (Configurações, Importar). Cada aula se repete toda semana até o último dia de aula da turma no JupiterWeb.'
+        : 'O arquivo minha-grade-poli.ics foi baixado. Abra-o no celular ou importe no Google Agenda (Configurações, Importar). Cada aula se repete toda semana; as turmas sem data de fim no JupiterWeb não param sozinhas: no fim do semestre, apague a série numa das aulas.',
     );
   }
 
@@ -100,19 +104,23 @@ export function MyTimetable({
         </ThemedText>
       ) : (
         <>
-          <ThemedText type="small" themeColor="textSecondary">
-            {count} {count === 1 ? 'turma' : 'turmas'}, {Math.floor(minutes / 60)}h
-            {minutes % 60 ? String(minutes % 60).padStart(2, '0') : ''} de aula por semana.
-            {blocks.some((block) => block.conflict) ? ' Há aulas com choque de horário.' : ''} Salas
-            segundo o USPolis: confira antes da primeira aula.
-          </ThemedText>
-          {missing.length > 0 && (
-            <ThemedText type="small">
-              Fora das turmas deste semestre:{' '}
-              {missing.map((key) => key.replace('|', ', turma ')).join('; ')}.
+          <View nativeID="timetable-print" style={styles.section}>
+            <ThemedText type="small" themeColor="textSecondary">
+              {count} {count === 1 ? 'turma' : 'turmas'}, {Math.floor(minutes / 60)}h
+              {minutes % 60 ? String(minutes % 60).padStart(2, '0') : ''} de aula por semana.
+              {blocks.some((block) => block.conflict)
+                ? ' Há aulas com choque de horário.'
+                : ''}{' '}
+              Salas segundo o USPolis: confira antes da primeira aula.
             </ThemedText>
-          )}
-          <TimetableDays blocks={blocks} rooms={rooms} />
+            {missing.length > 0 && (
+              <ThemedText type="small">
+                Fora das turmas deste semestre:{' '}
+                {missing.map((key) => key.replace('|', ', turma ')).join('; ')}.
+              </ThemedText>
+            )}
+            <TimetableDays blocks={blocks} rooms={rooms} />
+          </View>
 
           {!shared && (
             <View style={styles.list}>

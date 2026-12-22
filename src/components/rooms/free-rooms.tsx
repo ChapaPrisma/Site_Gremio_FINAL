@@ -6,7 +6,13 @@ import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { RoomsData } from '@/lib/rooms';
-import { formatTime, roomsByBuilding, statusLabel, type Room } from '@/lib/timetable';
+import {
+  formatTime,
+  roomsByBuilding,
+  statusLabel,
+  syncMinutesBetween,
+  type Room,
+} from '@/lib/timetable';
 
 // Salas livres agora, por prédio. "Livre" quer dizer sem aula, prova, reunião ou evento
 // registrado no USPolis.
@@ -56,8 +62,9 @@ export function FreeRooms({
     (sum, group) => sum + group.rooms.filter(({ status }) => status.free).length,
     0,
   );
-  const hoursOld = data.uspolisCheckedAt
-    ? (now - new Date(data.uspolisCheckedAt).getTime()) / 3_600_000
+  // Atraso da última consulta, sem contar a pausa da madrugada (a busca roda das 6h às 23h).
+  const minutesLate = data.uspolisCheckedAt
+    ? syncMinutesBetween(new Date(data.uspolisCheckedAt).getTime(), now)
     : null;
   const shown = buildings.filter((group) => building === null || group.building === building);
 
@@ -66,7 +73,7 @@ export function FreeRooms({
       <ThemedText>
         Às {formatTime(minute)}, {free} de {total} salas estão sem nada registrado no USPolis.
       </ThemedText>
-      {hoursOld !== null && hoursOld > 3 && (
+      {minutesLate !== null && minutesLate > 3 * 60 && (
         <ThemedText type="smallBold">
           O USPolis não responde desde{' '}
           {new Date(data.uspolisCheckedAt!).toLocaleString('pt-BR', {
@@ -125,7 +132,7 @@ export function FreeRooms({
         const list = onlyFree ? freeHere : group.rooms;
         return (
           <View key={group.building} style={styles.group}>
-            <ThemedText type="smallBold" role="heading" aria-level={3}>
+            <ThemedText type="smallBold" role="heading" aria-level={2}>
               {group.building}: {freeHere.length} de {group.total} livres
             </ThemedText>
             {list.length === 0 ? (

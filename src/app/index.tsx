@@ -40,7 +40,12 @@ const shortcuts: PageListItem[] = [
     title: 'Circulares',
     description: 'Os ônibus que entram no campus, no mapa e ao vivo.',
   },
-  { key: 'rooms', href: '/guide/rooms', title: 'Salas e grade', description: 'Salas livres agora, a sala de cada turma e um montador de grade.' },
+  {
+    key: 'rooms',
+    href: '/guide/rooms',
+    title: 'Salas e grade',
+    description: 'Salas livres agora, a sala de cada turma e um montador de grade.',
+  },
   {
     key: 'first-steps',
     href: '/guide/first-steps',

@@ -176,92 +176,22 @@ export const sortOrders: Record<
 
 // ---------- Quem pode se matricular em cada turma (pelos grupos de vagas do JupiterWeb) ----------
 
-// Palavras que aparecem nos grupos de vagas de cada curso.
-export const courseKeywords: Record<string, string[]> = {
-  civil: ['civil'],
-  ambiental: ['ambiental'],
-  computacao: ['computacao'],
-  eletrica: ['eletrica', 'eletronica e de sistemas'],
-  mecanica: ['mecanica'],
-  mecatronica: ['mecatronica'],
-  producao: ['producao'],
-  quimica: ['quimica'],
-  naval: ['naval'],
-  'materiais-metalurgica-nuclear': ['materiais', 'metalurg', 'nuclear'],
-  'minas-petroleo': ['minas', 'petroleo'],
-};
-
-// Currículo: "dcn" (entrou a partir de 2025), "ec3" (antes) ou "" (não informado).
-export type Student = { course?: string; curriculum?: '' | 'dcn' | 'ec3' };
-
 export function withoutAccents(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 const isPoli = (group: string) => /(^|: )EP\b/.test(group);
-const curriculumOf = (group: string) =>
-  /\bDCN\b/.test(group) ? 'dcn' : /EC[ -]?3/i.test(group) ? 'ec3' : '';
 
-// A turma serve para a pessoa? `groups`: nomes dos grupos de vagas da turma. Só sai a turma
-// reservada explicitamente para outros: muitas disciplinas dos departamentos da Poli não listam
-// vaga para o curso, só "Optativa Livre: Qualquer Unidade da USP", e os alunos se matriculam nelas
-// normalmente. Turma sem detalhe de vagas também fica.
-export function fitsStudent(
-  groups: string[],
-  { course = '', curriculum = '' }: Student = {},
-): boolean {
-  if (groups.length === 0) return true;
-  const poli = groups.filter(isPoli);
-  // Reservada (como obrigatória) a outra unidade: IQ, IF, IME, FEA...
-  if (poli.length === 0) return !groups.some((group) => /^Obrigat/.test(group));
-  const keywords = courseKeywords[course];
-  return poli.some((group) => {
-    const plain = withoutAccents(group);
-    const groupCurriculum = curriculumOf(group);
-    if (curriculum && groupCurriculum && groupCurriculum !== curriculum) return false;
-    if (/toda a unidade/.test(plain)) return true;
-    if (!keywords) return true;
-    if (keywords.some((word) => plain.includes(word))) return true;
-    // Grupo da EP que não é de outro curso.
-    return !/engenharia|ciclo|habilitacao/.test(plain);
-  });
-}
-
-// A turma tem vaga reservada para o curso (e, se informado, para o currículo)?
-export function reservedForCourse(
-  groups: string[],
-  { course = '', curriculum = '' }: Student = {},
-) {
-  const keywords = courseKeywords[course];
-  if (!keywords) return false;
-  return groups.some(
-    (group) =>
-      isPoli(group) &&
-      keywords.some((word) => withoutAccents(group).includes(word)) &&
-      (!curriculum || !curriculumOf(group) || curriculumOf(group) === curriculum),
-  );
-}
-
-// Obrigatórias do currículo antigo (EC-3) de um curso oferecidas no semestre. O JupiterWeb não
-// publica a grade do EC-3: este é o único jeito público de saber o que os veteranos cursam.
-export function requiredEc3(sections: { subjectCode: string; groups: string[] }[], course: string) {
-  const keywords = courseKeywords[course];
-  if (!keywords) return [];
-  const codes = new Set<string>();
-  for (const section of sections) {
-    if (
-      section.groups.some(
-        (group) =>
-          /^Obrigat/.test(group) &&
-          isPoli(group) &&
-          curriculumOf(group) === 'ec3' &&
-          keywords.some((word) => withoutAccents(group).includes(word)),
-      )
-    ) {
-      codes.add(section.subjectCode);
-    }
-  }
-  return [...codes].sort();
+// A turma está aberta a alunos da Poli? `groups`: nomes dos grupos de vagas da turma. Só sai a
+// turma reservada (como obrigatória) a outra unidade, como IQ, IF, IME ou FEA: muitas disciplinas
+// dos departamentos da Poli não listam vaga para a Poli, só "Optativa Livre: Qualquer Unidade da
+// USP", e os alunos se matriculam nelas normalmente. Turma sem detalhe de vagas também fica.
+export function openToPoli(groups: string[]): boolean {
+  if (groups.length === 0 || groups.some(isPoli)) return true;
+  return !groups.some((group) => /^Obrigat/.test(group));
 }
 
 // ---------- Semestre letivo das turmas ----------
@@ -276,13 +206,4 @@ export function periodOf(sectionCode: string): Period | null {
   if (!Number.isFinite(year) || year <= 2000) return null;
   const term = sectionCode[4] === '1' ? 1 : 2;
   return { year, term, key: `${year}.${term}` };
-}
-
-export function availablePeriods(sectionCodes: string[]): Period[] {
-  const periods = new Map<string, Period>();
-  for (const code of sectionCodes) {
-    const period = periodOf(code);
-    if (period) periods.set(period.key, period);
-  }
-  return [...periods.values()].sort((a, b) => a.year - b.year || a.term - b.term);
 }

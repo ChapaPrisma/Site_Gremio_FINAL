@@ -8,10 +8,13 @@
   --font-serif: Georgia, 'Times New Roman', serif;
 }
 
-/* Versão para imprimir (Minha grade, em Salas e grade): sem a barra de navegação, e com a página
-   inteira, e não só a parte visível da área que rola. */
+/* Versão para imprimir da Minha grade (Salas e grade): sai só o bloco #timetable-print, com o
+   resumo e as aulas por dia. Tudo o que não está nele nem o contém (cabeçalho, navegação, abas,
+   botões) some. A página inteira é liberada, e não só a parte visível da área que rola. */
 @media print {
-  [role='navigation'] {
+  body:has(#timetable-print)
+    #root
+    *:not(:has(#timetable-print)):not(#timetable-print):not(#timetable-print *) {
     display: none !important;
   }
   #root,
