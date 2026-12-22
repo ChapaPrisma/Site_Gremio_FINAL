@@ -331,19 +331,19 @@ Nos primeiros anos, as aulas são no Biênio. Depois, a Química vai para o pré
 
 ## O centrinho
 
-O centrinho da AEQ fica no prédio da Engenharia Química, ao lado do bandejão das Químicas.
+O centrinho da AEQ fica no prédio da Engenharia Química, ao lado do bandejão.
 
 [A CONFERIR: do site antigo, que citava a página da Poli para os ingressantes de 2026]
 
 ## Dicas do CA
 
-[A PREENCHER: dicas do AEQ para o primeiro semestre: as matérias que mais pesam e como se organizar.]$md$),
+[A PREENCHER: dicas da AEQ para o primeiro semestre: as matérias que mais pesam e como se organizar.]$md$),
 
 ('engenharia-materiais-metalurgica-nuclear', 'cursos', 10, 'Engenharia de Materiais, Metalúrgica e Nuclear',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia de Materiais, Metalúrgica e Nuclear.',
  $md$Centro acadêmico: **CMR**, o Centro Moraes Rêgo. Instagram: [@cmr.poli](https://www.instagram.com/cmr.poli/).
 
-Os três cursos estão numa página só porque começam juntos: no JupiterWeb, o primeiro ano é um ciclo básico comum, e a escolha entre Materiais, Metalúrgica e Nuclear vem depois.
+Os três cursos estão numa página só porque, no JupiterWeb, começam por um ciclo básico comum, e a escolha vem depois.
 
 ## Matérias do primeiro semestre
 
@@ -379,7 +379,7 @@ Também do CMR: [Engenharia de Minas e Petróleo](/guide/engenharia-minas-petrol
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia de Minas e Petróleo.',
  $md$Centro acadêmico: **CMR**, o Centro Moraes Rêgo. Instagram: [@cmr.poli](https://www.instagram.com/cmr.poli/).
 
-Os dois cursos estão numa página só porque começam juntos: no JupiterWeb, o primeiro ano é um ciclo básico comum, e a escolha entre Minas e Petróleo vem depois.
+Os dois cursos estão numa página só porque, no JupiterWeb, começam por um ciclo básico comum, e a escolha vem depois.
 
 ## Matérias do primeiro semestre
 

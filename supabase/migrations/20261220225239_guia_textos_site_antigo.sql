@@ -20,7 +20,7 @@ insert into public.pages (slug, parent_slug, position, title, description, body)
  'O que todo bixo precisa saber para começar na Poli: matrícula, documentos, bolsas, bandejões, salas e semana de recepção.',
  $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda, Fujas), veja o [Manual do bixo](/guide/first-steps).
 
-Nas primeiras semanas, você vai receber muito papel, ser chamado por todos os grupos de extensão e se sentir perdido. É normal: ninguém lê tudo, e você aprende conforme precisa. Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
+Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes). Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
 
 ('cursos', null, 2, 'Cursos e CAs',
  'Os centros acadêmicos da Poli, os cursos de cada um e onde fica o prédio de cada curso.',

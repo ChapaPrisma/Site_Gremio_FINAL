@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
@@ -11,11 +11,13 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   firstSteps,
   markStep,
+  mergeSeenSteps,
+  parseSeenSteps,
   progressLabel,
-  readSeenSteps,
-  saveSeenSteps,
+  seenStepsKey,
   type FirstStep,
 } from '@/lib/first-steps';
+import { readItem, writeItem } from '@/lib/storage';
 
 // Tela provisória do Manual do bixo: os passos e a marca de visto de cada um, guardada só no
 // aparelho. Os textos e a lógica estão em src/lib/first-steps.ts.
@@ -28,13 +30,25 @@ const page: PageInfo = {
 
 export const generateMetadata = () => pageMetadata(page);
 
+const saveSeen = (ids: string[]) => writeItem(seenStepsKey, JSON.stringify(ids));
+
 export default function FirstStepsScreen() {
   const [seen, setSeen] = useState<string[]>([]);
+  // Até a leitura do aparelho terminar, nada é gravado: um toque nesse meio-tempo gravaria por
+  // cima dos passos já vistos. Quando a leitura chega, ela se junta ao que foi marcado.
+  const loaded = useRef(false);
 
   useEffect(() => {
     let active = true;
-    readSeenSteps().then((ids) => {
-      if (active) setSeen(ids);
+    readItem(seenStepsKey).then((raw) => {
+      if (!active) return;
+      const stored = parseSeenSteps(raw);
+      loaded.current = true;
+      setSeen((touched) => {
+        const merged = mergeSeenSteps(stored, touched);
+        if (merged.length > stored.length) saveSeen(merged);
+        return merged;
+      });
     });
     return () => {
       active = false;
@@ -44,7 +58,7 @@ export default function FirstStepsScreen() {
   function mark(id: string, value: boolean) {
     setSeen((current) => {
       const next = markStep(current, id, value);
-      saveSeenSteps(next);
+      if (loaded.current) saveSeen(next);
       return next;
     });
   }

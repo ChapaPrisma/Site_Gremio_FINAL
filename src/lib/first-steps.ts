@@ -1,13 +1,11 @@
 import type { Href } from 'expo-router';
 
-import { readItem, writeItem } from './storage';
-
 // Manual do bixo (src/app/guide/first-steps.tsx): um passo a passo curto pelas ferramentas do
 // site para quem acabou de entrar. Os textos ficam aqui, e não no banco, porque falam das telas
 // do próprio site e mudam junto com elas.
 //
-// Os passos vistos ficam guardados só neste aparelho (storage.ts), sem login e sem ir para o
-// servidor: é só uma marca para a pessoa saber onde parou.
+// Os passos vistos ficam guardados só neste aparelho (storage.ts, pela tela), sem login e sem ir
+// para o servidor: é só uma marca para a pessoa saber onde parou.
 
 export type StepLink = { label: string; href: Href };
 
@@ -84,11 +82,14 @@ export const firstSteps: FirstStep[] = [
   },
 ];
 
-const storageKey = 'first-steps:seen';
+/**
+ * Chave dos passos vistos no armazenamento do aparelho (src/lib/storage.ts). A tela lê e grava;
+ * este arquivo não importa o armazenamento, para as contas poderem ser testadas fora do app.
+ */
+export const seenStepsKey = 'first-steps:seen';
 
-/** Os ids dos passos já vistos neste aparelho. */
-export async function readSeenSteps(): Promise<string[]> {
-  const raw = await readItem(storageKey);
+/** Os ids guardados, a partir do texto salvo no aparelho. Texto estranho vira lista vazia. */
+export function parseSeenSteps(raw: string | null): string[] {
   if (!raw) return [];
   try {
     const ids: unknown = JSON.parse(raw);
@@ -98,8 +99,12 @@ export async function readSeenSteps(): Promise<string[]> {
   }
 }
 
-export function saveSeenSteps(ids: string[]): Promise<void> {
-  return writeItem(storageKey, JSON.stringify(ids));
+/**
+ * Junta o que estava guardado com o que a pessoa marcou antes de a leitura terminar, para um
+ * toque logo ao abrir a tela não apagar os passos vistos em outra visita.
+ */
+export function mergeSeenSteps(stored: string[], touched: string[]): string[] {
+  return [...stored, ...touched.filter((id) => !stored.includes(id))];
 }
 
 /** Marca (seen = true) ou desmarca um passo, sem repetir ids. */

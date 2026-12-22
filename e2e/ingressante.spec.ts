@@ -4,6 +4,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
+import {
+  firstSteps,
+  markStep,
+  mergeSeenSteps,
+  parseSeenSteps,
+  progressLabel,
+  seenStepsKey,
+} from '../src/lib/first-steps';
 import { parseMarkdown } from '../src/lib/markdown';
 import { poliBuildings, walkLabel } from '../src/lib/poli-buildings';
 
@@ -26,7 +34,7 @@ test.describe('textos das migrações', () => {
     '/guide/first-steps',
   ];
 
-  test('todo link interno dos textos leva a uma página ou rota que existe', () => {
+  test('todo link interno dos textos e do Manual do bixo leva a uma página ou rota que existe', () => {
     const sql = readdirSync(migrations)
       .filter((file) => file.endsWith('.sql'))
       .map((file) => readFileSync(`${migrations}/${file}`, 'utf8'))
@@ -38,18 +46,25 @@ test.describe('textos das migrações', () => {
     const bodies = Array.from(sql.matchAll(/\$md\$([\s\S]*?)\$md\$/g), (m) => m[1]);
     expect(bodies.length).toBeGreaterThan(20);
 
-    const broken: string[] = [];
+    const hrefs: string[] = [];
     for (const body of bodies) {
       for (const block of parseMarkdown(body)) {
         const inlines = block.type === 'list' ? block.items.flat() : block.content;
         for (const inline of inlines) {
-          if (inline.type !== 'link' || !inline.href.startsWith('/')) continue;
-          const slug = /^\/guide\/([a-z0-9-]+)$/.exec(inline.href)?.[1];
-          if (routes.includes(inline.href) || (slug && slugs.has(slug))) continue;
-          broken.push(inline.href);
+          if (inline.type === 'link' && inline.href.startsWith('/')) hrefs.push(inline.href);
         }
       }
     }
+    // O tipo de rota aceita qualquer slug em /guide/[slug]: só esta conferência pega um erro de
+    // digitação nos links do manual.
+    for (const step of firstSteps) {
+      for (const link of step.links) hrefs.push(String(link.href));
+    }
+
+    const broken = hrefs.filter((href) => {
+      const slug = /^\/guide\/([a-z0-9-]+)$/.exec(href)?.[1];
+      return !routes.includes(href) && !(slug && slugs.has(slug));
+    });
     expect(broken).toEqual([]);
   });
 
@@ -65,15 +80,55 @@ test.describe('textos das migrações', () => {
 });
 
 test.describe('manual do bixo', () => {
+  test('marcar, desmarcar e juntar o que foi lido com o que foi tocado', () => {
+    let seen = markStep([], 'food', true);
+    seen = markStep(seen, 'food', true);
+    expect(seen).toEqual(['food']);
+    expect(markStep(seen, 'food', false)).toEqual([]);
+    expect(progressLabel(seen)).toBe(`1 de ${firstSteps.length} passos vistos neste aparelho.`);
+    expect(progressLabel(firstSteps.map((step) => step.id))).toBe(
+      `Você viu os ${firstSteps.length} passos.`,
+    );
+    // Um toque antes de a leitura terminar não apaga o que estava guardado.
+    expect(mergeSeenSteps(['papers', 'food'], ['food', 'dates'])).toEqual([
+      'papers',
+      'food',
+      'dates',
+    ]);
+    expect(parseSeenSteps('["papers", 3]')).toEqual(['papers']);
+    expect(parseSeenSteps('não é json')).toEqual([]);
+    expect(parseSeenSteps(null)).toEqual([]);
+  });
+
+  test('marcar um passo não apaga os vistos em outra visita', async ({ page }) => {
+    await page.addInitScript(
+      ([key, value]) => {
+        if (!sessionStorage.getItem('seeded')) {
+          localStorage.setItem(key, value);
+          sessionStorage.setItem('seeded', '1');
+        }
+      },
+      [seenStepsKey, JSON.stringify(['papers'])],
+    );
+    await page.goto('guide/first-steps');
+    const papers = page.getByRole('checkbox', { name: 'Já vi: Resolva a papelada' });
+    await expect(papers).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('checkbox', { name: 'Já vi: Veja onde comer' }).click();
+    await page.reload();
+    await expect(papers).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('checkbox', { name: 'Já vi: Veja onde comer' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+
   test('a marca de visto fica no aparelho e funciona sem internet', async ({ page, context }) => {
     // A tela não lê o banco: com o Supabase fora do ar, tudo funciona.
     await context.route('**/rest/v1/**', (route) => route.abort());
     await page.goto('guide/first-steps');
     await expect(page.getByRole('heading', { level: 1, name: 'Manual do bixo' })).toBeVisible();
-    // src/lib/first-steps.ts usa o armazenamento do aparelho, que não abre fora do app: o total
-    // de passos vem da própria tela.
-    const total = await page.getByRole('checkbox').count();
-    expect(total).toBeGreaterThan(5);
+    const total = firstSteps.length;
+    await expect(page.getByRole('checkbox')).toHaveCount(total);
     await expect(page.getByText(`0 de ${total} passos vistos neste aparelho.`)).toBeVisible();
 
     const box = page.getByRole('checkbox', { name: 'Já vi: Veja onde comer' });
