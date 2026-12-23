@@ -6,8 +6,8 @@ import { Spacing } from '@/constants/theme';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
-// Botão em forma de etiqueta: opção de filtro (radio) ou ação simples (button). A agenda tem
-// uma cópia igual dentro de src/app/agenda.tsx; dá para trocá-la por esta.
+// Botão em forma de etiqueta: aba, opção de filtro, caixa de marcar ou ação simples.
+// Usado em Salas e grade e no banco de questões do Fuja. (A Agenda tem uma cópia própria, anterior a este componente.)
 export function Chip({
   children,
   role,
@@ -17,19 +17,24 @@ export function Chip({
   onPress,
 }: {
   children: ReactNode;
-  role: 'radio' | 'button';
+  role: 'tab' | 'radio' | 'checkbox' | 'button';
   selected?: boolean;
   disabled?: boolean;
-  // Nome acessível, quando o texto visível não basta.
+  // Nome acessível, quando o texto visível não basta ("Tirar PCS3110").
   label?: string;
   onPress: () => void;
 }) {
-  const state = role === 'radio' ? { 'aria-checked': selected } : {};
+  const state =
+    role === 'tab'
+      ? { 'aria-selected': selected }
+      : role === 'radio' || role === 'checkbox'
+        ? { 'aria-checked': selected }
+        : {};
   return (
     <Pressable
       role={role}
-      {...state}
       aria-label={label}
+      {...state}
       aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
