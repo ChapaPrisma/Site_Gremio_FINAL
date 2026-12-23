@@ -1,6 +1,6 @@
 -- Agendamentos das buscas de Salas e grade (o horário do pg_cron é UTC; São Paulo é UTC-3).
 --
--- AINDA NÃO APLICADA EM PRODUÇÃO: aplique depois de *_create_rooms.sql e da publicação da Edge
+-- Aplique depois de *_create_rooms.sql e da publicação da Edge
 -- Function sync-class-sections (supabase/functions/sync-class-sections), com verify_jwt desligado.
 --
 -- Para ver as execuções: select * from cron.job_run_details order by start_time desc;

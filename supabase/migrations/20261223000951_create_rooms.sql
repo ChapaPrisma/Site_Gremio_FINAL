@@ -14,10 +14,6 @@
 -- Dados pessoais: o USPolis e o JupiterWeb publicam nomes de professores e de quem reservou
 -- cada sala. Nada disso é guardado. De reuniões e eventos fica só o tipo; de aulas e provas,
 -- o código da disciplina e da turma.
---
--- AINDA NÃO APLICADA EM PRODUÇÃO (2026-12-22): a aplicação pede confirmação de uma pessoa, que
--- não chegou. Ao aplicar pelo conector, renomeie este arquivo para a versão que o Supabase
--- registrar. Os agendamentos estão na migração seguinte (*_schedule_rooms_sync.sql).
 
 -- ---------- USPolis ----------
 

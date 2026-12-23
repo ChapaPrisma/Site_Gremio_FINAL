@@ -425,7 +425,7 @@ Qualquer pessoa lê as duas.
 
 **O que é:** os dados da tela [Salas e grade](../src/app/guide/rooms.tsx): as salas da Poli e o que o USPolis registra nelas nos próximos 14 dias (para "salas livres agora"), a sala de cada aula semanal e as turmas do semestre, com horários, vagas, o vínculo entre teórica e prática e o primeiro e o último dia de aula (para "Onde é a minha aula", o montador de grade e o `.ics`). A "Minha grade" não passa pelo servidor: fica só no aparelho.
 
-**Situação:** as migrações `20261222001324_create_rooms.sql` e `20261222001325_schedule_rooms_sync.sql` e a Edge Function `sync-class-sections` **ainda não estão em produção**. Elas dependem de `public.disciplines`, da frente Disciplinas (migração `20261222001311_create_disciplines`), que precisa estar aplicada antes. Até lá, a tela diz que não conseguiu carregar as salas.
+**Situação:** as migrações `20261223000951_create_rooms.sql` e `20261223001105_schedule_rooms_sync.sql` e a Edge Function `sync-class-sections` **ainda não estão em produção**. Elas dependem de `public.disciplines`, da frente Disciplinas (migração `20261222001311_create_disciplines`), que precisa estar aplicada antes. Até lá, a tela diz que não conseguiu carregar as salas.
 
 **De onde vem:**
 
