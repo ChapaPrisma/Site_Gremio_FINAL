@@ -2,6 +2,15 @@
 
 O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
 
+## 2026-12-23
+
+- Branch de migração: Raio-X das provas no Fuja, com o que mais caiu, banco de questões com link para a página do PDF e simulado com cronômetro; por enquanto só em Cálculo II, as outras matérias entram quando as questões forem para o banco (#35)
+- Branch de migração: Salas e grade, com salas livres agora (USPolis), a sala de cada turma, montador de grade sem choque de horário e Minha grade, guardada só no aparelho, com link para compartilhar, calendário e impressão (#37)
+
+## 2026-12-22
+
+- Branch de migração: Disciplinas, com busca por sigla, nome ou apelido e a ficha de cada uma (créditos, programa, avaliação, bibliografia), copiada do JupiterWeb sem nomes de docentes (#36)
+
 ## 2026-12-21
 
 - Branch de migração: Início mostra os bandejões abertos agora, as próximas datas e os avisos; no Guia, grupos de extensão (33), projetos e parcerias, Transparência, demandas por e-mail e mapa de problemas, por enquanto só para leitura (#34)
