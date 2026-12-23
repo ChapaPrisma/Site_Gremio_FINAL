@@ -220,7 +220,7 @@ npx supabase storage cp -r pdfs/calculo-2 ss:///fujas --remote=pltakuckkespejbqg
 - Tópicos e padrões de cada questão são listas, sem chave estrangeira: quem confere que existem é o script.
 - Nenhum nome de pessoa: o script ignora professor, transcrição, revisão e materiais de professor dos `dados.json`.
 
-**Migrações:** `20261221181701_create_fuja_questions` (tabelas e políticas), `20261222001312_seed_fuja_questions_calculo_2` (Cálculo II, P2 e P3) e `20261222003601_add_fuja_taxonomy_mock_duration` (duração sugerida do simulado; preenche Cálculo II P2 com 120). As outras 20 pastas com `dados.json` **ainda não estão no banco**: cada uma entra numa migração própria gerada por `node scripts/fujas/questoes.mjs <pasta> <matéria>/<prova>`, aplicada uma a uma. Até lá, as matérias delas não mostram o link do Raio-X.
+**Migrações:** `20261221181701_create_fuja_questions` (tabelas e políticas), `20261222001312_seed_fuja_questions_calculo_2` (Cálculo II, P2 e P3) e `20261222003601_add_fuja_taxonomy_mock_duration` (duração sugerida do simulado; preenche Cálculo II P2 com 120). As outras 20 pastas com `dados.json` entraram em 2026-12-23, uma migração por pasta: `20261223171149_seed_fuja_questions_materiais_p3` até `20261223174044_seed_fuja_questions_sistemas_digitais_2_p3`, geradas por `node scripts/fujas/questoes.mjs <pasta> <matéria>/<prova>`. Com elas, são 22 provas de matéria, 76 provas aplicadas e 493 questões. Cálculo IV P2 e Estatística P2 não têm `dados.json`, então não têm Raio-X.
 
 ## Catálogo do Fuja
 
