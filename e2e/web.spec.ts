@@ -44,6 +44,12 @@ const pages = [
     h1InStaticHtml: false,
   },
   {
+    path: 'guide/rooms',
+    name: 'salas',
+    h1: 'Salas e grade',
+    title: 'Salas e grade · Grêmio Politécnico',
+  },
+  {
     path: 'guide/buses',
     name: 'circulares',
     h1: 'Circulares',

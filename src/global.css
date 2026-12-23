@@ -7,3 +7,20 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* Versão para imprimir da Minha grade (Salas e grade): sai só o bloco #timetable-print, com o
+   resumo e as aulas por dia. Tudo o que não está nele nem o contém (cabeçalho, navegação, abas,
+   botões) some. A página inteira é liberada, e não só a parte visível da área que rola. */
+@media print {
+  body:has(#timetable-print)
+    #root
+    *:not(:has(#timetable-print)):not(#timetable-print):not(#timetable-print *) {
+    display: none !important;
+  }
+  #root,
+  #root div {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

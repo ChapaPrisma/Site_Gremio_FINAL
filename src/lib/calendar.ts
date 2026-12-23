@@ -158,7 +158,7 @@ export function groupByMonth(
 // ---------- .ics (RFC 5545) ----------
 
 // Texto de uma propriedade: barra, ponto e vírgula, vírgula e quebra de linha são escapados.
-function icsText(text: string) {
+export function icsText(text: string) {
   return text.replace(/[\\;,]/g, (char) => `\\${char}`).replace(/\r?\n/g, '\\n');
 }
 
