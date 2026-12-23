@@ -95,7 +95,12 @@ export default function FujaSubjectScreen() {
           <ThemedText type="title" role="heading" aria-level={1}>
             {subject.name}
           </ThemedText>
-          <ThemedText themeColor="textSecondary">{subject.code}</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            {subject.code} ·{' '}
+            <Link href={{ pathname: '/guide/disciplines/[code]', params: { code: subject.code } }}>
+              <ThemedText type="linkPrimary">Ficha da disciplina</ThemedText>
+            </Link>
+          </ThemedText>
           {state.status === 'ready' && state.offline && (
             <ThemedText themeColor="textSecondary">
               Sem conexão: mostrando a lista salva neste aparelho. Os PDFs precisam de internet.

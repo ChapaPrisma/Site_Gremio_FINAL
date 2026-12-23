@@ -47,6 +47,13 @@ const shortcuts: PageListItem[] = [
     description: 'Salas livres agora, a sala de cada turma e um montador de grade.',
   },
   {
+    key: 'disciplines',
+    href: '/guide/disciplines',
+    title: 'Disciplinas',
+    description:
+      'A ficha de cada disciplina, com créditos, ementa e avaliação, e o 1º semestre de cada curso.',
+  },
+  {
     key: 'first-steps',
     href: '/guide/first-steps',
     title: 'Manual do bixo',
