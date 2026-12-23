@@ -41,6 +41,13 @@ const shortcuts: PageListItem[] = [
     description: 'Os ônibus que entram no campus, no mapa e ao vivo.',
   },
   {
+    key: 'disciplines',
+    href: '/guide/disciplines',
+    title: 'Disciplinas',
+    description:
+      'A ficha de cada disciplina, com créditos, ementa e avaliação, e o 1º semestre de cada curso.',
+  },
+  {
     key: 'first-steps',
     href: '/guide/first-steps',
     title: 'Manual do bixo',
