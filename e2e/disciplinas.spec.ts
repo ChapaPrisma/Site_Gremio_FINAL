@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { SHOW_FUJAS } from '../src/constants/flags';
+
 // A busca de disciplinas e a ficha de cada uma, com os dados do banco (copiados do JupiterWeb),
 // o link a partir do Fuja e o uso sem internet. A lógica da busca tem testes próprios, sem
 // navegador, em discipline-search.spec.ts.
@@ -80,6 +82,7 @@ test('disciplinas: sigla que não está no catálogo avisa', async ({ page }) =>
 });
 
 test('disciplinas: a matéria do Fuja leva à ficha pelo código', async ({ page }) => {
+  test.skip(!SHOW_FUJAS, 'O Fuja está oculto (src/constants/flags.ts).');
   await page.goto('fujas/calculo-2');
   const link = page.getByRole('link', { name: 'Ficha da disciplina' });
   await expect(link).toHaveAttribute('href', /\/guide\/disciplines\/MAT2454$/);

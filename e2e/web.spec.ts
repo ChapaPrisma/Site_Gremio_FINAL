@@ -1,28 +1,34 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { SHOW_FUJAS } from '../src/constants/flags';
+
 // Confere o site exportado (dist/) num navegador de verdade: o que o CLAUDE.md
 // pede antes de dar uma página como pronta e o checklist de entrega do PR.
 
 const pages = [
   { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
   { path: 'menu', name: 'cardapio', h1: 'Cardápio', title: 'Cardápio · Grêmio Politécnico' },
-  { path: 'fujas', name: 'fujas', h1: 'Fujas', title: 'Fujas · Grêmio Politécnico' },
-  // Matéria do Fuja: como nas páginas do guia, o conteúdo chega do banco depois de abrir.
-  {
-    path: 'fujas/calculo-2',
-    name: 'fujas-calculo-2',
-    h1: 'Cálculo II',
-    title: 'Cálculo II · Grêmio Politécnico',
-    h1InStaticHtml: false,
-  },
-  // Raio-X de uma prova do Fuja: também chega do banco depois de abrir.
-  {
-    path: 'fujas/calculo-2/p2',
-    name: 'fujas-calculo-2-p2',
-    h1: 'Cálculo II: Raio-X da P2',
-    title: 'Cálculo II: Raio-X da P2 · Grêmio Politécnico',
-    h1InStaticHtml: false,
-  },
+  ...(SHOW_FUJAS
+    ? [
+        { path: 'fujas', name: 'fujas', h1: 'Fujas', title: 'Fujas · Grêmio Politécnico' },
+        // Matéria do Fuja: como nas páginas do guia, o conteúdo chega do banco depois de abrir.
+        {
+          path: 'fujas/calculo-2',
+          name: 'fujas-calculo-2',
+          h1: 'Cálculo II',
+          title: 'Cálculo II · Grêmio Politécnico',
+          h1InStaticHtml: false,
+        },
+        // Raio-X de uma prova do Fuja: também chega do banco depois de abrir.
+        {
+          path: 'fujas/calculo-2/p2',
+          name: 'fujas-calculo-2-p2',
+          h1: 'Cálculo II: Raio-X da P2',
+          title: 'Cálculo II: Raio-X da P2 · Grêmio Politécnico',
+          h1InStaticHtml: false,
+        },
+      ]
+    : []),
   { path: 'agenda', name: 'agenda', h1: 'Agenda', title: 'Agenda · Grêmio Politécnico' },
   {
     path: 'guide/features',

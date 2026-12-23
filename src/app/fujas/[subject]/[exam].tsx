@@ -6,6 +6,7 @@ import { Chip } from '@/components/chip';
 import { PageHead, pageMetadata } from '@/components/page-head';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { SHOW_FUJAS } from '@/constants/flags';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import {
@@ -47,6 +48,7 @@ const loadSubjectsForBuild = () => (subjectsForBuild ??= fetchFujaSubjects());
 
 // Um HTML por matéria e prova com questões analisadas.
 export async function generateStaticParams(request?: { params?: { subject?: string } }) {
+  if (!SHOW_FUJAS) return [];
   const subjects = await loadSubjectsForBuild();
   const parent = request?.params?.subject;
   return subjects

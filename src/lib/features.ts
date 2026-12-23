@@ -1,3 +1,5 @@
+import { SHOW_FUJAS } from '@/constants/flags';
+
 import { supabase } from './supabase';
 
 export type Feature = {
@@ -23,6 +25,7 @@ export async function fetchFeatureGroups(): Promise<FeatureGroup[]> {
 
   const groups: FeatureGroup[] = [];
   for (const row of data) {
+    if (!SHOW_FUJAS && row.title === 'Fujas') continue;
     let group = groups.at(-1);
     if (!group || group.category !== row.category) {
       group = { category: row.category, features: [] };

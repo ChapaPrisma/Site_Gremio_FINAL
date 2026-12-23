@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+import { SHOW_FUJAS } from '../src/constants/flags';
+
 // A tela do Fuja: matérias por semestre, uma matéria com P2 e P3 e os links dos PDFs no
 // Storage, e o uso sem internet (com e sem a cópia guardada no aparelho).
+
+test.skip(!SHOW_FUJAS, 'O Fuja está oculto (src/constants/flags.ts).');
 
 const storage = 'https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/';
 

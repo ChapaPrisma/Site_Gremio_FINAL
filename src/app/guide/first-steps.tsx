@@ -25,7 +25,7 @@ import { readItem, writeItem } from '@/lib/storage';
 const page: PageInfo = {
   title: 'Manual do bixo',
   description:
-    'Os primeiros passos de quem acabou de entrar na Poli: papelada, bandejão, sala de aula, circulares, datas, Fujas e o seu curso.',
+    'Os primeiros passos de quem acabou de entrar na Poli: papelada, bandejão, sala de aula, circulares, datas e o seu curso.',
 };
 
 export const generateMetadata = () => pageMetadata(page);

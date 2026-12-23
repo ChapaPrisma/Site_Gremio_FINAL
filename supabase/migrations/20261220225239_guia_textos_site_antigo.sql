@@ -18,7 +18,7 @@ insert into public.pages (slug, parent_slug, position, title, description, body)
 
 ('ingressante', null, 1, 'Guia do ingressante',
  'O que todo bixo precisa saber para começar na Poli: matrícula, documentos, bolsas, bandejões, salas e semana de recepção.',
- $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda, Fujas), veja o [Manual do bixo](/guide/first-steps).
+ $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda), veja o [Manual do bixo](/guide/first-steps).
 
 Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes). Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
 

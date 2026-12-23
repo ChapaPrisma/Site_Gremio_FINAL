@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { SHOW_FUJAS } from '@/constants/flags';
 import { useTheme } from '@/hooks/use-theme';
 
 // Celular: abas nativas embaixo, com os ícones de cada sistema (SF Symbols no iOS, Material no Android).
@@ -23,7 +24,7 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="fujas">
+      <NativeTabs.Trigger name="fujas" hidden={!SHOW_FUJAS}>
         <NativeTabs.Trigger.Label>Fujas</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'doc.text', selected: 'doc.text.fill' }}

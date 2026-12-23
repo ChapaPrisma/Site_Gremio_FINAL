@@ -5,6 +5,7 @@ import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { SHOW_FUJAS } from '@/constants/flags';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { bySemester, examsLabel, fetchFujaSubjects, readCachedFujaSubjects } from '@/lib/fujas';
@@ -18,7 +19,7 @@ const page: PageInfo = {
     'Provas antigas resolvidas da P2 e da P3 da Poli, blocos de questões por assunto e guias de estudo da P3.',
 };
 
-export const generateMetadata = () => pageMetadata(page);
+export const generateMetadata = () => (SHOW_FUJAS ? pageMetadata(page) : null);
 
 const youtubeUrl = 'https://www.youtube.com/@gremiopolitecnico';
 const polishareUrl = 'https://www.polishare.com.br/';

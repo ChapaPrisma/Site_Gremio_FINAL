@@ -26,7 +26,7 @@ import {
 
 const page: PageInfo = {
   description:
-    'O Grêmio Politécnico representa os alunos da Escola Politécnica da USP. Bandejões abertos agora, próximas datas, Fujas, circulares e guia do aluno.',
+    'O Grêmio Politécnico representa os alunos da Escola Politécnica da USP. Bandejões abertos agora, próximas datas, circulares e guia do aluno.',
 };
 
 export const generateMetadata = () => pageMetadata(page);

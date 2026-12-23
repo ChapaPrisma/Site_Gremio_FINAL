@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { PageHead, pageMetadata } from '@/components/page-head';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { SHOW_FUJAS } from '@/constants/flags';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import {
@@ -31,6 +32,7 @@ const loadSubjectsForBuild = () => (subjectsForBuild ??= fetchFujaSubjects());
 // Um HTML por matéria no build, com título e descrição. Matéria nova no banco abre pela
 // navegação do site e pelo app, e ganha o próprio HTML no build seguinte.
 export async function generateStaticParams() {
+  if (!SHOW_FUJAS) return [];
   const subjects = await loadSubjectsForBuild();
   return subjects.map((subject) => ({ subject: subject.slug }));
 }
