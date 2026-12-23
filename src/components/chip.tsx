@@ -7,17 +7,19 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 // Botão em forma de etiqueta: aba, opção de filtro, caixa de marcar ou ação simples.
-// Usado em Salas e grade. (A Agenda tem uma cópia própria, anterior a este componente.)
+// Usado em Salas e grade e no banco de questões do Fuja. (A Agenda tem uma cópia própria, anterior a este componente.)
 export function Chip({
   children,
   role,
   selected = false,
+  disabled = false,
   label,
   onPress,
 }: {
   children: ReactNode;
   role: 'tab' | 'radio' | 'checkbox' | 'button';
   selected?: boolean;
+  disabled?: boolean;
   // Nome acessível, quando o texto visível não basta ("Tirar PCS3110").
   label?: string;
   onPress: () => void;
@@ -33,8 +35,10 @@ export function Chip({
       role={role}
       aria-label={label}
       {...state}
+      aria-disabled={disabled}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}>
+      style={({ pressed }) => (pressed || disabled) && styles.dim}>
       <ThemedView type={selected ? 'backgroundSelected' : 'backgroundElement'} style={styles.chip}>
         <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
           {children}
@@ -50,7 +54,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
   },
-  pressed: {
-    opacity: 0.7,
+  dim: {
+    opacity: 0.6,
   },
 });

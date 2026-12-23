@@ -37,6 +37,8 @@ export type FujaSubject = {
   area: string;
   // Só as provas que têm material, P2 antes de P3.
   exams: ExamMaterials[];
+  // Provas com questões analisadas (Raio-X, banco e simulado). Cópia antiga não tem.
+  analyzed?: Exam[];
 };
 
 type Row = {
@@ -55,6 +57,7 @@ type Row = {
     size_bytes: number;
     position: number;
   }[];
+  fuja_taxonomies?: { exam: Exam }[];
 };
 
 const cacheKey = 'fujas:catalog';
@@ -86,6 +89,9 @@ export function groupSubject(row: Row): FujaSubject {
     semester: row.semester,
     area: row.area,
     exams,
+    analyzed: (['p2', 'p3'] as const).filter((exam) =>
+      (row.fuja_taxonomies ?? []).some((item) => item.exam === exam),
+    ),
   };
 }
 
@@ -94,7 +100,7 @@ export async function fetchFujaSubjects(): Promise<FujaSubject[]> {
   const { data, error } = await supabase
     .from('fuja_subjects')
     .select(
-      'slug, name, code, semester, area, fuja_files(path, exam, kind, title, version, note, size_bytes, position)',
+      'slug, name, code, semester, area, fuja_files(path, exam, kind, title, version, note, size_bytes, position), fuja_taxonomies(exam)',
     )
     .order('position');
 

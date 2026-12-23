@@ -15,6 +15,14 @@ const pages = [
     title: 'Cálculo II · Grêmio Politécnico',
     h1InStaticHtml: false,
   },
+  // Raio-X de uma prova do Fuja: também chega do banco depois de abrir.
+  {
+    path: 'fujas/calculo-2/p2',
+    name: 'fujas-calculo-2-p2',
+    h1: 'Cálculo II: Raio-X da P2',
+    title: 'Cálculo II: Raio-X da P2 · Grêmio Politécnico',
+    h1InStaticHtml: false,
+  },
   { path: 'agenda', name: 'agenda', h1: 'Agenda', title: 'Agenda · Grêmio Politécnico' },
   {
     path: 'guide/features',
