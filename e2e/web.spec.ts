@@ -38,6 +38,20 @@ const pages = [
   },
   { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
   {
+    path: 'guide/disciplines',
+    name: 'disciplinas',
+    h1: 'Disciplinas',
+    title: 'Disciplinas · Grêmio Politécnico',
+  },
+  // Ficha de uma disciplina: o conteúdo chega do banco depois de abrir.
+  {
+    path: 'guide/disciplines/0313101',
+    name: 'disciplina-0313101',
+    h1: 'Introdução à Engenharia Civil',
+    title: 'Introdução à Engenharia Civil · Grêmio Politécnico',
+    h1InStaticHtml: false,
+  },
+  {
     path: 'guide/buses',
     name: 'circulares',
     h1: 'Circulares',
