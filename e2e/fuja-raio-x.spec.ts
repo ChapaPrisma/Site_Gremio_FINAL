@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+import { SHOW_FUJAS } from '../src/constants/flags';
+
 // Raio-X, banco de questões e simulado de uma prova do Fuja (Cálculo II, a matéria com as
 // questões já no banco), e o uso sem internet.
+
+test.skip(!SHOW_FUJAS, 'O Fuja está oculto (src/constants/flags.ts).');
 
 const storage = 'https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/';
 

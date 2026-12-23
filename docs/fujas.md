@@ -167,6 +167,22 @@ Ele compara o Markdown com o texto do PDF, sem marca, rodapé e créditos, conta
 
 A fonte Typst pode ser mais velha que o PDF publicado: o PDF manda. Quando o conferidor aponta diferença num arquivo convertido, a correção vem do PDF.
 
+## Fuja oculto
+
+Desde 2026-12-23, por decisão de quem coordena o projeto, o Fuja está pronto mas **oculto**. A chave é `SHOW_FUJAS`, em [src/constants/flags.ts](../src/constants/flags.ts). Com ela em `false`:
+
+- some a aba, no site e no app, o passo "Estude pelas provas antigas" do Manual do bixo e a linha "Fujas" em Funcionalidades;
+- `/fujas` e tudo abaixo dele mostram "Página não encontrada", e o build não gera as páginas das matérias;
+- os testes do Fuja são pulados e entra no lugar o `e2e/fujas-ocultos.spec.ts`.
+
+**Oculto não é privado.** As tabelas e os PDFs no Storage continuam com leitura pública: quem já tem o link de um PDF abre. Para fechar de verdade, seria preciso mudar as permissões no Supabase.
+
+**Para voltar:**
+
+1. Troque `SHOW_FUJAS` para `true`.
+2. Se quiser, devolva a menção ao Fuja nas descrições de [src/app/index.tsx](../src/app/index.tsx) e [src/app/guide/first-steps.tsx](../src/app/guide/first-steps.tsx), e nos textos de apoio acadêmico (página Projetos do Grêmio) e do guia do ingressante.
+3. Gere o site de novo e rode os testes.
+
 ## Para depois: o fuja agêntico
 
 Decidido em 2026-12-20: o fuja comum (PDFs para baixar e a tela) vem primeiro, e o fuja agêntico fica para depois. O que falta dele:

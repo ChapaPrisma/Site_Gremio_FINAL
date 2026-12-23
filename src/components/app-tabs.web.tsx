@@ -9,6 +9,7 @@ import {
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { SHOW_FUJAS } from '@/constants/flags';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
@@ -26,9 +27,11 @@ export default function AppTabs() {
           <TabTrigger name="menu" href="/menu" asChild>
             <NavLink>Cardápio</NavLink>
           </TabTrigger>
-          <TabTrigger name="fujas" href="/fujas" asChild>
-            <NavLink>Fujas</NavLink>
-          </TabTrigger>
+          {SHOW_FUJAS && (
+            <TabTrigger name="fujas" href="/fujas" asChild>
+              <NavLink>Fujas</NavLink>
+            </TabTrigger>
+          )}
           <TabTrigger name="agenda" href="/agenda" asChild>
             <NavLink>Agenda</NavLink>
           </TabTrigger>

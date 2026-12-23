@@ -1,5 +1,7 @@
 import type { Href } from 'expo-router';
 
+import { SHOW_FUJAS } from '@/constants/flags';
+
 // Manual do bixo (src/app/guide/first-steps.tsx): um passo a passo curto pelas ferramentas do
 // site para quem acabou de entrar. Os textos ficam aqui, e não no banco, porque falam das telas
 // do próprio site e mudam junto com elas.
@@ -16,7 +18,7 @@ export type FirstStep = {
   links: StepLink[];
 };
 
-export const firstSteps: FirstStep[] = [
+const allSteps: FirstStep[] = [
   {
     id: 'papers',
     title: 'Resolva a papelada',
@@ -81,6 +83,9 @@ export const firstSteps: FirstStep[] = [
     ],
   },
 ];
+
+// Sem o Fuja no ar, o passo de estudar pelas provas antigas não tem para onde levar.
+export const firstSteps = allSteps.filter((step) => SHOW_FUJAS || step.id !== 'study');
 
 /**
  * Chave dos passos vistos no armazenamento do aparelho (src/lib/storage.ts). A tela lê e grava;

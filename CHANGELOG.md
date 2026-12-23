@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-23
 
+- Branch de migração: Fuja oculto por enquanto, no site e no app; o material continua pronto e volta trocando uma chave (#39)
 - Branch de migração: Raio-X das provas no Fuja, com o que mais caiu, banco de questões com link para a página do PDF e simulado com cronômetro (#35), nas 16 matérias, menos a P2 de Cálculo IV e a de Estatística (#38)
 - Branch de migração: Salas e grade, com salas livres agora (USPolis), a sala de cada turma, montador de grade sem choque de horário e Minha grade, guardada só no aparelho, com link para compartilhar, calendário e impressão (#37)
 
