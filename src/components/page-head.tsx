@@ -2,6 +2,10 @@ import Head from 'expo-router/head';
 
 const siteName = 'Grêmio Politécnico';
 
+// Endereço completo, porque os aplicativos de mensagem buscam a imagem por conta própria. Se o site
+// mudar de domínio, mude aqui. O arquivo é public/og.png, de 1200 por 630.
+const shareImage = 'https://chapaprisma.github.io/Site_Gremio_FINAL/og.png';
+
 export type PageInfo = {
   // Nome da página; sem ele, o título é só o nome do site.
   title?: string;
@@ -17,7 +21,6 @@ function fullTitle(title?: string) {
 // compartilhamento). Toda rota de src/app exporta:
 //   export const generateMetadata = () => pageMetadata(page);
 // O Expo chama essa função no `expo export`; o navegador e o app não a usam.
-// A imagem de compartilhamento (og:image) espera a identidade visual.
 export function pageMetadata({ title, description }: PageInfo) {
   return {
     title: fullTitle(title),
@@ -28,6 +31,7 @@ export function pageMetadata({ title, description }: PageInfo) {
       type: 'website',
       locale: 'pt_BR',
       siteName,
+      images: [{ url: shareImage, width: 1200, height: 630 }],
     },
   };
 }

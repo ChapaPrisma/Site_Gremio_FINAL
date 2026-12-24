@@ -63,6 +63,8 @@ npm run build:web                    # gera o site em dist/
 npm run test:web                     # abre o site num navegador e confere as páginas
 ```
 
+Para ver o site com os textos e as tabelas que ainda não estão em produção, rode `npm run preview` e abra http://localhost:4300/Site_Gremio_FINAL/. O banco de mentira roda no seu computador e não grava nada em lugar nenhum.
+
 Na primeira vez, baixe o navegador dos testes com `npx playwright install chromium`. Os testes conferem título, descrição e um único h1 por página, erros no console, a página 404 e se algo passa da borda da tela em 375, 1024 e 1440 px. Os prints ficam em `screenshots/web/`. As mesmas checagens rodam em todo PR, no GitHub Actions ([check.yml](.github/workflows/check.yml)), e os prints ficam como artefato da execução.
 
 ## Publicar

@@ -22,6 +22,10 @@ Antes de dar uma página como pronta, rode a skill `anti-slop` e corrija o que e
 
 Rode também `npm run build:web` e `npm run test:web` e olhe os prints das páginas: o teste pega erro e conteúdo que passa da tela, mas não diz se a página ficou boa.
 
+## Fujas
+
+Material do Fuja entra com o PDF e o Markdown, conferidos um contra o outro por `node scripts/fujas/conferir.mjs`. Se chegou só um dos dois, o outro é gerado a partir dele. O padrão e os scripts estão em [docs/fujas.md](docs/fujas.md).
+
 ## Skills e plugins
 
 Só use skills e plugins de agente que estejam aprovados em [docs/skills-aprovadas.md](docs/skills-aprovadas.md). Para usar um novo, leia-o inteiro e registre-o lá num PR, seguindo o passo a passo da página.

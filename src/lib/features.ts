@@ -1,3 +1,5 @@
+import { SHOW_FUJAS } from '@/constants/flags';
+
 import { supabase } from './supabase';
 
 export type Feature = {
@@ -5,7 +7,18 @@ export type Feature = {
   category: string;
   title: string;
   note: string | null;
-  underReview: boolean;
+  status: FeatureStatus;
+  // A página do site em que ela mora.
+  href: string | null;
+};
+
+export type FeatureStatus = 'ready' | 'partial' | 'login' | 'review';
+
+export const featureStatusLabels: Record<FeatureStatus, string> = {
+  ready: 'Pronta',
+  partial: 'No ar, incompleta',
+  login: 'Espera o login',
+  review: 'Em avaliação',
 };
 
 export type FeatureGroup = { category: string; features: Feature[] };
@@ -15,7 +28,7 @@ export type FeatureGroup = { category: string; features: Feature[] };
 export async function fetchFeatureGroups(): Promise<FeatureGroup[]> {
   const { data, error } = await supabase
     .from('features')
-    .select('id, category, title, note, under_review')
+    .select('id, category, title, note, status, href')
     .order('category_position')
     .order('position');
 
@@ -23,6 +36,7 @@ export async function fetchFeatureGroups(): Promise<FeatureGroup[]> {
 
   const groups: FeatureGroup[] = [];
   for (const row of data) {
+    if (!SHOW_FUJAS && row.title === 'Fujas') continue;
     let group = groups.at(-1);
     if (!group || group.category !== row.category) {
       group = { category: row.category, features: [] };
@@ -33,7 +47,8 @@ export async function fetchFeatureGroups(): Promise<FeatureGroup[]> {
       category: row.category,
       title: row.title,
       note: row.note,
-      underReview: row.under_review,
+      status: row.status as FeatureStatus,
+      href: row.href,
     });
   }
   return groups;

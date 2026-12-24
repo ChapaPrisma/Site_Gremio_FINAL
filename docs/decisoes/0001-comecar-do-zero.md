@@ -1,7 +1,7 @@
 # 0001. Começar o site do zero
 
 - **Data:** 2026-12-17
-- **Situação:** Em vigor
+- **Situação:** Substituída pela [decisão 0016](0016-site-antigo-vira-base.md)
 - **Decidido por:** humano
 
 ## Contexto

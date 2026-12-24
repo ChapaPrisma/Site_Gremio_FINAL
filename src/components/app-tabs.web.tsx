@@ -1,3 +1,4 @@
+import { Link, usePathname, type Href } from 'expo-router';
 import {
   Tabs,
   TabList,
@@ -9,64 +10,115 @@ import {
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { icon, type IconName } from '@/art/icons';
+import { SHOW_FUJAS } from '@/constants/flags';
+import { Fonts, MaxContentWidth, PageMargin, Spacing } from '@/constants/theme';
+import { webClass } from '@/lib/web-class';
 
+import { Art } from './art';
+import { Minerva } from './minerva';
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
-// Web: barra de navegação no topo, como num site. O celular usa app-tabs.tsx.
+// Web: o selo e a navegação no topo; no celular, as cinco abas descem para o pé da tela, ao alcance
+// do polegar, e o topo fica com o selo e a busca (src/global.css). Ex-alunos e Parcerias moram dentro
+// da aba O Grêmio: no computador, onde cabem, ganham um link próprio. Os apps usam app-tabs.tsx.
 export default function AppTabs() {
   return (
     <Tabs style={styles.root}>
       <TabList asChild>
         <Header>
           <TabTrigger name="index" href="/" asChild>
-            <NavLink>Início</NavLink>
-          </TabTrigger>
-          <TabTrigger name="menu" href="/menu" asChild>
-            <NavLink>Cardápio</NavLink>
+            <NavLink icon="home" name="home">
+              Início
+            </NavLink>
           </TabTrigger>
           <TabTrigger name="guide" href="/guide" asChild>
-            <NavLink>Guia</NavLink>
+            <NavLink icon="guide">Aluno</NavLink>
           </TabTrigger>
-          <TabTrigger name="features" href="/features" asChild>
-            <NavLink>Funcionalidades</NavLink>
+          <TabTrigger name="menu" href="/menu" asChild>
+            <NavLink icon="menu">Cardápio</NavLink>
           </TabTrigger>
-          <TabTrigger name="about" href="/about" asChild>
-            <NavLink>Sobre</NavLink>
+          {SHOW_FUJAS && (
+            <TabTrigger name="fujas" href="/fujas" asChild>
+              <NavLink icon="exam">Fujas</NavLink>
+            </TabTrigger>
+          )}
+          <TabTrigger name="agenda" href="/agenda" asChild>
+            <NavLink icon="agenda">Agenda</NavLink>
+          </TabTrigger>
+          <TabTrigger name="union" href="/union" asChild>
+            <NavLink icon="union" name="union">
+              O Grêmio
+            </NavLink>
           </TabTrigger>
         </Header>
       </TabList>
-      <TabSlot style={styles.slot} />
+      <TabSlot style={[styles.slot, webClass('slot')]} />
     </Tabs>
   );
 }
 
-type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'>;
+const extras: { href: Href & string; label: string }[] = [
+  { href: '/union/alumni', label: 'Ex-alunos' },
+  { href: '/union/partners', label: 'Parcerias' },
+];
 
-function NavLink({ children, isFocused, ...props }: NavLinkProps) {
+type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName; name?: string };
+
+function NavLink({ children, isFocused, icon: iconName, name, ...props }: NavLinkProps) {
+  const pathname = usePathname();
+  // Em Ex-alunos e Parcerias a aba O Grêmio também está aberta: no computador, só o link próprio
+  // fica marcado (.nav-union-inside); no celular, onde ele não existe, fica a aba.
+  const inside = name === 'union' && extras.some((item) => item.href === pathname);
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView type={isFocused ? 'backgroundSelected' : 'backgroundElement'} style={styles.link}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...props}
+      aria-current={isFocused ? 'page' : undefined}
+      style={webClass(
+        'nav-link',
+        name === 'home' && 'nav-home',
+        isFocused === true && 'nav-link-on',
+        inside && 'nav-union-inside',
+      )}>
+      <Art svg={icon(iconName)} style={webClass('nav-icon')} />
+      <ThemedText style={[styles.linkText, webClass('nav-text')]}>{children}</ThemedText>
     </Pressable>
   );
 }
 
-function Header(props: TabListProps) {
+function Header({ children, ...props }: TabListProps) {
+  const pathname = usePathname();
   return (
-    <ThemedView type="backgroundElement" style={styles.header}>
-      <View {...props} role="navigation" style={styles.headerInner}>
-        <ThemedText type="smallBold" style={styles.brand}>
-          Grêmio Politécnico
-        </ThemedText>
-        {props.children}
+    <View {...props} role="banner" style={[styles.header, webClass('tone-brand', 'topbar')]}>
+      <View style={styles.headerInner}>
+        <Link href="/" aria-label="Grêmio Politécnico, início" style={webClass('brand')}>
+          <Minerva size={46} />
+          <ThemedText style={[styles.brandText, webClass('brand-text')]}>
+            Grêmio Politécnico
+          </ThemedText>
+        </Link>
+        <View role="navigation" aria-label="Principal" style={webClass('nav')}>
+          {children}
+          {extras.map(({ href, label }) => (
+            <Link
+              key={label}
+              href={href}
+              aria-current={pathname === href ? 'page' : undefined}
+              style={webClass('nav-link', 'nav-extra', pathname === href && 'nav-link-on')}>
+              <ThemedText style={[styles.linkText, webClass('nav-text')]}>{label}</ThemedText>
+            </Link>
+          ))}
+        </View>
+        <Link
+          href="/guide/search"
+          aria-label="Buscar no site"
+          aria-current={pathname === '/guide/search' ? 'page' : undefined}
+          style={webClass('nav-search')}>
+          <Art svg={icon('search')} style={styles.searchIcon} />
+        </Link>
       </View>
-    </ThemedView>
+    </View>
   );
 }
 
@@ -78,27 +130,29 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: PageMargin,
     alignItems: 'center',
+    // A barra de baixo do celular fica por cima do conteúdo.
+    zIndex: 2,
   },
   headerInner: {
     width: '100%',
     maxWidth: MaxContentWidth,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: Spacing.two,
+    justifyContent: 'space-between',
+    gap: Spacing.three,
   },
-  brand: {
-    marginRight: 'auto',
+  brandText: {
+    fontFamily: Fonts.bold,
+    fontSize: 19,
+    lineHeight: 24,
   },
-  pressed: {
-    opacity: 0.7,
+  linkText: {
+    fontFamily: Fonts.semibold,
   },
-  link: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
+  searchIcon: {
+    width: 25,
+    height: 25,
   },
 });

@@ -1,13 +1,15 @@
 # CLAUDE.md
 
-Site do Grêmio Politécnico da USP, começado do zero em dezembro de 2026. Não use o site antigo (repositório `Site_gremio_poli`) como referência de código nem de conteúdo ([decisão 0001](docs/decisoes/0001-comecar-do-zero.md)).
+Site do Grêmio Politécnico da USP. O site antigo (repositório `Site_gremio_poli`) é a base do conteúdo e das funcionalidades, mas código e visual são novos, e fato vindo de lá entra com `[A CONFERIR: ...]` ([decisão 0016](docs/decisoes/0016-site-antigo-vira-base.md)). O que veio e o que falta: [docs/migracao.md](docs/migracao.md).
+
+**Simplicidade primeiro.** Entre dois jeitos que resolvem, use o mais simples: menos peças, menos dependências, menos código. Problema fica mais fácil de rastrear, erro aparece menos e o site fica mais leve. Antes de cada escolha, pergunte se há um jeito tão bom quanto e mais simples.
 
 ## Estado atual
 
 Atualize esta seção quando algo mudar.
 
 - **Stack:** Expo SDK 58 (React Native, Expo Router, TypeScript) e Supabase ([decisão 0006](docs/decisoes/0006-stack.md)). Site em GitHub Pages; apps ainda não publicados.
-- **Identidade visual:** aguardando a referência do usuário. Cores, ícones e favicon ainda são os do template do Expo; falta a imagem de compartilhamento (`og:image`).
+- **Identidade visual:** a Minerva do Grêmio, em azul, branco e amarelo ([decisão 0011](docs/decisoes/0011-identidade-minerva.md)). Leia [DESIGN.md](DESIGN.md) antes de mexer numa tela e [PRODUCT.md](PRODUCT.md) para saber para quem ela é.
 - **Login:** aguardando as credenciais do Google (ver [login-google.md](docs/seguranca/login-google.md)).
 
 ## Comandos
@@ -82,8 +84,12 @@ Leia [docs/decisoes/](docs/decisoes/) antes de propor algo estrutural. Se a prop
 ## Conteúdo
 
 - **Não invente fatos sobre o Grêmio**: nomes, cargos, gestões, valores, datas, contatos, horários, endereços. Se a informação não foi dada, use um marcador visível (`[A PREENCHER: ...]`) e avise o usuário.
-- Nada de dados pessoais de estudantes no repositório (LGPD).
+- Nada de dados pessoais de estudantes no repositório. Toda funcionalidade segue a LGPD: leia [docs/lgpd.md](docs/lgpd.md) antes de coletar, guardar ou mostrar dado de pessoa.
 - Nada de segredos (chaves, tokens, senhas) no repositório.
+
+## Fujas
+
+Todo material do Fuja tem dois arquivos: o PDF, para pessoas, e o Markdown, para IAs ([decisão 0010](docs/decisoes/0010-fujas-pdf-e-markdown.md)). Material novo só entra com os dois; se chegar um só, gere o outro a partir dele seguindo o padrão de [docs/fujas.md](docs/fujas.md), e rode `node scripts/fujas/conferir.mjs` antes do PR. Para aparecer na tela, o PDF vai para o Storage e entra no catálogo do banco por `scripts/fujas/catalogo.mjs` ([passo a passo](docs/fujas.md#material-novo-passo-a-passo)). PDFs não entram no git: os créditos trazem nomes de estudantes.
 
 ## App
 

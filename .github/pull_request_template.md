@@ -51,6 +51,16 @@ Numa mudança muito pequena, apague a seção.
 
 -
 
+## Dados pessoais (LGPD)
+
+<!--
+Se a mudança guarda ou mostra dado de pessoa, responda o checklist de docs/lgpd.md: que dados, para quê e
+com qual base legal; quem vê e quem muda; onde fica e por quanto tempo; como a pessoa vê, corrige e apaga.
+Se não guarda nem mostra, "não se aplica".
+-->
+
+-
+
 ## App
 
 <!--

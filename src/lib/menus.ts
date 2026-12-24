@@ -1,10 +1,10 @@
+import { todayInSaoPaulo, weekdayOf } from './calendar';
 import { readItem, writeItem } from './storage';
 import { supabase } from './supabase';
+import { isClosedMeal, plainNote } from './tray';
 
 // Cardápio dos bandejões. Os dados chegam ao banco por uma busca agendada na USP
 // (supabase/migrations/*_create_menus.sql); aqui só lemos as tabelas.
-// Fica fora das telas para que site e app, e a tela nova que virá com a identidade
-// visual, usem a mesma lógica.
 
 export type Meal = 'lunch' | 'dinner';
 
@@ -15,6 +15,9 @@ export type MealMenu = {
   isClosed: boolean;
   calories: number | null;
   note: string | null;
+  // Horário do bandejão nesse dia da semana (HH:MM:SS). null quando não está cadastrado.
+  opens: string | null;
+  closes: string | null;
 };
 
 export type RestaurantDay = {
@@ -22,6 +25,7 @@ export type RestaurantDay = {
   name: string;
   // Almoço antes do jantar. Vazio quando a USP não publicou nada para o dia.
   meals: MealMenu[];
+  // Os recados da USP, um por linha.
   weekNote: string | null;
 };
 
@@ -37,15 +41,11 @@ export type WeekMenus = {
 const cacheKey = 'menus:week';
 const mealOrder: Meal[] = ['lunch', 'dinner'];
 
-// Hoje no fuso de São Paulo, como AAAA-MM-DD. O cardápio é do campus, não do aparelho.
-export function todayInSaoPaulo(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(now);
-}
-
 type Row = {
   id: number;
   name: string;
   menu_checked_at: string | null;
+  restaurant_hours: { weekday: number; meal: string; opens_at: string; closes_at: string }[];
   menus: {
     date: string;
     meal: Meal;
@@ -68,20 +68,28 @@ export function groupByDay(rows: Row[]): WeekMenus {
     days: dates.map((date) => ({
       date,
       restaurants: rows.map((row) => {
+        const weekday = weekdayOf(date);
         const meals = row.menus
           .filter((menu) => menu.date === date)
           .sort((a, b) => mealOrder.indexOf(a.meal) - mealOrder.indexOf(b.meal));
         return {
           restaurantId: row.id,
           name: row.name,
-          weekNote: meals.find((menu) => menu.week_note)?.week_note ?? null,
-          meals: meals.map((menu) => ({
-            meal: menu.meal,
-            items: menu.items,
-            isClosed: menu.is_closed,
-            calories: menu.calories,
-            note: menu.note,
-          })),
+          weekNote: plainNote(meals.find((menu) => menu.week_note)?.week_note),
+          meals: meals.map((menu) => {
+            const hours = row.restaurant_hours.find(
+              (item) => item.weekday === weekday && item.meal === menu.meal,
+            );
+            return {
+              meal: menu.meal,
+              items: menu.items,
+              isClosed: isClosedMeal(menu.items, menu.is_closed),
+              calories: menu.calories,
+              note: plainNote(menu.note),
+              opens: hours?.opens_at ?? null,
+              closes: hours?.closes_at ?? null,
+            };
+          }),
         };
       }),
     })),
@@ -93,7 +101,7 @@ export async function fetchWeekMenus(): Promise<WeekMenus> {
   const { data, error } = await supabase
     .from('restaurants')
     .select(
-      'id, name, menu_checked_at, menus(date, meal, items, is_closed, calories, note, week_note)',
+      'id, name, menu_checked_at, restaurant_hours(weekday, meal, opens_at, closes_at), menus(date, meal, items, is_closed, calories, note, week_note)',
     )
     .gte('menus.date', todayInSaoPaulo())
     .order('position');
@@ -117,4 +125,25 @@ export async function readCachedWeekMenus(): Promise<WeekMenus | null> {
   } catch {
     return null;
   }
+}
+
+export const mealNames: Record<Meal, string> = { lunch: 'Almoço', dinner: 'Jantar' };
+
+// O cardápio da refeição, se o bandejão abre e a USP publicou os pratos.
+export const openMeal = (restaurant: RestaurantDay, meal: Meal): MealMenu | undefined =>
+  restaurant.meals.find((item) => item.meal === meal && !item.isClosed && item.items.length > 0);
+
+export type NextMeal = { date: string; meal: Meal; restaurants: RestaurantDay[] };
+
+// A primeira refeição servida depois de um dia, com os bandejões que a servem. Serve para apontar um
+// caminho quando ninguém abre: férias, feriado, fim de semana.
+export function nextMeal(days: MenuDay[], after: string): NextMeal | undefined {
+  for (const { date, restaurants } of days) {
+    if (date <= after) continue;
+    for (const meal of mealOrder) {
+      const serving = restaurants.filter((restaurant) => openMeal(restaurant, meal));
+      if (serving.length > 0) return { date, meal, restaurants: serving };
+    }
+  }
+  return undefined;
 }
