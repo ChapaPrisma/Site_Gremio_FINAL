@@ -1,28 +1,32 @@
-import { useState, type ReactNode } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Linking, StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { talk } from '@/art/people';
 import { Art } from '@/components/art';
 import { Button } from '@/components/button';
 import { Chip, ChipGroup } from '@/components/chip';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { Screen } from '@/components/screen';
+import { Screen, type ScreenScroll } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { webClass } from '@/lib/web-class';
 import {
   demandKinds,
   demandMailto,
   demandsEmail,
+  demandText,
   demandTopics,
   maxTextLength,
   missingFields,
   type DemandKind,
   type DemandTopic,
 } from '@/lib/demands';
+import { focusView, scrollToView } from '@/lib/scroll-to-view';
+import { shareText } from '@/lib/share-link';
 
 // O formulário monta um e-mail para o Grêmio e abre o app de e-mail de quem
 // escreve (mailto:, que funciona igual no site e no app). O site não envia nem guarda nada.
@@ -31,7 +35,7 @@ import {
 const page: PageInfo = {
   title: 'Demandas',
   description:
-    'Mande ao Grêmio Politécnico uma proposta, uma demanda ou uma denúncia: o formulário monta o e-mail e abre o seu app de e-mail.',
+    'Uma proposta, uma demanda ou uma denúncia para o Grêmio Politécnico: o formulário monta a mensagem para você.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -50,35 +54,64 @@ export default function DemandsScreen() {
   const [text, setText] = useState('');
   const [missing, setMissing] = useState<'topic' | 'title' | 'text' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const scroll = useRef<ScreenScroll>(null);
+  const topicField = useRef<ComponentRef<typeof View>>(null);
+  const titleField = useRef<TextInputInstance>(null);
+  const textField = useRef<TextInputInstance>(null);
+
+  // O campo que falta pode estar fora da tela: leva a pessoa até ele.
+  function goTo(field: 'topic' | 'title' | 'text') {
+    if (field === 'title') titleField.current?.focus();
+    else if (field === 'text') textField.current?.focus();
+    else if (topicField.current && scroll.current) {
+      scrollToView(scroll.current, topicField.current);
+      focusView(topicField.current);
+    }
+  }
 
   function send() {
     const demand = { kind, topic, title, text };
     const [first] = missingFields(demand);
     setMissing(first ?? null);
-    if (first || !topic || !demandsEmail) return;
+    setCopied(false);
+    if (first) goTo(first);
+    if (first || !topic) return;
     setError(null);
+    if (!demandsEmail) {
+      shareText(demandText({ ...demand, topic })).then((result) => {
+        setCopied(result === 'copied');
+        if (result === 'failed') setError('Não foi possível copiar a mensagem neste aparelho.');
+      });
+      return;
+    }
     Linking.openURL(demandMailto(demandsEmail, { ...demand, topic })).catch(() =>
       setError('Não foi possível abrir o seu app de e-mail neste aparelho.'),
     );
   }
 
   return (
-    <Screen title="Demandas" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen
+      title="Demandas"
+      scrollRef={scroll}
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover="counter">
       <PageHead title={page.title} />
       <Section>
         <View style={styles.columns}>
           <View style={styles.form}>
             <ThemedText type="lead">
-              Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail
-              e abre o seu app de e-mail com a mensagem pronta; é você quem envia.
+              {demandsEmail
+                ? 'Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail e abre o seu app de e-mail com a mensagem pronta; é você quem envia.'
+                : 'Uma proposta, uma demanda ou uma denúncia para o Grêmio. O formulário monta a mensagem e você copia.'}
             </ThemedText>
 
             {!demandsEmail && (
               <View style={[styles.warning, { borderColor: theme.accent }]}>
                 <ThemedText type="bold">
-                  O envio ainda não funciona: falta definir para onde a mensagem vai. Por enquanto,
-                  fale com o Grêmio pelo{' '}
-                  <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+                  O Grêmio ainda não tem um e-mail para isto. Por enquanto, copie a mensagem pronta
+                  e leve à sede: o endereço está em{' '}
+                  <TextLink href={{ pathname: '/union/[slug]', params: { slug: 'contato' } }}>
                     Contato
                   </TextLink>
                   .
@@ -98,12 +131,15 @@ export default function DemandsScreen() {
                 </Chip>
               ))}
             </Choice>
-            {kind === 'Denúncia' && (
+            {demandsEmail && kind === 'Denúncia' && (
               <ThemedText type="bold" aria-live="polite">
                 Esta denúncia não é anônima: ela sai do seu e-mail, com o seu endereço.
               </ThemedText>
             )}
-            <Choice label="Sobre o quê?" error={missing === 'topic' ? fieldErrors.topic : null}>
+            <Choice
+              ref={topicField}
+              label="Sobre o quê?"
+              error={missing === 'topic' ? fieldErrors.topic : null}>
               {demandTopics.map((item) => (
                 <Chip
                   key={item}
@@ -117,6 +153,7 @@ export default function DemandsScreen() {
 
             <TextField
               label="Título"
+              inputRef={titleField}
               value={title}
               onChangeText={setTitle}
               maxLength={120}
@@ -125,6 +162,7 @@ export default function DemandsScreen() {
             <View style={styles.message}>
               <TextField
                 label="Conte com detalhes"
+                inputRef={textField}
                 hint="O que está acontecendo, onde e desde quando. Se tiver uma ideia de solução, conte também."
                 value={text}
                 onChangeText={setText}
@@ -143,9 +181,19 @@ export default function DemandsScreen() {
                 {error}
               </ThemedText>
             )}
-            <Button onPress={send} disabled={!demandsEmail}>
-              Abrir no meu e-mail
+            <Button onPress={send}>
+              {demandsEmail ? 'Abrir no meu e-mail' : 'Copiar a mensagem'}
             </Button>
+            {missing && (
+              <ThemedText type="smallBold" themeColor="danger">
+                Falta um campo: {fieldErrors[missing]}
+              </ThemedText>
+            )}
+            {copied && (
+              <ThemedText type="bold" role="status">
+                Mensagem copiada.
+              </ThemedText>
+            )}
             {demandsEmail && (
               <ThemedText type="small" themeColor="textSecondary">
                 Se nada abrir, envie o texto para {demandsEmail}.
@@ -156,8 +204,10 @@ export default function DemandsScreen() {
           <View style={styles.aside}>
             <Speech>{title.trim() || 'O que você quer levar ao Grêmio?'}</Speech>
             <ThemedText>
-              A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. O site não
-              guarda nada do que você escreve.
+              {demandsEmail
+                ? 'A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. '
+                : ''}
+              O site não guarda nada do que você escreve.
             </ThemedText>
             <View>
               <ThemedText>
@@ -185,14 +235,16 @@ export default function DemandsScreen() {
 function Choice({
   label,
   error,
+  ref,
   children,
 }: {
   label: string;
+  ref?: Ref<ComponentRef<typeof View>>;
   error?: string | null;
   children: ReactNode;
 }) {
   return (
-    <View style={styles.choice}>
+    <View ref={ref} tabIndex={-1} style={[styles.choice, webClass('focus-target')]}>
       <ThemedText type="bold" themeColor="heading">
         {label}
       </ThemedText>

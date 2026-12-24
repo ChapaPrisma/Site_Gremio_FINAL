@@ -58,6 +58,10 @@ body {
 #root .button[aria-disabled='true'] {
   cursor: default;
 }
+/* Quando o cursor vai para um campo, o rótulo dele aparece junto */
+#root .input {
+  scroll-margin: 110px 0 40px;
+}
 #root .input::placeholder {
   color: var(--c-textSecondary);
   opacity: 1;
@@ -130,15 +134,43 @@ body {
   display: none;
 }
 
-/* Faixa da Minerva: --mw é o tamanho dela; um pedaço sempre fica fora da tela */
-#root .cover {
+/* Capa: a cena à direita, encostada no chão da faixa; o título à esquerda, por baixo */
+#root .cover-scene > div {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 290px;
+  padding-top: 26px;
+}
+#root .cover-text {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-bottom: 36px;
+}
+#root .cover-scene .cover-title-long {
+  font-size: clamp(27px, 5vw, 66px);
+}
+#root .cover-art {
+  flex: 0 0 auto;
+  width: 34%;
+  max-width: 400px;
+  align-self: flex-end;
+}
+#root .cover-art-wide {
+  width: 47%;
+  max-width: 560px;
+}
+/* Capa da Minerva: --mw é o tamanho dela; um pedaço sempre fica fora da tela */
+#root .cover-minerva {
   --mw: clamp(300px, 46vw, 600px);
 }
-#root .cover > div:last-child {
-  min-height: 190px;
-  padding-bottom: 34px;
+#root .cover-minerva > div:last-child {
+  min-height: 290px;
+  padding-bottom: 0;
 }
-#root .cover-title {
+#root .cover-minerva .cover-text {
+  flex: none;
   max-width: 60%;
 }
 #root .minerva {
@@ -147,25 +179,7 @@ body {
   background-repeat: no-repeat;
   background-size: var(--mw);
   background-position: right max(calc(var(--mw) * -0.2), calc(var(--m) - 190px)) top
-    calc(var(--mw) * -0.2);
-}
-#root .cover-home {
-  --mw: clamp(430px, 58vw, 760px);
-}
-#root .cover-home > div:last-child {
-  min-height: 388px;
-}
-#root .cover-home .minerva {
-  background-position: right max(calc(var(--mw) * -0.16), calc(var(--m) - 190px)) top -96px;
-}
-#root .hero-title {
-  font-size: clamp(44px, 7vw, 92px);
-  line-height: 0.94;
-}
-#root .hero-text {
-  max-width: 21em;
-  font-size: clamp(21px, 2.2vw, 30px);
-  line-height: 1.22;
+    calc(var(--mw) * -0.14);
 }
 
 /* Faixas da página */
@@ -241,28 +255,37 @@ body {
   #root .topbar .nav-link-on:focus-visible {
     outline-color: var(--c-brand);
   }
-  #root .cover > div:last-child {
-    min-height: 132px;
+  #root .cover-scene > div {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 0;
+    padding-top: 20px;
+  }
+  #root .cover-text {
+    flex: none;
+    padding-bottom: 0;
+  }
+  #root .cover-art {
+    width: 210px;
+  }
+  #root .cover-art-wide {
+    width: min(100%, 350px);
+  }
+  #root .cover-minerva > div:last-child {
+    min-height: 150px;
+  }
+  #root .cover-minerva .cover-text {
+    max-width: calc(100vw - 132px);
     padding-bottom: 22px;
   }
-  #root .cover-title {
-    max-width: calc(100vw - 132px);
-  }
-  #root .cover-title-long {
+  #root .cover-minerva .cover-title-long {
     font-size: 27px;
     line-height: 1.05;
   }
   #root .minerva {
     background-position: right -190px top -46px;
-  }
-  #root .cover-home > div:last-child {
-    min-height: 452px;
-    justify-content: flex-start;
-    padding-top: 26px;
-  }
-  #root .cover-home .minerva {
-    background-size: 430px;
-    background-position: right -150px top 206px;
   }
   #root .band {
     padding-top: 38px;

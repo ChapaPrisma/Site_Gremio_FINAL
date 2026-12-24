@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const port = Number(process.env.PORT ?? 4173);
 const base = JSON.parse(readFileSync('app.json', 'utf8')).expo.experiments.baseUrl;
@@ -17,6 +18,7 @@ const types = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.ttf': 'font/ttf',
@@ -43,14 +45,19 @@ async function findFile(pathname) {
   return null;
 }
 
-createServer(async (request, response) => {
-  const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-  const file = await findFile(pathname);
-  const served = file ?? join(dist, '404.html');
-  response.writeHead(file ? 200 : 404, {
-    'content-type': types[extname(served)] ?? 'application/octet-stream',
+export const createSite = () =>
+  createServer(async (request, response) => {
+    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    const file = await findFile(pathname);
+    const served = file ?? join(dist, '404.html');
+    response.writeHead(file ? 200 : 404, {
+      'content-type': types[extname(served)] ?? 'application/octet-stream',
+    });
+    response.end(await readFile(served));
   });
-  response.end(await readFile(served));
-}).listen(port, () => {
-  console.log(`Site em http://localhost:${port}${base}/`);
-});
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  createSite().listen(port, () => {
+    console.log(`Site em http://localhost:${port}${base}/`);
+  });
+}

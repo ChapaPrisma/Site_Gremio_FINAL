@@ -57,7 +57,10 @@ export default function BuildingsScreen() {
   const tappedLabel = markers.find((marker) => marker.id === tapped)?.label;
 
   return (
-    <Screen title="Onde fica cada engenharia" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen
+      title="Onde fica cada engenharia"
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover="campus">
       <PageHead title={page.title} />
       <Section tone="ice">
         <ThemedText type="lead" style={styles.intro}>

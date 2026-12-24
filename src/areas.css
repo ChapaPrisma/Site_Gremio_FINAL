@@ -1,0 +1,894 @@
+/*
+ * As telas desenhadas: Início, área do aluno (o Prédio), O Grêmio, Ex-alunos, Parcerias, Loja, Atlética.
+ * Mesmas regras de src/global.css: só o que o React Native não faz, e nenhuma cor escrita aqui.
+ * O movimento das cenas está em src/motion.css.
+ */
+
+/* Links com cara de botão */
+#root .button-link {
+  text-decoration: none;
+}
+#root .button-link:hover {
+  background-color: var(--c-text);
+  border-color: var(--c-text);
+  color: var(--c-background);
+}
+
+/* ---------- Início: o painel de azulejos que vira a Minerva ---------- */
+#root .hero {
+  --cell: min(7.4vw, calc((100svh - 140px) / 7), 118px);
+  position: relative;
+  overflow: hidden;
+  min-height: calc(var(--cell) * 7);
+  justify-content: center;
+  background-color: var(--c-background);
+}
+#root .hero-text {
+  width: 100%;
+  padding-left: var(--m);
+  max-width: calc(100vw - var(--cell) * 7.4);
+}
+#root .hero-title {
+  font-size: clamp(50px, 5.7vw, 104px);
+  line-height: 0.92;
+  white-space: pre;
+}
+#root .mosaic {
+  position: absolute;
+  top: 0;
+  right: calc(var(--cell) * -0.5);
+  display: grid;
+  grid-template-columns: repeat(9, var(--cell));
+  grid-auto-rows: var(--cell);
+  user-select: none;
+}
+#root .mosaic-cell {
+  display: block;
+  perspective: 600px;
+}
+#root .mosaic-card,
+#root .mosaic-front,
+#root .mosaic-back {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#root .mosaic-front svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#root .mosaic-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+#root .mosaic-card > * {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+#root .mosaic-back {
+  transform: rotateY(180deg);
+  background-color: var(--c-brand);
+  background-size: 700% 700%;
+}
+#root .mosaic-turned .mosaic-card,
+#root .mosaic-away .mosaic-card {
+  transform: none;
+}
+@keyframes mosaic-form {
+  from {
+    transform: none;
+  }
+}
+@keyframes mosaic-lay {
+  from {
+    transform: scale(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .mosaic-turns .mosaic-card {
+    animation: mosaic-form 0.75s calc(0.55s + var(--d)) cubic-bezier(0.45, 0, 0.2, 1) backwards;
+  }
+  #root .mosaic-cell {
+    animation: mosaic-lay 0.32s calc(var(--d) * 0.4) cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  }
+}
+
+/* Célula de pixels inteiros: sem fresta entre os azulejos */
+@supports (width: round(down, 1.5px, 1px)) {
+  #root .hero {
+    --cell: round(down, min(7.4vw, calc((100svh - 140px) / 7), 118px), 1px);
+  }
+  @media (max-width: 760px) {
+    #root .hero {
+      --cell: round(down, 15.4vw, 1px);
+    }
+  }
+}
+
+/* ---------- Letreiro de ônibus ---------- */
+#root .sign-window {
+  flex: 1;
+  height: 100%;
+}
+#root .sign-track {
+  height: 100%;
+}
+#root .sign-text {
+  white-space: nowrap;
+  text-decoration: none;
+}
+#root .sign-text:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#root .sign :focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+/* Os pontos do painel de LED, por cima da letra */
+#root .sign-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 50% 50%, transparent 0.9px, rgb(0 0 0 / 0.5) 1.6px);
+  background-size: 3px 3px;
+}
+#root .sign-window {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .sign-window {
+    overflow: hidden;
+  }
+  #root .sign-track {
+    animation: marquee 42s linear infinite;
+    width: max-content;
+  }
+  #root .sign:hover .sign-track,
+  #root .sign:focus-within .sign-track,
+  #root .sign-paused .sign-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .sign-copy,
+  #root .sign-button {
+    display: none;
+  }
+}
+
+/* ---------- Portas por público ---------- */
+#root .doors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#root .door {
+  padding-left: max(20px, 1.4vw);
+  padding-right: max(20px, 1.4vw);
+  justify-content: space-between;
+}
+#root .door-text {
+  padding: 0;
+}
+#root .door-art {
+  width: min(100%, 300px);
+}
+#root .door .leaf {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+@keyframes door-open {
+  from {
+    transform: scaleX(-1.94);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .door .leaf {
+    animation: door-open 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+  #root .door:hover .leaf {
+    animation-name: door-again;
+  }
+  @keyframes door-again {
+    from {
+      transform: scaleX(-1.94);
+    }
+  }
+}
+/* ---------- O que o Grêmio faz ---------- */
+#root .deeds {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+#root .deed {
+  grid-column: span 5;
+}
+#root .deed-wide {
+  grid-column: span 7;
+}
+#root .deed-value {
+  font-size: clamp(64px, 7.4vw, 104px);
+  line-height: 1;
+}
+
+/* ---------- Placas ---------- */
+#root .picket {
+  transform-origin: 50% 100%;
+}
+@media (max-width: 1159px) {
+  #root .picket-item {
+    flex-basis: 40%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root :is(.live:hover, .live-now) .picket {
+    animation: rock 0.7s ease-in-out 3;
+  }
+}
+
+#root .doors-few {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: calc(100% - 2 * var(--m));
+  margin: 0 auto;
+}
+@media (max-width: 999px) {
+  #root .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root .deed,
+  #root .deed-wide {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 760px) {
+  #root .hero {
+    --cell: 15.4vw;
+    min-height: 0;
+    justify-content: flex-start;
+    padding-top: 26px;
+  }
+  #root .hero-text {
+    max-width: none;
+    padding: 0 20px;
+  }
+  #root .hero-title {
+    font-size: clamp(46px, 14.6vw, 84px);
+  }
+  #root .mosaic {
+    position: relative;
+    right: 0;
+    margin: 26px 0 0 calc((100vw - var(--cell) * 9) / 2);
+  }
+  /* No celular, a porta vira uma linha: o texto de um lado, a pessoa do outro */
+  #root .doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .door {
+    flex-direction: row;
+    align-items: flex-end;
+    padding-top: 22px;
+    gap: 10px;
+  }
+  #root .door-text {
+    flex: 1;
+    align-self: center;
+    padding-bottom: 22px;
+  }
+  #root .door-art {
+    width: 38%;
+    max-width: 190px;
+    align-self: flex-end;
+  }
+  #root .deed,
+  #root .deed-wide {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 599px) {
+  #root .pickets {
+    column-gap: 16px;
+  }
+  #root .picket-words {
+    font-size: 20px;
+    line-height: 22px;
+  }
+  /* Dois por fileira, para o Início não ficar comprido demais no celular */
+  #root .deeds {
+    gap: 10px;
+  }
+  #root .deed,
+  #root .deed-wide {
+    grid-column: span 6;
+    padding-top: 14px;
+    gap: 10px;
+  }
+  #root .deed-text {
+    padding: 0 12px;
+  }
+  #root .deed-value {
+    font-size: 40px;
+  }
+  #root .deed-art {
+    padding: 0 6px;
+  }
+}
+
+/* ---------- O Prédio ---------- */
+#root .sky {
+  padding-top: 6px;
+  transition: background-color 0.4s linear;
+}
+#root .building-top,
+#root .building {
+  width: calc(100% - 32px);
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+#root .building-top {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 18px 30px 0;
+  gap: 40px;
+}
+/* O letreiro no telhado: as letras em cima da armação */
+#root .building-sign {
+  position: relative;
+  font-size: clamp(44px, 6.6vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  padding-bottom: 26px;
+  transition: color 0.4s linear;
+}
+#root .building-sign::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 6px / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 44px);
+}
+#root .building-hour {
+  width: 360px;
+  max-width: 42%;
+  flex: none;
+  padding-bottom: 14px;
+}
+/* A beirada do telhado */
+#root .building {
+  position: relative;
+  padding: 26px 12px 0;
+}
+#root .building::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -16px;
+  right: -16px;
+  height: 14px;
+  border: 3px solid currentColor;
+  background: inherit;
+}
+#root .floor {
+  display: grid;
+  gap: 12px;
+}
+#root .floor-food {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#root .floor-study {
+  grid-template-columns: 1fr 1.5fr 1fr;
+}
+#root .floor-life {
+  grid-template-columns: 1.55fr 1.25fr 1fr;
+}
+#root .floor-ground {
+  grid-template-columns: 0.8fr 1.35fr 1.35fr 0.8fr;
+}
+#root .floor-ground .room {
+  border-bottom-width: 0;
+}
+#root .room {
+  display: flex;
+  min-width: 0;
+}
+#root .room-link {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  min-height: 218px;
+}
+#root .room .room-link:focus-visible {
+  outline-offset: -8px;
+}
+#root .sky-night .building-hour :focus-visible,
+#root .room-dark .room-link:focus-visible {
+  outline-color: var(--c-accent);
+}
+/* Luz apagada: todo mundo já foi. Ao passar o mouse, alguém acende. */
+#root .room-dark .room-link:not(:hover, :focus-visible) .person {
+  visibility: hidden;
+}
+#root .room-dark .room-link > :last-child {
+  transition: opacity 0.35s;
+}
+#root .room-dark .room-link:hover > :last-child,
+#root .room-dark .room-link:focus-visible > :last-child {
+  opacity: 0;
+}
+#root .plate {
+  position: relative;
+  z-index: 1;
+}
+#root .room-link:hover .plate {
+  background-color: var(--c-accent);
+}
+#root .counter-art {
+  position: relative;
+  margin-top: auto;
+  overflow: hidden;
+}
+#root .shutter {
+  background-image: repeating-linear-gradient(transparent 0 10px, rgb(28 37 96 / 0.22) 10px 12px);
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+#root .shutter-open {
+  transform: translateY(-101%);
+}
+#root .street {
+  position: relative;
+}
+#root .street-bus {
+  display: flex;
+}
+@media (max-width: 900px) {
+  #root .building-top {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 12px 0;
+    gap: 6px;
+  }
+  #root .building-hour {
+    order: -1;
+    width: 100%;
+    max-width: none;
+    padding-bottom: 6px;
+  }
+  #root .building-sign {
+    font-size: clamp(36px, 11.7vw, 84px);
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+  #root .floor-food,
+  #root .floor-study,
+  #root .floor-life,
+  #root .floor-ground {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root .room-classroom,
+  #root .room-workshop,
+  #root .room-campus,
+  #root .room-shop {
+    grid-column: span 2;
+  }
+  #root .room-classroom,
+  #root .room-workshop {
+    order: -1;
+  }
+  #root .room-campus,
+  #root .room-shop {
+    order: 1;
+  }
+  #root .room-link {
+    min-height: 190px;
+  }
+}
+@media (max-width: 760px) {
+  #root .building-top,
+  #root .building {
+    width: calc(100% - 20px);
+  }
+  #root .building {
+    padding: 20px 8px 0;
+  }
+  #root .floor {
+    gap: 8px;
+  }
+  /* No celular, o balcão vira uma janela ao lado da placa: a altura é a mesma aberto ou fechado, e o
+   * resto do Prédio sobe */
+  #root .room-counter,
+  #root .room-counter .room-link {
+    min-height: 138px;
+  }
+  #root .counter-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 74px;
+    height: 34px;
+    margin: 0;
+    overflow: visible;
+  }
+  /* A porta de enrolar ocupa todo o vão ao lado da placa, que fica por cima dela */
+  #root .room-counter .shutter {
+    left: -400px;
+  }
+  #root .counter-text {
+    flex: 1;
+    border-top-width: 0;
+  }
+  #root .building > * + * {
+    margin-top: -2px;
+  }
+}
+
+/* ---------- Tradições, uma por faixa ---------- */
+#root .tradition-link {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+#root .tradition-title {
+  font-size: clamp(38px, 5.6vw, 84px);
+  line-height: 0.98;
+}
+#root .tradition-link:hover .tradition-title {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  text-decoration-thickness: 4px;
+}
+@media (min-width: 761px) {
+  #root .tradition-link {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    gap: 56px;
+    padding-top: 40px;
+  }
+  #root .tradition-odd .tradition-link {
+    grid-template-columns: 5fr 7fr;
+  }
+  #root .tradition-odd .tradition-picture {
+    order: 1;
+  }
+  #root .tradition-picture {
+    align-self: end;
+  }
+}
+
+/* ---------- Página de texto com uma faixa por seção ---------- */
+#root .scene-article-title {
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1;
+}
+#root .scene-article-art {
+  order: 1;
+  max-width: 420px;
+  width: 100%;
+}
+@media (min-width: 761px) {
+  #root .scene-article {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 64px;
+    padding-top: 56px;
+  }
+  #root .scene-article-odd .scene-article {
+    grid-template-columns: 6fr 5fr;
+  }
+  #root .scene-article-odd .scene-article-side {
+    order: 1;
+  }
+  #root .scene-article-side {
+    justify-content: space-between;
+  }
+  #root .scene-article-text {
+    padding-top: 6px;
+    padding-bottom: 56px;
+  }
+}
+@media (max-width: 760px) {
+  #root .scene-article {
+    padding-top: 32px;
+  }
+}
+
+/* ---------- Passos do Manual do bixo ---------- */
+#root .step {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 32px;
+}
+#root .step-art {
+  width: 210px;
+  flex: none;
+  align-self: flex-end;
+  margin-bottom: -28px;
+}
+/* No celular, a cena fica à direita do "marcar como visto", sem gastar altura */
+@media (max-width: 760px) {
+  #root .step-art {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 16px);
+    width: 112px;
+    margin: 0;
+  }
+  /* No Início, o azulejo da turma é só o convite: escolher fica em Ex-alunos */
+  #root .tile-teaser .class-controls > :not(:first-child) {
+    display: none;
+  }
+}
+
+/* ---------- Capa do jornal no cartão ---------- */
+#root .scene-link-photo {
+  transform: rotate(-4deg);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+}
+#root .scene-link-body:hover .scene-link-photo {
+  transform: rotate(0) translateY(-10px);
+}
+
+/* ---------- Parede de parcerias ---------- */
+#root .partner-hole {
+  display: flex;
+  text-decoration: none;
+}
+#root .partner-hole:hover {
+  background-color: var(--c-accent);
+}
+#root .partner-hole:hover .partner-hole-text {
+  color: var(--c-onAccent);
+}
+#root .partner-hole-text {
+  font-size: clamp(13px, 3.7vw, 19px);
+  line-height: 1.1;
+}
+#root .partner-hole {
+  transition: background-color 0.2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .partner-tile {
+    transition: transform 0.25s;
+  }
+  #root .partner-tile:hover {
+    transform: rotate(90deg);
+  }
+}
+
+/* ---------- Azulejo de turma ---------- */
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+#root .class-neighbor {
+  cursor: pointer;
+}
+#root .class-neighbor:hover {
+  outline: 3px solid var(--c-accent);
+}
+#root .class-neighbor[aria-pressed='true'] {
+  outline: 4px solid var(--c-text);
+}
+@media (min-width: 761px) {
+  #root .class-neighbor {
+    width: calc(100% / 12);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* As dezesseis peças assentam uma a uma. O giro delas está no atributo transform do <g> de fora. */
+  #root .class-tile svg > g > * {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: piece-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards;
+  }
+  #root .class-tile svg > g:nth-child(4n + 2) > * {
+    animation-delay: 0.05s;
+  }
+  #root .class-tile svg > g:nth-child(4n + 3) > * {
+    animation-delay: 0.1s;
+  }
+  #root .class-tile svg > g:nth-child(4n) > * {
+    animation-delay: 0.15s;
+  }
+  #root .class-tile svg > g:nth-child(n + 9) > * {
+    animation-duration: 0.45s;
+  }
+}
+
+/* ---------- Páginas apresentadas pela cena ---------- */
+#root .scene-links {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+#root .scene-link {
+  grid-column: span 2;
+  display: flex;
+}
+#root .scene-link-half {
+  grid-column: span 3;
+}
+#root .scene-link-body {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+#root .scene-link-body:focus-visible {
+  outline-offset: -6px;
+}
+#root .scene-link-title {
+  font-size: 23px;
+  line-height: 27px;
+}
+#root .scene-link-body:hover .scene-link-title {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 3px;
+}
+#root .scene-link-art {
+  max-width: 420px;
+  align-self: flex-end;
+}
+@media (max-width: 999px) {
+  #root .scene-links .scene-link {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 620px) {
+  #root .scene-links .scene-link {
+    grid-column: span 6;
+  }
+}
+
+/* ---------- Linha do tempo ---------- */
+#root .timeline-year {
+  font-size: clamp(46px, 5.4vw, 76px);
+  line-height: 1;
+}
+
+/* ---------- Ingressos das Aulas Magnas ---------- */
+#root .ticket {
+  --bite: 11px;
+  mask:
+    radial-gradient(circle var(--bite) at 0 50%, transparent 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle var(--bite) at 100% 50%, transparent 98%, #000) 100% 0 / 51% 100%
+      no-repeat;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.3);
+}
+#root .ticket:hover {
+  transform: rotate(-2.5deg);
+}
+#root .ticket-odd:hover {
+  transform: rotate(2.5deg);
+}
+
+/* ---------- Atlética ---------- */
+#root .scoreboard-team {
+  font-size: clamp(26px, 5.4vw, 76px);
+  line-height: 1.02;
+}
+#root .scoreboard .scoreboard-team {
+  flex: 0 1 auto;
+}
+#root .digit-number {
+  font-size: clamp(54px, 10vw, 150px);
+  line-height: 1.06;
+}
+#root .digit {
+  min-width: clamp(64px, 12vw, 180px);
+}
+#root .jerseys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+#root .jersey {
+  width: auto;
+  padding-left: 22%;
+  padding-right: 22%;
+  clip-path: polygon(
+    31% 4%,
+    39% 10%,
+    50% 13%,
+    61% 10%,
+    69% 4%,
+    100% 21%,
+    91% 47%,
+    79% 43%,
+    79% 100%,
+    21% 100%,
+    21% 43%,
+    9% 47%,
+    0 21%
+  );
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .jersey:hover {
+    animation: rock 0.7s ease-in-out 2;
+  }
+}
+
+/* ---------- Camiseta da Loja ---------- */
+@keyframes shirt-in {
+  from {
+    transform: scale(0.94) rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .shirt {
+    animation: shirt-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.4);
+  }
+}
+
+/* ---------- Cabeçalho e rodapé ---------- */
+#root .nav-home {
+  display: none;
+}
+#root .nav-extra {
+  text-decoration: none;
+}
+#root .nav-union-inside {
+  border-color: transparent;
+}
+#root .nav-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--c-text);
+}
+#root .nav-search:hover {
+  background: var(--c-backgroundElement);
+}
+#root .footer-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+#root .footer-link {
+  text-decoration: none;
+}
+#root .footer-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1040px) {
+  #root .nav {
+    gap: 20px;
+  }
+  #root .topbar .brand-text {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #root .nav {
+    gap: 0;
+  }
+  #root .topbar .brand-text {
+    display: block;
+  }
+  #root .nav-home {
+    display: flex;
+  }
+  #root .nav-extra {
+    display: none;
+  }
+  #root .nav-union-inside {
+    --c-text: var(--c-brand);
+    background: var(--c-onBrand);
+  }
+}

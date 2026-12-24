@@ -369,7 +369,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 ## Projetos e parcerias
 
-**O que é:** os projetos do Grêmio com grupos de extensão e as parcerias com empresas, com início, término previsto, objetivo, situação e as atualizações do andamento. Tela **Projetos com grupos e empresas** (`/guide/projects`).
+**O que é:** os projetos do Grêmio com grupos de extensão e as parcerias com empresas, com início, término previsto, objetivo, situação e as atualizações do andamento. Tela **Projetos com grupos e empresas** (`/union/projects`).
 
 **Por onde passa:** `public.projects` (um projeto por linha) e `public.project_updates` (as atualizações de cada um). Site e app leem as duas numa busca ([src/lib/projects.ts](../src/lib/projects.ts)) e guardam uma cópia no aparelho. O "quanto do prazo já passou" é calculado no aparelho.
 
@@ -384,7 +384,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 ## Transparência
 
-**O que é:** as receitas e despesas do Grêmio, uma por linha. A tela **Transparência** (`/guide/transparency`) mostra o saldo, o mês a mês e o extrato.
+**O que é:** as receitas e despesas do Grêmio, uma por linha. A tela **Transparência** (`/union/transparency`) mostra o saldo, o mês a mês e o extrato.
 
 **Por onde passa:** `public.ledger_entries`. Site e app leem a tabela inteira ([src/lib/ledger.ts](../src/lib/ledger.ts)) e guardam uma cópia no aparelho. Saldo, totais e mês a mês são calculados no aparelho, em centavos inteiros; o banco não guarda totais.
 
@@ -425,7 +425,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 ## Início
 
-**O que é:** o resumo da página inicial: bandejões abertos agora e o prato, as três próximas datas da Agenda, os avisos do Grêmio que ainda valem e os atalhos para as ferramentas.
+**O que é:** o que muda durante o dia. Na área do aluno (`/guide`), os bandejões abertos agora e as próximas datas; no Início, os avisos que ainda valem e o letreiro, que junta os três.
 
 **Por onde passa:**
 
@@ -444,11 +444,43 @@ Qualquer pessoa lê as duas.
 
 **Migrações:** `20261221184521_create_notices` e `20261221184523_create_restaurant_hours`.
 
+## Atlética
+
+**O que é:** os jogos da Poli, com adversário, placar e onde assistir. Tela **Atlética** (`/guide/sports`): o próximo jogo no placar, os seguintes e os resultados.
+
+**Por onde passa:** `public.matches`, lida por [src/lib/matches.ts](../src/lib/matches.ts), com cópia no aparelho. O aparelho separa o que vem do que passou, com a hora de São Paulo.
+
+| Tabela | O que guarda | Quem escreve |
+|---|---|---|
+| `public.matches` | `sport`, `competition`, `opponent`, `starts_at`, `venue`, os dois placares (os dois ou nenhum) e `stream_url`. Começa vazia. Nada de nome de atleta | Ninguém pela API; depois do login, a Atlética e os times |
+
+Qualquer pessoa lê.
+
+**Frágil ou pendente:** a tabela **ainda não está no banco de produção**: aplique `20261224120000_create_matches` antes de publicar esta parte. Sem ela, a tela avisa que não carregou. As modalidades da página estão no código e vêm do site antigo, a conferir.
+
+## Vagas de estágio
+
+**O que é:** o mural de vagas das empresas parceiras, em **Parcerias** (`/union/partners`).
+
+**Por onde passa:** `public.internships`, lida por [src/lib/internships.ts](../src/lib/internships.ts), com cópia no aparelho. O aparelho esconde a vaga depois do último dia de inscrição. A inscrição é no site da empresa: o Grêmio não recebe currículo nem dado de aluno.
+
+| Tabela | O que guarda | Quem escreve |
+|---|---|---|
+| `public.internships` | `company`, `title`, `description`, `courses` (vazio = qualquer um), `place`, `apply_url` (só `https://`) e `closes_on`. Começa vazia | Ninguém pela API; depois do login, a diretoria |
+
+Qualquer pessoa lê.
+
+**Frágil ou pendente:** também **falta aplicar em produção** (`20261224120100_create_internships`). Ninguém confere se o link da vaga continua no ar.
+
+## Funcionalidades
+
+**O que é:** a lista do que o site deve ter e em que pé está cada parte (`/guide/features`). Vem de `public.features`: `status` (`ready`, `partial`, `login`, `review`) e `href`, a página dela. Já está em produção (`20261224184434_add_feature_status`). O PR que muda uma funcionalidade muda a linha dela, por migração.
+
 ## Demandas
 
 **O que é:** o formulário que monta um e-mail para o Grêmio (proposta, demanda ou denúncia, com assunto, título e texto) e abre o app de e-mail de quem escreve (`mailto:`). Tela **Demandas** (`/guide/demands`); a lógica está em [src/lib/demands.ts](../src/lib/demands.ts).
 
-**Não usa o backend:** o site não envia nem guarda nada. A mensagem sai do e-mail da pessoa, e a tela avisa que por isso não é anônima. O e-mail do Grêmio ainda não foi definido (`demandsEmail` em `src/lib/demands.ts`): enquanto for `null`, a tela mostra `[A PREENCHER]` e o botão fica desligado.
+**Não usa o backend:** o site não envia nem guarda nada. A mensagem sai do e-mail da pessoa, e a tela avisa que por isso não é anônima. O e-mail do Grêmio ainda não foi definido (`demandsEmail` em `src/lib/demands.ts`): enquanto for `null`, a tela mostra `[A PREENCHER]` e o botão copia a mensagem pronta, em vez de abrir o e-mail.
 
 ## Disciplinas
 

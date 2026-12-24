@@ -31,7 +31,7 @@ const team: Player[] = [
   { href: '/', label: 'Início', spot: [0.12, 0.5] },
   { href: '/menu', label: 'Cardápio', spot: [0.27, 0.18] },
   { href: '/agenda', label: 'Agenda', spot: [0.3, 0.5] },
-  { href: '/guide', label: 'Guia', spot: [0.27, 0.82] },
+  { href: '/guide', label: 'Aluno', spot: [0.27, 0.82] },
   { href: '/guide/rooms', label: 'Salas', spot: [0.44, 0.3] },
   { href: '/guide/buses', label: 'Circulares', spot: [0.44, 0.7] },
   { href: '/guide/disciplines', label: 'Disciplinas', spot: [0.61, 0.17] },

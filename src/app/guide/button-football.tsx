@@ -14,7 +14,10 @@ export const generateMetadata = () => pageMetadata(page);
 
 export default function ButtonFootballScreen() {
   return (
-    <Screen title="Futebol de botão" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen
+      title="Futebol de botão"
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover={{ tone: 'green' }}>
       <PageHead title={page.title} />
       <Section>
         <ThemedText type="lead">

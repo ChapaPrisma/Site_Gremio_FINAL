@@ -99,7 +99,11 @@ function Campus({ now }: { now: SaoPauloNow | null }) {
   const timeLabel = formatTime(time.minutes);
 
   return (
-    <Screen title="Campus em 3D" back={{ href: '/guide', label: 'Guia' }} scrollRef={scroll}>
+    <Screen
+      title="Campus em 3D"
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover="campus"
+      scrollRef={scroll}>
       <PageHead title={page.title} />
       <Section tone="ice">
         <ThemedText type="lead" style={styles.reading}>

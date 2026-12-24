@@ -136,9 +136,11 @@ export type PersonOptions = Partial<Look> & {
 export function person(who: keyof typeof cast, x: number, y: number, options: PersonOptions = {}) {
   const { pose = 'idle', flip, scale = 1, holding = '', ...changes } = options;
   const look: Look = { ...cast[who], ...changes };
-  const [left, right] = poses[pose].map(
+  const [left, rightArm] = poses[pose].map(
     ([d, handX, handY]) => tube(d, look.shirt) + disc(handX, handY, 3.6, look.skin),
   );
+  // As classes só têm efeito na web (src/motion.css): a pessoa entra em cena e o braço acena.
+  const right = `<g class="arm arm-${pose}">${rightArm}</g>`;
   const body =
     left +
     shape('M-11-40h22l-1 38h-9l-1-26-2 26h-9Z', look.pants) +
@@ -148,22 +150,32 @@ export function person(who: keyof typeof cast, x: number, y: number, options: Pe
     head(look, 1, -86) +
     holding +
     right;
-  return place(x, y, body, flip ? -scale : scale);
+  const order = Math.max(0, Math.round(x / 60));
+  return place(x, y, `<g class="person" style="--i:${order}">${body}</g>`, flip ? -scale : scale);
 }
+
+// Carteira de sala de aula, com o assento em (x, y).
+export const desk = (x: number, y: number) =>
+  place(
+    x,
+    y,
+    shape('M-14 6h30v5h-30Z', paint.wood) +
+      shape('M-14 8L-20-30h7l4 36', paint.lightWood) +
+      shape('M-10 11l-5 29M12 11l4 29') +
+      shape('M14 6L22-12M12-13h28l-3 5H12Z', paint.wood),
+  );
 
 // Pessoa sentada de lado, com o assento em (x, y).
 export function seated(who: keyof typeof cast, x: number, y: number) {
   const look: Look = cast[who];
-  return place(
-    x,
-    y,
+  const body =
     shape('M-9-32q10-6 18 0l2 34h-20Z', look.shirt) +
-      head(look, 2, -50) +
-      tube('M-2 0L24 0 24 30', look.pants, 8) +
-      shape('M19 33h10l5 5H19Z', paint.white) +
-      tube('M2-26L10-12 24-14', look.shirt) +
-      disc(27, -14, 3.6, look.skin),
-  );
+    head(look, 2, -50) +
+    tube('M-2 0L24 0 24 30', look.pants, 8) +
+    shape('M19 33h10l5 5H19Z', paint.white) +
+    tube('M2-26L10-12 24-14', look.shirt) +
+    disc(27, -14, 3.6, look.skin);
+  return place(x, y, `<g class="person" style="--i:${Math.round(x / 60)}">${body}</g>`);
 }
 
 const foods = ['#8a4629', paint.green, paint.red];

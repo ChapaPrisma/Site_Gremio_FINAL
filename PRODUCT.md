@@ -13,10 +13,12 @@ adaptive
 - **Estudantes da Poli-USP**, quase sempre no celular e entre uma aula e outra: querem saber que bandejão está aberto e o que tem, quando vence um prazo, que sala está livre, onde passa o circular.
 - **Ingressantes**, que não conhecem os lugares, as siglas nem os sistemas da USP.
 - **Quem quer falar com o Grêmio ou acompanhar o que ele faz**: demandas, contas, projetos *(inferido)*.
+- **Empresas, instituições e grupos** que podem fazer uma parceria.
+- **Ex-alunos**, que por enquanto têm uma página e o azulejo da turma; a rede entre eles ainda está em estudo.
 
 ## Product Purpose
 
-Reunir num lugar só o que o politécnico consulta no dia a dia e o que o Grêmio publica. Funcionou se a pessoa acha a resposta na primeira tela e volta no dia seguinte *(inferido)*.
+Apresentar o Grêmio (quem é, o que faz, o que quer fazer) e reunir num lugar só o que o politécnico consulta no dia a dia *(escolha do usuário)*. Funcionou se a pessoa acha a resposta na primeira tela e volta no dia seguinte *(inferido)*.
 
 ## Positioning
 
@@ -40,6 +42,7 @@ Reunir num lugar só o que o politécnico consulta no dia a dia e o que o Grêmi
 
 - **A Minerva do Grêmio** é a marca, e o site inteiro parte dela *(escolha do usuário, dezembro de 2026)*.
 - Os azulejos, os personagens desenhados, a maquete do campus, o futebol de botão e o mata-mata entram onde têm uso, nunca como enfeite de fundo *(escolha do usuário)*.
+- O site tem de ser vivo, agradável e divertido, e não só informar *(escolha do usuário)*.
 - Voz: direta, em português do Brasil, frases curtas, sem slogan.
 
 ## Evidence on Hand
@@ -58,5 +61,5 @@ Reunir num lugar só o que o politécnico consulta no dia a dia e o que o Grêmi
 ## Accessibility & Inclusion
 
 - Contraste de 4,5:1 no texto, alvos de 44 pontos ou mais, tudo pelo teclado, nomes para o leitor de tela.
-- Quem pede menos movimento no aparelho não vê animação.
+- Quem pede menos movimento no aparelho não vê animação. O letreiro do Início tem botão de pausa.
 - Sem rolagem horizontal em 375, 1024 e 1440 px.

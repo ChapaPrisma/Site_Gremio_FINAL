@@ -2,16 +2,21 @@ import type { Href } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Fonts, MaxTextWidth, Spacing } from '@/constants/theme';
-import { parseMarkdown, type Inline } from '@/lib/markdown';
+import { parseMarkdown, toPlainText, type Block, type Inline } from '@/lib/markdown';
 
 import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
 
 // Desenha o texto das páginas de conteúdo. A leitura do Markdown está em src/lib/markdown.ts.
 export function Markdown({ source }: { source: string }) {
+  return <Blocks blocks={parseMarkdown(source)} />;
+}
+
+// Os blocos já lidos. "lead": o primeiro parágrafo em corpo maior, para abrir a página.
+export function Blocks({ blocks, lead = false }: { blocks: Block[]; lead?: boolean }) {
   return (
     <View style={styles.root}>
-      {parseMarkdown(source).map((block, index) => {
+      {blocks.map((block, index) => {
         if (block.type === 'heading') {
           return (
             <ThemedText
@@ -38,8 +43,13 @@ export function Markdown({ source }: { source: string }) {
             </View>
           );
         }
+        // Um recado para quem mantém o site ("[A PREENCHER: ...]") não compete com o texto.
+        const note = /^\[A (PREENCHER|CONFERIR)/.test(toPlainText(block.content));
         return (
-          <ThemedText key={index}>
+          <ThemedText
+            key={index}
+            type={note ? 'small' : lead && index === 0 ? 'lead' : 'default'}
+            themeColor={note ? 'textSecondary' : undefined}>
             <InlineText content={block.content} />
           </ThemedText>
         );

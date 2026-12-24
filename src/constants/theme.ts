@@ -6,6 +6,8 @@
 // e escuro sozinho, sem piscar ao abrir. No app, src/hooks/use-theme.ts lê os valores direto.
 
 import '@/global.css';
+import '@/motion.css';
+import '@/areas.css';
 
 import { Platform } from 'react-native';
 
@@ -103,6 +105,134 @@ export const Tones = {
       border: '#cdd4f7',
     },
   },
+  // Paredes das cenas (src/art/): a capa de cada página tem a cor da cena dela.
+  sun: {
+    light: { background: '#ffd96b', textSecondary: '#2b357f', backgroundSelected: '#ffffff' },
+    dark: {
+      background: '#2b3690',
+      backgroundElement: '#1f286f',
+      text: '#ffffff',
+      textSecondary: '#dbe2ff',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#ffd96b',
+    },
+  },
+  sky: {
+    light: { background: '#a9d8f0', textSecondary: '#2b357f', backgroundSelected: '#ffffff' },
+    dark: {
+      background: '#1f4a78',
+      backgroundElement: '#183a60',
+      text: '#ffffff',
+      textSecondary: '#cfe3fb',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#a9d8f0',
+    },
+  },
+  peach: {
+    light: { background: '#f6b79b', textSecondary: '#2b357f', backgroundSelected: '#ffffff' },
+    dark: {
+      background: '#7a3b2c',
+      backgroundElement: '#5f2d22',
+      text: '#ffffff',
+      textSecondary: '#fbd9cb',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#f6b79b',
+    },
+  },
+  mint: {
+    light: { background: '#c3e4d1', textSecondary: '#2b357f', backgroundSelected: '#ffffff' },
+    dark: {
+      background: '#1f5a45',
+      backgroundElement: '#184737',
+      text: '#ffffff',
+      textSecondary: '#cdebdb',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#9fd6b9',
+    },
+  },
+  lilac: {
+    light: { background: '#c4d1fb', textSecondary: '#2b357f', backgroundSelected: '#ffffff' },
+    dark: {
+      background: '#343f9a',
+      backgroundElement: '#2a3380',
+      text: '#ffffff',
+      textSecondary: '#dbe2ff',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#b5c0f5',
+    },
+  },
+  // Áreas com fundo cheio: Loja, Atlética e Ex-alunos.
+  brick: {
+    light: {
+      background: '#b93c17',
+      backgroundElement: '#9a3112',
+      text: '#ffffff',
+      textSecondary: '#ffe9e0',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#ffd0bf',
+      selected: '#ffc72c',
+      onSelected: '#222e84',
+    },
+    dark: {
+      background: '#8f2e11',
+      backgroundElement: '#9a3112',
+      text: '#ffffff',
+      textSecondary: '#ffe9e0',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#ffd0bf',
+    },
+  },
+  green: {
+    light: {
+      background: '#22704a',
+      backgroundElement: '#1a5a3b',
+      text: '#ffffff',
+      textSecondary: '#d9f2e5',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#9fd6b9',
+      selected: '#ffc72c',
+      onSelected: '#222e84',
+    },
+    dark: {
+      background: '#1a583a',
+      backgroundElement: '#1a5a3b',
+      text: '#ffffff',
+      textSecondary: '#d9f2e5',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#9fd6b9',
+    },
+  },
+  night: {
+    light: {
+      background: '#141a4d',
+      backgroundElement: '#222b70',
+      text: '#ffffff',
+      textSecondary: '#cdd4f7',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#a3adf0',
+      selected: '#ffc72c',
+      onSelected: '#222e84',
+    },
+    dark: {
+      background: '#070a26',
+      backgroundElement: '#222b70',
+      text: '#ffffff',
+      textSecondary: '#cdd4f7',
+      heading: '#ffffff',
+      link: '#ffffff',
+      border: '#a3adf0',
+    },
+  },
 } satisfies Record<string, { light: Partial<Palette>; dark: Partial<Palette> }>;
 
 export type Tone = keyof typeof Tones;
@@ -187,6 +317,25 @@ export const TrayColors = {
   text: '#161c47',
   juice: '#b93c17',
   onJuice: '#ffffff',
+} as const;
+
+// O Prédio da área do aluno (src/components/building.tsx). Igual nos dois modos, menos as paredes dos
+// cômodos, que são faixas (Tones); o céu usa SceneColors.
+export const BuildingColors = {
+  ink: '#1c2560',
+  paper: '#ffffff',
+  slab: '#e3e8f5',
+  shutter: '#a7b1cb',
+  shutterEdge: '#6d789c',
+  street: '#7d87a6',
+  // Por cima de um cômodo com a luz apagada.
+  dark: 'rgba(20, 26, 77, 0.74)',
+} as const;
+
+// O letreiro do ônibus no Início. Igual nos dois modos: letreiro é sempre aceso.
+export const SignColors = {
+  background: '#0b0e2a',
+  text: '#ffc72c',
 } as const;
 
 // O campo de futebol de botão (página 404 e /guide/button-football), igual nos dois modos.

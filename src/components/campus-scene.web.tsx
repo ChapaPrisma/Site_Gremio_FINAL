@@ -130,7 +130,10 @@ export function CampusScene(props: CampusSceneProps) {
   useEffect(() => {
     const host = stage.current;
     if (!host) return;
-    const resize = new ResizeObserver(() => setHeight(host.clientHeight));
+    // Ao voltar para a página anterior, a tela some e mede zero: fica a última altura.
+    const resize = new ResizeObserver(() => {
+      if (host.clientHeight) setHeight(host.clientHeight);
+    });
     resize.observe(host);
     return () => resize.disconnect();
   }, []);

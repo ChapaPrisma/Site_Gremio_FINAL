@@ -13,6 +13,7 @@ import {
   seenStepsKey,
 } from '../src/lib/first-steps';
 import { parseMarkdown } from '../src/lib/markdown';
+import { unionSlugs } from '../src/lib/tools';
 import { poliBuildings, walkLabel } from '../src/lib/poli-buildings';
 
 // Ingressante e cursos: o Manual do bixo, "Onde fica cada engenharia" e os textos das páginas de
@@ -25,10 +26,16 @@ const coursesMigration = `${migrations}/20261221184416_cursos_e_bixos_e_bixetes.
 test.describe('textos das migrações', () => {
   // Rotas de src/app/ que os textos podem citar, além das páginas do guia.
   // As telas do Guia saem da própria pasta de rotas, para uma tela nova não exigir mexer aqui.
-  const guideScreens = readdirSync('src/app/guide')
-    .filter((file) => /^[a-z0-9-]+\.tsx$/.test(file) && file !== 'index.tsx')
-    .map((file) => `/guide/${file.replace(/\.tsx$/, '')}`);
-  const routes = ['/menu', '/fujas', '/agenda', '/guide', ...guideScreens];
+  const screens = (area: string) =>
+    readdirSync(`src/app/${area}`)
+      .filter((file) => /^[a-z0-9-]+\.tsx$/.test(file) && file !== 'index.tsx')
+      .map((file) => `/${area}/${file.replace(/\.tsx$/, '')}`);
+  const routes = [
+    ...['/menu', '/fujas', '/agenda', '/guide', '/union'],
+    ...screens('guide'),
+    ...screens('union'),
+    ...unionSlugs.map((slug) => `/union/${slug}`),
+  ];
 
   test('todo link interno dos textos e do Manual do bixo leva a uma página ou rota que existe', () => {
     const sql = readdirSync(migrations)
@@ -143,7 +150,7 @@ test.describe('manual do bixo', () => {
     );
 
     // Abrir o link de um passo também marca o passo.
-    await page.getByRole('link', { name: 'Agenda', exact: true }).last().click();
+    await page.getByRole('main').getByRole('link', { name: 'Agenda', exact: true }).click();
     await expect(page).toHaveURL(/\/agenda$/);
     await page.goto('guide/first-steps');
     await expect(page.getByRole('checkbox', { name: 'Já vi: Anote as datas' })).toHaveAttribute(
@@ -154,7 +161,7 @@ test.describe('manual do bixo', () => {
 
   test('o Início leva ao manual', async ({ page }) => {
     await page.goto('');
-    await page.getByRole('link', { name: 'Manual do bixo' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Manual do bixo' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Manual do bixo' })).toBeVisible();
   });
 });

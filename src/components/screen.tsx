@@ -3,31 +3,37 @@ import type { ComponentRef, ReactNode, RefObject } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, PageMargin, Spacing } from '@/constants/theme';
+import { scenes, type SceneName } from '@/art/scenes';
+import { MaxContentWidth, PageMargin, Spacing, type Tone } from '@/constants/theme';
 import { ToneContext } from '@/hooks/tone-context';
 import { useTheme } from '@/hooks/use-theme';
+import { useTouchLife } from '@/lib/touch-life';
 import { webClass } from '@/lib/web-class';
 
 import { MinervaCrop } from './minerva';
+import { SceneArt } from './scene';
 import { SiteFooter } from './site-footer';
 import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
 
 export type ScreenScroll = ComponentRef<typeof ScrollView>;
 export type BackLink = { href: Href; label: string };
+// A capa da página: uma cena, ou uma cor com o desenho que a página quiser. Sem nada, a Minerva.
+export type Cover = SceneName | { tone: Tone; art?: ReactNode };
 
-// Moldura comum das telas: a faixa azul da Minerva com o título, as seções (src/components/
-// section.tsx) e, na web, o rodapé. O Início passa a própria abertura em "hero".
+type CoverProps = { title?: string; back?: BackLink; cover?: Cover };
+
+// Moldura comum das telas: a capa com o título, as seções (src/components/section.tsx) e, na web, o
+// rodapé. O Início passa a própria abertura em "hero".
 export function Screen({
   title,
   back,
+  cover,
   hero,
   scrollRef,
   children,
-}: {
-  // O h1 da página. Sem ele (uma página do banco que ainda não chegou), a faixa aparece vazia.
-  title?: string;
-  back?: BackLink;
+}: CoverProps & {
+  // title é o h1 da página. Sem ele (uma página do banco que ainda não chegou), a capa fica vazia.
   hero?: ReactNode;
   // Para a tela rolar até um ponto depois de uma escolha.
   scrollRef?: RefObject<ScreenScroll | null>;
@@ -35,48 +41,21 @@ export function Screen({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const top = Platform.OS === 'web' ? 0 : insets.top;
+  const life = useTouchLife();
+  const tone = typeof cover === 'string' ? scenes[cover].wall : (cover?.tone ?? 'brand');
 
   return (
     <ScrollView
       ref={scrollRef}
-      style={{ backgroundColor: theme.background }}
+      style={[{ backgroundColor: theme.background }, webClass('screen')]}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
       keyboardShouldPersistTaps="handled">
-      <View role="main" style={styles.main}>
-        <ToneContext value="brand">
-          <View
-            style={[
-              styles.cover,
-              { backgroundColor: theme.brand, paddingTop: top },
-              webClass('cover', 'tone-brand', hero !== undefined && 'cover-home'),
-            ]}>
-            <MinervaCrop large={hero !== undefined} />
-            <View style={styles.coverInner}>
-              {back && (
-                <View style={webClass('cover-back')}>
-                  <TextLink href={back.href} type="strong">
-                    {`← ${back.label}`}
-                  </TextLink>
-                </View>
-              )}
-              {hero ??
-                (title !== undefined && (
-                  <ThemedText
-                    type="title"
-                    role="heading"
-                    aria-level={1}
-                    style={[
-                      styles.title,
-                      longWord(title) && styles.longTitle,
-                      webClass('cover-title', longWord(title) && 'cover-title-long'),
-                    ]}>
-                    {title}
-                  </ThemedText>
-                ))}
-            </View>
-          </View>
-        </ToneContext>
+      <View ref={life} role="main" style={styles.main}>
+        {hero ?? (
+          <ToneContext value={tone}>
+            <CoverBand title={title} back={back} cover={cover} tone={tone} />
+          </ToneContext>
+        )}
         {children}
       </View>
       <SiteFooter />
@@ -84,9 +63,64 @@ export function Screen({
   );
 }
 
-// Títulos com uma palavra comprida ("Funcionalidades") ficam menores no celular, para a palavra
-// caber inteira ao lado da Minerva.
-const longWord = (title: string) => title.split(' ').some((word) => word.length > 11);
+function CoverBand({ title, back, cover, tone }: CoverProps & { tone: Tone }) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const art =
+    typeof cover === 'string' ? (
+      <SceneArt name={cover} />
+    ) : (
+      cover?.art && <View style={styles.customArt}>{cover.art}</View>
+    );
+  const wide = typeof cover === 'string' && scenes[cover].width > 330;
+  const long = title !== undefined && longWord(title);
+
+  return (
+    <View
+      style={[
+        styles.cover,
+        {
+          backgroundColor: theme.background,
+          paddingTop: Platform.OS === 'web' ? 0 : insets.top,
+        },
+        webClass('cover', `tone-${tone}`, art ? 'cover-scene' : 'cover-minerva'),
+      ]}>
+      {!art && tone === 'brand' && <MinervaCrop />}
+      <View style={[styles.inner, art ? null : styles.innerPlain]}>
+        <View style={[styles.text, art ? null : styles.textPlain, webClass('cover-text')]}>
+          {back && (
+            <TextLink href={back.href} type="strong">
+              {`← ${back.label}`}
+            </TextLink>
+          )}
+          {title !== undefined && (
+            <ThemedText
+              type="title"
+              role="heading"
+              aria-level={1}
+              style={[
+                long && styles.longTitle,
+                webClass('cover-title', long && 'cover-title-long'),
+              ]}>
+              {title}
+            </ThemedText>
+          )}
+        </View>
+        {art && (
+          <View
+            aria-hidden={typeof cover === 'string'}
+            style={[styles.art, webClass('cover-art', wide && 'cover-art-wide')]}>
+            {art}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+// Títulos com uma palavra comprida ("Funcionalidades") ficam menores, para a palavra caber
+// inteira.
+const longWord = (title: string) => title.split(' ').some((word) => word.length > 13);
 
 const styles = StyleSheet.create({
   content: {
@@ -100,17 +134,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
-  coverInner: {
+  inner: {
     width: '100%',
     maxWidth: MaxContentWidth,
+    paddingTop: Spacing.four,
+    gap: Spacing.three,
+  },
+  innerPlain: {
     minHeight: 132,
     justifyContent: 'flex-end',
-    paddingTop: Spacing.three,
     paddingBottom: 22,
+  },
+  text: {
     gap: Spacing.two,
   },
-  title: {
+  // Ao lado da Minerva.
+  textPlain: {
     maxWidth: '68%',
+  },
+  art: {
+    width: '100%',
+    maxWidth: 340,
+    alignSelf: 'flex-end',
+  },
+  customArt: {
+    width: '100%',
   },
   longTitle: Platform.OS === 'web' ? {} : { fontSize: 27, lineHeight: 30 },
 });

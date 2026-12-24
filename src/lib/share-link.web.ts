@@ -19,3 +19,13 @@ export async function shareLink(url: string): Promise<ShareResult> {
     return 'failed';
   }
 }
+
+// Um texto pronto (a mensagem das Demandas): copia, para colar onde a pessoa quiser.
+export async function shareText(text: string): Promise<ShareResult> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}

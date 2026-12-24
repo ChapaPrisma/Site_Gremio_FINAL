@@ -105,7 +105,7 @@ export default function AgendaScreen() {
   }
 
   return (
-    <Screen title="Agenda">
+    <Screen title="Agenda" cover="agenda">
       <PageHead title={page.title} />
       {(state.status !== 'ready' || state.offline) && (
         <Section>

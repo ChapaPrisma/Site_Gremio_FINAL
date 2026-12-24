@@ -14,9 +14,12 @@ export function timetableLink(param: string): string {
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
 
-export async function shareLink(url: string): Promise<ShareResult> {
+export const shareLink = (url: string) => shareText(url);
+
+// Um texto pronto (a mensagem das Demandas), pelo mesmo menu.
+export async function shareText(text: string): Promise<ShareResult> {
   try {
-    await Share.share({ message: url });
+    await Share.share({ message: text });
     return 'shared';
   } catch {
     return 'failed';

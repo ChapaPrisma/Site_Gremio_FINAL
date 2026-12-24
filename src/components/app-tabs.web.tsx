@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, usePathname, type Href } from 'expo-router';
 import {
   Tabs,
   TabList,
@@ -19,15 +19,21 @@ import { Art } from './art';
 import { Minerva } from './minerva';
 import { ThemedText } from './themed-text';
 
-// Web: o selo e a navegação no topo; no celular, a navegação desce para o pé da tela, ao alcance do
-// polegar (src/global.css). Os apps usam app-tabs.tsx, com as abas nativas de cada sistema.
+// Web: o selo e a navegação no topo; no celular, as cinco abas descem para o pé da tela, ao alcance
+// do polegar, e o topo fica com o selo e a busca (src/global.css). Ex-alunos e Parcerias moram dentro
+// da aba O Grêmio: no computador, onde cabem, ganham um link próprio. Os apps usam app-tabs.tsx.
 export default function AppTabs() {
   return (
     <Tabs style={styles.root}>
       <TabList asChild>
         <Header>
           <TabTrigger name="index" href="/" asChild>
-            <NavLink icon="home">Início</NavLink>
+            <NavLink icon="home" name="home">
+              Início
+            </NavLink>
+          </TabTrigger>
+          <TabTrigger name="guide" href="/guide" asChild>
+            <NavLink icon="guide">Aluno</NavLink>
           </TabTrigger>
           <TabTrigger name="menu" href="/menu" asChild>
             <NavLink icon="menu">Cardápio</NavLink>
@@ -40,8 +46,10 @@ export default function AppTabs() {
           <TabTrigger name="agenda" href="/agenda" asChild>
             <NavLink icon="agenda">Agenda</NavLink>
           </TabTrigger>
-          <TabTrigger name="guide" href="/guide" asChild>
-            <NavLink icon="guide">Guia</NavLink>
+          <TabTrigger name="union" href="/union" asChild>
+            <NavLink icon="union" name="union">
+              O Grêmio
+            </NavLink>
           </TabTrigger>
         </Header>
       </TabList>
@@ -50,22 +58,37 @@ export default function AppTabs() {
   );
 }
 
-type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName };
+const extras: { href: Href & string; label: string }[] = [
+  { href: '/union/alumni', label: 'Ex-alunos' },
+  { href: '/union/partners', label: 'Parcerias' },
+];
 
-function NavLink({ children, isFocused, icon: name, ...props }: NavLinkProps) {
+type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName; name?: string };
+
+function NavLink({ children, isFocused, icon: iconName, name, ...props }: NavLinkProps) {
+  const pathname = usePathname();
+  // Em Ex-alunos e Parcerias a aba O Grêmio também está aberta: no computador, só o link próprio
+  // fica marcado (.nav-union-inside); no celular, onde ele não existe, fica a aba.
+  const inside = name === 'union' && extras.some((item) => item.href === pathname);
   return (
     <Pressable
       {...props}
       aria-current={isFocused ? 'page' : undefined}
-      style={webClass('nav-link', isFocused === true && 'nav-link-on')}>
-      <Art svg={icon(name)} style={webClass('nav-icon')} />
+      style={webClass(
+        'nav-link',
+        name === 'home' && 'nav-home',
+        isFocused === true && 'nav-link-on',
+        inside && 'nav-union-inside',
+      )}>
+      <Art svg={icon(iconName)} style={webClass('nav-icon')} />
       <ThemedText style={[styles.linkText, webClass('nav-text')]}>{children}</ThemedText>
     </Pressable>
   );
 }
 
 function Header({ children, ...props }: TabListProps) {
+  const pathname = usePathname();
   return (
     <View {...props} role="banner" style={[styles.header, webClass('tone-brand', 'topbar')]}>
       <View style={styles.headerInner}>
@@ -77,7 +100,23 @@ function Header({ children, ...props }: TabListProps) {
         </Link>
         <View role="navigation" aria-label="Principal" style={webClass('nav')}>
           {children}
+          {extras.map(({ href, label }) => (
+            <Link
+              key={label}
+              href={href}
+              aria-current={pathname === href ? 'page' : undefined}
+              style={webClass('nav-link', 'nav-extra', pathname === href && 'nav-link-on')}>
+              <ThemedText style={[styles.linkText, webClass('nav-text')]}>{label}</ThemedText>
+            </Link>
+          ))}
         </View>
+        <Link
+          href="/guide/search"
+          aria-label="Buscar no site"
+          aria-current={pathname === '/guide/search' ? 'page' : undefined}
+          style={webClass('nav-search')}>
+          <Art svg={icon('search')} style={styles.searchIcon} />
+        </Link>
       </View>
     </View>
   );
@@ -111,5 +150,9 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontFamily: Fonts.semibold,
+  },
+  searchIcon: {
+    width: 25,
+    height: 25,
   },
 });

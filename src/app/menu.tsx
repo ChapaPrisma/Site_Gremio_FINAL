@@ -79,7 +79,7 @@ export default function MenuScreen() {
   }
 
   return (
-    <Screen title="Cardápio" scrollRef={scroll}>
+    <Screen title="Cardápio" cover="buffet" scrollRef={scroll}>
       <PageHead title={page.title} />
       <Section tone="yellow">
         <DataStatus
