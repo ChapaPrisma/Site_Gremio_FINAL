@@ -86,7 +86,8 @@ export default function HomeScreen() {
       </Section>
       <Section tone="night" title="Toda turma tem um azulejo">
         <ThemedText type="lead" style={styles.lead}>
-          Cada curso e ano de formatura tem o seu desenho, sempre o mesmo.
+          A engenharia dá o emblema e as cores, as do centrinho dela. O ano de formatura dá a
+          moldura.
         </ThemedText>
         <View style={webClass('tile-teaser')}>
           <ClassTileMaker />

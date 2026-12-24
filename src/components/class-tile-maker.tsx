@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { classTile } from '@/art/tiles';
+import { classTile, courseEmblem } from '@/art/class-tiles';
 import { Fonts, Spacing } from '@/constants/theme';
 import { canSaveImage, saveTileImage } from '@/lib/class-tile-image';
-import { courses, firstYear, lastYear, parseYear } from '@/lib/class-tiles';
+import { courses, firstYear, lastYear, parseYear, readTile } from '@/lib/class-tiles';
 import { webClass } from '@/lib/web-class';
 
 import { Art } from './art';
@@ -14,8 +14,8 @@ import { IconButton } from './icon-button';
 import { TextField } from './text-field';
 import { ThemedText } from './themed-text';
 
-// Escolha o curso e o ano, e o azulejo da turma se monta. O mesmo par dá sempre o mesmo desenho. Com
-// "wall", mostra embaixo as turmas vizinhas do mesmo curso.
+// Escolha a engenharia pelo emblema e o ano, e o azulejo da turma se monta por cima do anterior. Com
+// "wall", mostra embaixo uma parede: os anos em volta, ou a Poli inteira no mesmo ano.
 export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
   const [course, setCourse] = useState(0);
   const [text, setText] = useState(String(startYear));
@@ -23,7 +23,11 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
   const [year, setYear] = useState(startYear);
   const valid = parseYear(text) !== null;
   const tile = useMemo(() => classTile(course, year), [course, year]);
-  const title = `${courses[course]} ${year}`;
+  const title = `${courses[course].name} ${year}`;
+  // O azulejo de antes fica embaixo enquanto o novo se monta.
+  const [shown, setShown] = useState({ tile, before: tile });
+  if (shown.tile !== tile) setShown({ tile, before: shown.tile });
+  const [wallOf, setWallOf] = useState<'years' | 'courses'>('years');
 
   function type(value: string) {
     setText(value);
@@ -34,13 +38,21 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
 
   // Vinte e quatro anos em volta do escolhido, sem passar das pontas.
   const from = Math.max(firstYear, Math.min(year - 11, lastYear() - 23));
-  const neighbors = wall ? Array.from({ length: 24 }, (_, index) => from + index) : [];
+  const neighbors: { course: number; year: number; label: string }[] =
+    wallOf === 'years'
+      ? Array.from({ length: 24 }, (_, index) => ({
+          course,
+          year: from + index,
+          label: String(from + index),
+        }))
+      : courses.map(({ name }, index) => ({ course: index, year, label: name }));
 
   return (
     <>
       <View style={styles.root}>
-        <View style={[styles.frame, webClass('class-frame')]}>
-          {/* A chave recomeça a virada das peças a cada escolha (src/areas.css). */}
+        <View style={[styles.frame, webClass('class-frame', 'live')]}>
+          <Art svg={shown.before} style={[styles.tile, styles.before]} />
+          {/* A chave recomeça a montagem das peças a cada escolha (src/areas.css). */}
           <Art
             key={title}
             svg={tile}
@@ -50,9 +62,25 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
         </View>
         <View style={[styles.controls, webClass('class-controls')]}>
           <ThemedText style={styles.name} themeColor="heading" aria-live="polite">
-            {valid ? title : courses[course]}
+            {valid ? title : courses[course].name}
           </ThemedText>
-          <View style={styles.year}>
+          <View
+            role="radiogroup"
+            aria-label="Engenharia"
+            style={[styles.emblems, webClass('class-emblems')]}>
+            {courses.map(({ name }, index) => (
+              <Pressable
+                key={name}
+                role="radio"
+                aria-label={name}
+                aria-checked={index === course}
+                onPress={() => setCourse(index)}
+                style={[styles.emblem, webClass('class-emblem')]}>
+                <Art svg={emblems[index]} style={styles.emblemArt} />
+              </Pressable>
+            ))}
+          </View>
+          <View style={[styles.year, webClass('class-more')]}>
             <View style={styles.field}>
               <TextField
                 label="Ano de formatura"
@@ -68,46 +96,61 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
               <IconButton name="plus" label="Um ano depois" onPress={() => move(1)} />
             </View>
           </View>
-          <ChipGroup role="radiogroup" label="Curso">
-            {courses.map((name, index) => (
-              <Chip
-                key={name}
-                role="radio"
-                selected={index === course}
-                onPress={() => setCourse(index)}>
-                {name}
-              </Chip>
-            ))}
-          </ChipGroup>
+          {valid && (
+            <ThemedText style={webClass('class-more')}>{readTile(course, year)}</ThemedText>
+          )}
           {canSaveImage && (
-            <Button
-              disabled={!valid}
-              onPress={() => saveTileImage(tile, title, 'Azulejo de turma do Grêmio Politécnico')}>
-              Baixar o azulejo
-            </Button>
+            <View style={[styles.save, webClass('class-more')]}>
+              <Button
+                disabled={!valid}
+                onPress={() =>
+                  saveTileImage(tile, title, 'Azulejo de turma do Grêmio Politécnico')
+                }>
+                Baixar o azulejo
+              </Button>
+            </View>
           )}
         </View>
       </View>
       {wall && (
         <View style={styles.wall}>
           <ThemedText type="heading" role="heading" aria-level={3}>
-            As turmas de {courses[course]}, de {from} a {from + 23}
+            {wallOf === 'years'
+              ? `As turmas de ${courses[course].name}, de ${from} a ${from + 23}`
+              : `A Poli inteira em ${year}`}
           </ThemedText>
+          <ChipGroup role="radiogroup" label="O que a parede mostra">
+            <Chip role="radio" selected={wallOf === 'years'} onPress={() => setWallOf('years')}>
+              Os anos em volta
+            </Chip>
+            <Chip role="radio" selected={wallOf === 'courses'} onPress={() => setWallOf('courses')}>
+              Todas as engenharias
+            </Chip>
+          </ChipGroup>
           <View style={[styles.years, webClass('class-wall')]}>
-            {neighbors.map((item) => (
-              <Pressable
-                key={item}
-                role="button"
-                aria-label={`${courses[course]} ${item}`}
-                aria-pressed={item === year}
-                onPress={() => type(String(item))}
-                style={[styles.neighbor, webClass('class-neighbor')]}>
-                <Art svg={classTile(course, item)} style={styles.tile} />
-                <ThemedText type={item === year ? 'smallBold' : 'small'} style={styles.label}>
-                  {item}
-                </ThemedText>
-              </Pressable>
-            ))}
+            {neighbors.map((item) => {
+              const chosen = item.course === course && item.year === year;
+              return (
+                <Pressable
+                  key={item.label}
+                  role="button"
+                  aria-label={`${courses[item.course].name} ${item.year}`}
+                  aria-pressed={chosen}
+                  onPress={() => {
+                    setCourse(item.course);
+                    type(String(item.year));
+                  }}
+                  style={[
+                    styles.neighbor,
+                    webClass('class-neighbor', wallOf === 'courses' && 'class-neighbor-wide'),
+                  ]}>
+                  <Art svg={classTile(item.course, item.year)} style={styles.tile} />
+                  <ThemedText type={chosen ? 'smallBold' : 'small'} style={styles.label}>
+                    {item.label}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
           </View>
         </View>
       )}
@@ -116,6 +159,7 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
 }
 
 const startYear = 2007;
+const emblems = courses.map((_, index) => courseEmblem(index));
 
 const styles = StyleSheet.create({
   wall: {
@@ -151,8 +195,30 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
   },
+  before: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
   invalid: {
     opacity: 0.15,
+  },
+  // Seis por fileira, e as onze cabem em duas.
+  emblems: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    maxWidth: 420,
+  },
+  emblem: {
+    width: '16.666%',
+    padding: 4,
+  },
+  emblemArt: {
+    width: '100%',
+    aspectRatio: 1,
+  },
+  save: {
+    alignItems: 'flex-start',
   },
   controls: {
     flexGrow: 1,

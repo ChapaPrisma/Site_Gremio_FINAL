@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { classTile } from '@/art/tiles';
+import { classTile } from '@/art/class-tiles';
 import { Art } from '@/components/art';
 import { ButtonLink } from '@/components/button-link';
 import { ClassTileMaker } from '@/components/class-tile-maker';
@@ -48,8 +48,8 @@ export default function AlumniScreen() {
       <PageHead title={page.title} />
       <Section title="Ache o azulejo da sua turma">
         <ThemedText type="lead" style={styles.lead}>
-          Cada curso tem as suas cores e cada ano, o seu desenho. Escolha os dois, baixe a imagem e
-          mande no grupo da turma.
+          Cada engenharia tem um emblema, nas cores do seu centrinho, e cada ano, a sua moldura.
+          Escolha os dois, baixe a imagem e mande no grupo da turma.
         </ThemedText>
         <ClassTileMaker wall />
       </Section>

@@ -645,7 +645,7 @@
     margin: 0;
   }
   /* No Início, o azulejo da turma é só o convite: escolher fica em Ex-alunos */
-  #root .tile-teaser .class-controls > :not(:first-child) {
+  #root .tile-teaser .class-more {
     display: none;
   }
 }
@@ -689,9 +689,27 @@
 /* ---------- Azulejo de turma ---------- */
 @keyframes piece-in {
   from {
-    opacity: 0;
-    transform: scale(0.2);
+    transform: scaleX(0);
   }
+}
+/* Cada peça com um número inteiro de pixels, sem fresta entre elas */
+@supports (width: round(down, 1.5px, 1px)) {
+  #root .class-frame > .art {
+    width: round(down, 100%, 4px);
+  }
+}
+#root .class-emblem {
+  cursor: pointer;
+}
+#root .class-emblem > * {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+#root .class-emblem:hover > * {
+  transform: scale(1.08);
+}
+#root .class-emblem[aria-checked='true'] > * {
+  outline: 4px solid var(--c-accent);
+  outline-offset: 2px;
 }
 #root .class-neighbor {
   cursor: pointer;
@@ -702,29 +720,65 @@
 #root .class-neighbor[aria-pressed='true'] {
   outline: 4px solid var(--c-text);
 }
+#root .class-neighbor-wide {
+  width: 33.333%;
+}
 @media (min-width: 761px) {
   #root .class-neighbor {
     width: calc(100% / 12);
   }
+  #root .class-neighbor-wide {
+    width: calc(100% / 6);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* As dezesseis peças assentam uma a uma. O giro delas está no atributo transform do <g> de fora. */
+  /* As doze peças da moldura viram uma a uma, em volta do painel, e o emblema fecha. O giro de cada
+     uma está no atributo transform do <g> de fora. */
   #root .class-tile svg > g > * {
     transform-box: fill-box;
     transform-origin: 50% 50%;
-    animation: piece-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards;
+    animation: piece-in 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
   }
-  #root .class-tile svg > g:nth-child(4n + 2) > * {
-    animation-delay: 0.05s;
+  #root .class-tile svg > g:nth-of-type(2) > * {
+    animation-delay: 0.03s;
   }
-  #root .class-tile svg > g:nth-child(4n + 3) > * {
+  #root .class-tile svg > g:nth-of-type(3) > * {
+    animation-delay: 0.06s;
+  }
+  #root .class-tile svg > g:nth-of-type(4) > * {
     animation-delay: 0.1s;
   }
-  #root .class-tile svg > g:nth-child(4n) > * {
-    animation-delay: 0.15s;
+  #root .class-tile svg > g:nth-of-type(5) > * {
+    animation-delay: 0.13s;
   }
-  #root .class-tile svg > g:nth-child(n + 9) > * {
-    animation-duration: 0.45s;
+  #root .class-tile svg > g:nth-of-type(6) > * {
+    animation-delay: 0.16s;
+  }
+  #root .class-tile svg > g:nth-of-type(7) > * {
+    animation-delay: 0.19s;
+  }
+  #root .class-tile svg > g:nth-of-type(8) > * {
+    animation-delay: 0.22s;
+  }
+  #root .class-tile svg > g:nth-of-type(9) > * {
+    animation-delay: 0.26s;
+  }
+  #root .class-tile svg > g:nth-of-type(10) > * {
+    animation-delay: 0.29s;
+  }
+  #root .class-tile svg > g:nth-of-type(11) > * {
+    animation-delay: 0.32s;
+  }
+  #root .class-tile svg > g:nth-of-type(12) > * {
+    animation-delay: 0.35s;
+  }
+  /* O fundo só entra no fim, para o azulejo de antes aparecer enquanto este se monta */
+  #root .class-tile svg > rect {
+    animation: piece-in 0.01s 0.7s backwards;
+  }
+  #root .class-tile svg > g:last-child > * {
+    animation-duration: 0.4s;
+    animation-delay: 0.36s;
   }
 }
 
