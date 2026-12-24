@@ -12,7 +12,7 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 
 | Nº | Decisão | Data | Situação |
 |---|---|---|---|
-| [0001](0001-comecar-do-zero.md) | Começar o site do zero | 2026-12-17 | Em vigor, com a exceção da 0009 |
+| [0001](0001-comecar-do-zero.md) | Começar o site do zero | 2026-12-17 | Substituída pela 0016 |
 | [0002](0002-idioma-do-codigo.md) | Código em inglês, comentários em português | 2026-12-17 | Em vigor |
 | [0003](0003-fluxo-de-contribuicao.md) | Fluxo de contribuição: PRs sem revisão obrigatória e changelog desde o início | 2026-12-17 | Em vigor, exceto o item substituído pela 0007 |
 | [0004](0004-modelo-de-acesso.md) | Modelo de acesso: login opcional, qualquer conta Google e papéis por entidade | 2026-12-17 | Em vigor |
@@ -27,6 +27,7 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 | [0013](0013-areas-por-publico.md) | O site por público: Início do Grêmio, área do aluno e área do Grêmio | 2026-12-24 | Em vigor |
 | [0014](0014-movimento-com-gsap.md) | Movimento: CSS nas cenas e GSAP na rolagem, só na web | 2026-12-24 | Substituída em parte pela 0015 (a rolagem) |
 | [0015](0015-rolagem-em-css.md) | Rolagem animada em CSS puro, sem GSAP nem rolagem suave por JavaScript | 2026-12-24 | Em vigor |
+| [0016](0016-site-antigo-vira-base.md) | O site antigo é a base do conteúdo e das funcionalidades | 2026-12-24 | Em vigor |
 
 ## Modelo
 

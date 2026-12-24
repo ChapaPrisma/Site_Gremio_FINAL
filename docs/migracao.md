@@ -1,16 +1,14 @@
 # Migração do site antigo
 
-Esta página só existe na branch `feat/migracao-site-antigo`. Nela, o site antigo (`ChapaPrisma/Site_gremio_poli`, branch `tabela-e-notificacao-para-sbb`, a mais recente) é **base** do site novo, e não só consulta. Isso contradiz de propósito a [decisão 0001](decisoes/0001-comecar-do-zero.md) e a regra do CLAUDE.md que proíbe usar o site antigo como referência *(decidido por humano, 2026-12-20)*. A 0001 só muda se esta branch virar a principal; aí atualizamos a 0001, o CLAUDE.md e esta página.
+O site antigo (`ChapaPrisma/Site_gremio_poli`, branch `tabela-e-notificacao-para-sbb`, a mais recente) é a base do conteúdo e das funcionalidades deste ([decisão 0016](decisoes/0016-site-antigo-vira-base.md)). Esta página diz o que veio de lá, como e o que falta. A migração foi feita na branch `feat/migracao-site-antigo`, que entrou na `main` em 2026-12-24 (#26).
 
 ## Como migrar
-
-Cada funcionalidade é um PR com base nesta branch, não na `main`. Os PRs pequenos seguem valendo.
 
 O que vem do site antigo e como:
 
 - **Lógica e dados:** reaproveitados e reescritos na stack atual (Expo, Supabase, `src/lib/`), seguindo os [princípios do app](app.md#princípios-para-toda-implementação). Antes de portar, a pergunta de sempre: existe um jeito tão bom quanto e mais simples?
 - **Textos:** reaproveitados como rascunho. Fatos sobre o Grêmio (nomes, cargos, valores, datas, contatos, a dívida) vêm do tempo em que o site era a proposta da chapa e entram com o marcador visível `[A CONFERIR: ...]`, até alguém confirmar.
-- **Visual:** não é copiado. A identidade visual continua aberta; as telas seguem as regras de UI e texto do CLAUDE.md e passam pela skill anti-slop.
+- **Visual:** não é copiado. As telas seguem a identidade da Minerva, as regras de UI e texto do CLAUDE.md e passam pela skill anti-slop.
 - **Dados pessoais:** não entram no repositório (nomes em créditos, fotos de turma, e-mails).
 - **Backend antigo:** os SQL de `ferramentas/supabase/` e as automações do GitHub Actions servem de referência. Tabelas e permissões são refeitas como migrações deste projeto, com as permissões checadas no servidor ([decisão 0004](decisoes/0004-modelo-de-acesso.md)).
 

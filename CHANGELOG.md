@@ -4,42 +4,44 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-24
 
-- Branch de migração: a rolagem do Início deixa de engasgar, e as peças passam a acompanhar o dedo, indo e voltando (#44)
-- Branch de migração: o azulejo de cada turma ganha um emblema da engenharia, nas cores do centrinho dela, e a moldura passa a dizer o ano; dá para ver a Poli inteira no mesmo ano (#45)
-- Branch de migração: página Créditos, ligada ao Sobre, com quem ajudou a fazer o site e de onde vêm os dados (#46)
-- Branch de migração: o Início passa a apresentar o Grêmio (o que faz, o que quer fazer, história e parcerias) e abre uma porta para cada público; o antigo Guia vira a área do Aluno, um prédio em que cada cômodo é uma ferramenta e a hora muda o céu e os bandejões (#43)
-- Branch de migração: áreas novas de O Grêmio, Ex-alunos (com um azulejo para cada turma, para baixar), Parcerias (com vagas de estágio), Atlética (placar, modalidades e campeonatos), Loja (monte a sua camiseta) e Busca (#43)
-- Branch de migração: cada página ganha uma capa com a cena do seu assunto, e os desenhos se mexem, no computador ao passar o mouse e no celular ao chegar ao meio da tela; quem pede menos movimento vê tudo parado (#43)
+- O site novo passa a ser a versão principal: tudo o que foi trazido do site antigo e a identidade da Minerva entram na `main` (#26), e o material do site antigo vira a base oficial do conteúdo ([decisão 0016](docs/decisoes/0016-site-antigo-vira-base.md), #47)
+- A rolagem do Início deixa de engasgar, e as peças passam a acompanhar o dedo, indo e voltando (#44)
+- O azulejo de cada turma ganha um emblema da engenharia, nas cores do centrinho dela, e a moldura passa a dizer o ano; dá para ver a Poli inteira no mesmo ano (#45)
+- Página Créditos, ligada ao Sobre, com quem ajudou a fazer o site e de onde vêm os dados (#46)
+- O Início passa a apresentar o Grêmio (o que faz, o que quer fazer, história e parcerias) e abre uma porta para cada público; o antigo Guia vira a área do Aluno, um prédio em que cada cômodo é uma ferramenta e a hora muda o céu e os bandejões (#43)
+- Áreas novas de O Grêmio, Ex-alunos (com um azulejo para cada turma, para baixar), Parcerias (com vagas de estágio), Atlética (placar, modalidades e campeonatos), Loja (monte a sua camiseta) e Busca (#43)
+- Cada página ganha uma capa com a cena do seu assunto, e os desenhos se mexem, no computador ao passar o mouse e no celular ao chegar ao meio da tela; quem pede menos movimento vê tudo parado (#43)
 - Funcionalidades mostra em que pé está cada parte do site, e Sobre diz de onde vêm os dados (#43)
-- Branch de migração: identidade visual da Minerva no site inteiro, em tema claro e escuro, com a bandeja no Cardápio, o ano em azulejos na Agenda e um azulejo por grupo de extensão; o Guia passa a listar tudo o que o site tem (#42)
-- Branch de migração: Campus em 3D, com os prédios da Poli, os bandejões em cada hora do dia e o trajeto dos ônibus; no app e em navegador sem 3D, um mapa com os mesmos dados (#42)
-- Branch de migração: mata-mata para escolher o prato da semana ou um grupo de extensão, e futebol de botão na página de endereço inexistente (#42)
+- Identidade visual da Minerva no site inteiro, em tema claro e escuro, com a bandeja no Cardápio, o ano em azulejos na Agenda e um azulejo por grupo de extensão; o Guia passa a listar tudo o que o site tem (#42)
+- Campus em 3D, com os prédios da Poli, os bandejões em cada hora do dia e o trajeto dos ônibus; no app e em navegador sem 3D, um mapa com os mesmos dados (#42)
+- Mata-mata para escolher o prato da semana ou um grupo de extensão, e futebol de botão na página de endereço inexistente (#42)
 
 ## 2026-12-23
 
-- Branch de migração: a chapa sai do site e do material do Fuja, e os PDFs do Fuja, que ainda trazem a marca dela, deixam de abrir por link (#40)
-- Branch de migração: Fuja oculto por enquanto, no site e no app; o material continua pronto e volta trocando uma chave (#39)
-- Branch de migração: Raio-X das provas no Fuja, com o que mais caiu, banco de questões com link para a página do PDF e simulado com cronômetro (#35), nas 16 matérias, menos a P2 de Cálculo IV e a de Estatística (#38)
-- Branch de migração: Salas e grade, com salas livres agora (USPolis), a sala de cada turma, montador de grade sem choque de horário e Minha grade, guardada só no aparelho, com link para compartilhar, calendário e impressão (#37)
+- A página Sobre deixa de citar a chapa (#41)
+- A chapa sai do site e do material do Fuja, e os PDFs do Fuja, que ainda trazem a marca dela, deixam de abrir por link (#40)
+- Fuja oculto por enquanto, no site e no app; o material continua pronto e volta trocando uma chave (#39)
+- Raio-X das provas no Fuja, com o que mais caiu, banco de questões com link para a página do PDF e simulado com cronômetro (#35), nas 16 matérias, menos a P2 de Cálculo IV e a de Estatística (#38)
+- Salas e grade, com salas livres agora (USPolis), a sala de cada turma, montador de grade sem choque de horário e Minha grade, guardada só no aparelho, com link para compartilhar, calendário e impressão (#37)
 
 ## 2026-12-22
 
-- Branch de migração: Disciplinas, com busca por sigla, nome ou apelido e a ficha de cada uma (créditos, programa, avaliação, bibliografia), copiada do JupiterWeb sem nomes de docentes (#36)
+- Disciplinas, com busca por sigla, nome ou apelido e a ficha de cada uma (créditos, programa, avaliação, bibliografia), copiada do JupiterWeb sem nomes de docentes (#36)
 
 ## 2026-12-21
 
-- Branch de migração: Início mostra os bandejões abertos agora, as próximas datas e os avisos; no Guia, grupos de extensão (33), projetos e parcerias, Transparência, demandas por e-mail e mapa de problemas, por enquanto só para leitura (#34)
-- Branch de migração: Manual do bixo em 8 passos, com o que já foi visto guardado só no aparelho, "Onde fica cada engenharia" no mapa do campus e uma página para cada curso; os textos dos cursos ainda não estão publicados (#33)
-- Branch de migração: Circulares, com as 9 linhas no mapa do campus feito a partir do OpenStreetMap, e a posição dos ônibus ao vivo assim que a chave da SPTrans for cadastrada (#32)
+- Início mostra os bandejões abertos agora, as próximas datas e os avisos; no Guia, grupos de extensão (33), projetos e parcerias, Transparência, demandas por e-mail e mapa de problemas, por enquanto só para leitura (#34)
+- Manual do bixo em 8 passos, com o que já foi visto guardado só no aparelho, "Onde fica cada engenharia" no mapa do campus e uma página para cada curso; os textos dos cursos ainda não estão publicados (#33)
+- Circulares, com as 9 linhas no mapa do campus feito a partir do OpenStreetMap, e a posição dos ônibus ao vivo assim que a chave da SPTrans for cadastrada (#32)
 - Regras de LGPD para o projeto (docs/lgpd.md) e seção Dados pessoais no template de PR
 
 ## 2026-12-20
 
-- Branch de migração do site antigo: a tela do Fuja, com as 16 matérias, cada prova, bloco e guia, e o PDF só baixado ao tocar; material novo aparece sem atualizar o app (#31)
-- Branch de migração: Agenda com as 37 datas do Calendário Escolar 2027 da USP, em lista e em grade do mês, com filtro por trilha e arquivo `.ics` para o calendário do celular (#30)
-- Branch de migração: textos do Guia trazidos do site antigo (ingressante, matrícula, bolsas, documentos, bandejões com horário, preço e caminho, cursos e CAs, tradições, extensão, Minerva), com os fatos marcados para conferir; ainda não publicados (#29)
-- Branch de migração: páginas O Grêmio (projetos, serviços, representação, jornal), Festas, esportes e cultura, Conexão com empresas e Contato, trazidas do site antigo com os fatos marcados para conferir; ainda não publicadas (#28)
-- Branch de migração: abas Fujas e Agenda; Funcionalidades e Sobre passam para dentro do Guia (#27)
+- A tela do Fuja, com as 16 matérias, cada prova, bloco e guia, e o PDF só baixado ao tocar; material novo aparece sem atualizar o app (#31)
+- Agenda com as 37 datas do Calendário Escolar 2027 da USP, em lista e em grade do mês, com filtro por trilha e arquivo `.ics` para o calendário do celular (#30)
+- Textos do Guia trazidos do site antigo (ingressante, matrícula, bolsas, documentos, bandejões com horário, preço e caminho, cursos e CAs, tradições, extensão, Minerva), com os fatos marcados para conferir; ainda não publicados (#29)
+- Páginas O Grêmio (projetos, serviços, representação, jornal), Festas, esportes e cultura, Conexão com empresas e Contato, trazidas do site antigo com os fatos marcados para conferir; ainda não publicadas (#28)
+- Abas Fujas e Agenda; Funcionalidades e Sobre passam para dentro do Guia (#27)
 - Os 336 PDFs do Fuja estão no Supabase Storage, prontos para a tela do Fuja: qualquer pessoa baixa, sem login (#25)
 
 ## 2026-12-19
