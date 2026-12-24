@@ -123,6 +123,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: 0,
+    // Do tamanho do maior dia da semana: os dias ficam em colunas iguais.
+    minWidth: 104,
   },
   box: {
     width: 20,

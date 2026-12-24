@@ -117,3 +117,6 @@ export function walkLabel(building: PoliBuilding): string {
   const climb = building.climbMeters ? `, com uns ${building.climbMeters} m de subida` : '';
   return `${building.walkMinutes} min a pé${climb}`;
 }
+
+/** O que os mapas enquadram para mostrar a Poli inteira. Fora das telas: a lista não muda. */
+export const poliFrame = [bienio.position, ...poliBuildings.map((building) => building.position)];

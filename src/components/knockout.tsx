@@ -1,13 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Fonts, Spacing, type Tone } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { focusView } from '@/lib/scroll-to-view';
 import { webClass } from '@/lib/web-class';
 
 import { Art } from './art';
 import { Button } from './button';
-import { Chip } from './chip';
+import { Chip, ChipGroup } from './chip';
 import { Section } from './section';
 import { ThemedText } from './themed-text';
 
@@ -19,9 +20,10 @@ export type Contender = {
   art: string;
 };
 
-// Mata-mata: o site sorteia 8, 4 ou 2 opções e a pessoa escolhe entre duas, até sobrar uma. Serve
+// Mata-mata: o site sorteia 8 ou 4 opções e a pessoa escolhe entre duas, até sobrar uma. Serve
 // para quem não sabe o que quer: o prato da semana (Cardápio), um grupo de extensão. Começa
-// fechado, com um botão. Nada é guardado nem enviado.
+// fechado, com um botão. Nada é guardado nem enviado. Com menos de quatro opções não há disputa, e a
+// seção não aparece.
 export function Knockout<T extends Contender>({
   title,
   description,
@@ -39,23 +41,31 @@ export function Knockout<T extends Contender>({
   // O que mostrar do vencedor: onde ele é servido, os links do grupo.
   renderWinner: (winner: T) => ReactNode;
 }) {
-  // round: quem disputa a fase atual. winners: quem já passou por ela.
-  const [game, setGame] = useState<{ round: T[]; winners: T[] } | null>(null);
-  if (contenders.length < 2) return null;
+  // Cada item é o jogo antes de uma escolha; o último é o de agora. round: quem disputa a fase
+  // atual. winners: quem já passou por ela.
+  const [games, setGames] = useState<{ round: T[]; winners: T[] }[]>([]);
+  const game = games.at(-1);
+  const winner = game?.round.length === 1 ? game.round[0] : null;
+  const result = useRef<ComponentRef<typeof View>>(null);
+  // Os botões da final somem: o foco vai para quem ganhou.
+  useEffect(() => {
+    if (winner && result.current) focusView(result.current);
+  }, [winner]);
+  if (contenders.length < 4) return null;
 
-  const start = () => setGame({ round: draw(contenders), winners: [] });
+  const start = () => setGames([{ round: draw(contenders), winners: [] }]);
 
-  function choose(winner: T) {
+  function choose(chosen: T) {
     if (!game) return;
-    const winners = [...game.winners, winner];
-    setGame(
+    const winners = [...game.winners, chosen];
+    setGames([
+      ...games,
       winners.length * 2 === game.round.length
         ? { round: winners, winners: [] }
         : { ...game, winners },
-    );
+    ]);
   }
 
-  const winner = game?.round.length === 1 ? game.round[0] : null;
   const pair = game ? game.round.slice(game.winners.length * 2, game.winners.length * 2 + 2) : [];
 
   return (
@@ -63,15 +73,17 @@ export function Knockout<T extends Contender>({
       {!game && (
         <View style={styles.start}>
           <Button onPress={start}>Começar</Button>
-          {/* Uma amostra do que entra no sorteio. */}
+          {/* Uma amostra do que entra no sorteio: do começo, do meio e do fim da lista. */}
           <View aria-hidden style={styles.sample}>
-            {contenders.slice(0, 3).map((contender) => (
-              <Art
-                key={contender.key}
-                svg={contender.art}
-                style={square ? styles.sampleTile : styles.sampleFood}
-              />
-            ))}
+            {[contenders[0], contenders[contenders.length >> 1], contenders.at(-1)!].map(
+              (contender) => (
+                <Art
+                  key={contender.key}
+                  svg={contender.art}
+                  style={square ? styles.sampleTile : styles.sampleFood}
+                />
+              ),
+            )}
           </View>
         </View>
       )}
@@ -92,10 +104,20 @@ export function Knockout<T extends Contender>({
               />
             ))}
           </View>
+          <ChipGroup>
+            {games.length > 1 && (
+              <Chip role="button" onPress={() => setGames(games.slice(0, -1))}>
+                Voltar uma escolha
+              </Chip>
+            )}
+            <Chip role="button" onPress={() => setGames([])}>
+              Parar
+            </Chip>
+          </ChipGroup>
         </>
       )}
       {winner && (
-        <View style={styles.winner} aria-live="polite">
+        <View ref={result} tabIndex={-1} style={[styles.winner, webClass('focus-target')]}>
           <Art svg={winner.art} style={square ? styles.winnerTile : styles.winnerFood} />
           <View style={styles.winnerText}>
             <ThemedText type="subtitle" role="heading" aria-level={3}>
@@ -154,7 +176,7 @@ function draw<T>(items: T[]): T[] {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return shuffled.slice(0, shuffled.length >= 8 ? 8 : shuffled.length >= 4 ? 4 : 2);
+  return shuffled.slice(0, shuffled.length >= 8 ? 8 : 4);
 }
 
 const styles = StyleSheet.create({

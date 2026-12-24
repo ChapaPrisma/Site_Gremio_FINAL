@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { LineColors, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
+import { poliFrame } from '@/lib/poli-buildings';
 import {
   categoryLabel,
   fetchProblems,
@@ -60,12 +61,7 @@ export default function ProblemsScreen() {
   const tappedLabel = markers.find((marker) => marker.id === tapped)?.label;
 
   return (
-    <Screen
-      title="Mapa de problemas"
-      back={{
-        href: { pathname: '/guide/[slug]', params: { slug: 'gremio' } },
-        label: 'O Grêmio',
-      }}>
+    <Screen title="Mapa de problemas" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section split aside={<Scene name="leak" />}>
         <ThemedText type="lead">
@@ -81,7 +77,7 @@ export default function ProblemsScreen() {
       <Section tone="ice">
         <DataStatus
           state={state}
-          error="Não foi possível carregar os problemas. Tente de novo mais tarde."
+          error="Não foi possível carregar os problemas."
           offline="Sem conexão: mostrando os problemas salvos neste aparelho."
         />
         {state.status === 'ready' && problems.length === 0 && (
@@ -94,6 +90,7 @@ export default function ProblemsScreen() {
               : 'Mapa da Cidade Universitária, sem problemas registrados'
           }
           markers={markers}
+          fitTo={poliFrame}
           height={440}
           onMarkerPress={setTapped}
         />
@@ -102,14 +99,16 @@ export default function ProblemsScreen() {
             {tappedLabel ?? 'Toque num ponto para ver o problema.'}
           </ThemedText>
         )}
-        <View role="list" aria-label="Cor de cada categoria" style={styles.legend}>
-          {problemCategories.map((item) => (
-            <View key={item.id} role="listitem" style={styles.legendItem}>
-              <View style={[styles.swatch, { backgroundColor: colorOf(item.id) }]} />
-              <ThemedText>{item.label}</ThemedText>
-            </View>
-          ))}
-        </View>
+        {problems.length > 0 && (
+          <View role="list" aria-label="Cor de cada categoria" style={styles.legend}>
+            {problemCategories.map((item) => (
+              <View key={item.id} role="listitem" style={styles.legendItem}>
+                <View style={[styles.swatch, { backgroundColor: colorOf(item.id) }]} />
+                <ThemedText>{item.label}</ThemedText>
+              </View>
+            ))}
+          </View>
+        )}
       </Section>
 
       {problems.length > 0 && (

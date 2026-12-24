@@ -47,3 +47,6 @@ export function plainNote(note: string | null | undefined): string | null {
     .map((line) => line.trim());
   return lines.filter(Boolean).join('\n') || null;
 }
+
+// O prato que resume a refeição.
+export const mainDish = (items: string[]) => trayOf(items)?.main ?? items.join(' · ');

@@ -83,6 +83,7 @@ async function mockMenus(page: Page) {
           menus: [
             menu('2027-03-01', ['Fechado']),
             menu('2027-03-02', lunch('Prato C', 'PVT C'), 'dinner'),
+            menu('2027-03-03', lunch('Prato D', 'PVT D')),
           ],
         },
       ]),
@@ -110,6 +111,14 @@ test('cardápio: bandeja do dia, e o fechado não aparece como prato', async ({ 
   await other.click();
   await expect(page.getByRole('heading', { level: 2, name: 'Prefeitura' })).toBeVisible();
   await expect(page.getByText('Prefeitura: sem almoço neste dia.')).toBeVisible();
+  // A tela volta à bandeja, com o foco nela, e a escolha fica no endereço.
+  await expect(page.getByRole('heading', { level: 2, name: 'Prefeitura' })).toBeInViewport();
+  await expect(page.locator('.focus-target:focus')).toContainText('Prefeitura');
+  await expect(page).toHaveURL(/[?&]restaurant=7/);
+
+  // Sem nada na bandeja, o caminho é a próxima refeição publicada.
+  await page.getByRole('button', { name: 'Almoço amanhã: Central' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Prato B' }).first()).toBeVisible();
 });
 
 test('cardápio: o endereço abre no dia, na refeição e no bandejão pedidos', async ({ page }) => {
@@ -123,16 +132,25 @@ test('cardápio: o endereço abre no dia, na refeição e no bandejão pedidos',
 test('cardápio: o mata-mata vai até um prato e leva à bandeja dele', async ({ page }) => {
   await mockMenus(page);
   await page.goto('menu');
-  // Três pratos na semana: dois entram na disputa, direto na final.
+  // Quatro pratos na semana: a disputa começa na semifinal.
   await page.getByRole('button', { name: 'Começar' }).click();
-  await expect(page.getByText('Final', { exact: true })).toBeVisible();
+  await expect(page.getByText('Semifinal, jogo 1 de 2')).toBeVisible();
   const first = page
     .getByRole('group', { name: 'Escolha uma das duas' })
     .getByRole('button')
     .first();
-  const name = (await first.textContent())!.match(/Prato [ABC]/)![0];
+  await first.click();
+  await expect(page.getByText('Semifinal, jogo 2 de 2')).toBeVisible();
+  // Dá para voltar atrás.
+  await page.getByRole('button', { name: 'Voltar uma escolha' }).click();
+  await expect(page.getByText('Semifinal, jogo 1 de 2')).toBeVisible();
+  await first.click();
+  await first.click();
+  await expect(page.getByText('Final', { exact: true })).toBeVisible();
+  const name = (await first.textContent())!.match(/Prato [ABCD]/)![0];
   await first.click();
   await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
+  await expect(page.locator('.focus-target:focus')).toContainText(name);
   await page.getByRole('button', { name: 'Ver na bandeja' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: name }).first()).toBeInViewport();
 });

@@ -1,57 +1,63 @@
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { guideItems, PageList } from '@/components/page-list';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, readCachedPages } from '@/lib/pages';
+import { dailyTools, newcomerTools, unionTools } from '@/lib/tools';
 
-// A primeira tela do guia, com as páginas de primeiro nível.
-// Os textos vêm de public.pages; a lógica está em src/lib/pages.ts.
+// O índice do site: tudo o que não está nas abas. As ferramentas vêm de src/lib/tools.ts e as
+// páginas de texto, de public.pages (as de primeiro nível; as outras ficam dentro delas).
 
 const page: PageInfo = {
   title: 'Guia',
   description:
-    'Guia do Grêmio Politécnico: apoio ao ingressante, cursos e CAs, tradições, extensão e contato.',
+    'Tudo o que há no site do Grêmio Politécnico: salas, circulares, disciplinas, grupos de extensão, cursos, tradições e contato.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
 
+// Quem procura uma destas acabou de entrar. As outras páginas falam do Grêmio e da Poli.
+const newcomerPages = ['ingressante', 'cursos'];
+
 export default function GuideScreen() {
   const state = useCachedData(fetchPages, readCachedPages);
+  // "extensao" sai daqui: a lista de grupos, logo acima, aponta para ela.
+  const pages = (state.status === 'ready' ? childrenOf(state.data, null) : []).filter(
+    (item) => item.slug !== 'extensao',
+  );
+  const forNewcomers = (slug: string) => newcomerPages.includes(slug);
 
   return (
     <Screen title="Guia">
       <PageHead title={page.title} />
-      <Section split aside={<Scene name="library" />}>
+      <Section tone="yellow" title="No dia a dia" split>
+        <PageList items={dailyTools} />
+      </Section>
+      <Section title="Quem está chegando" split>
+        <PageList
+          items={[...newcomerTools, ...guideItems(pages.filter((item) => forNewcomers(item.slug)))]}
+        />
         <DataStatus
           state={state}
-          error="Não foi possível carregar o guia. Tente de novo mais tarde."
+          error="Não foi possível carregar as páginas de texto do guia."
           offline="Sem conexão: mostrando o guia salvo neste aparelho."
         />
-        {state.status === 'ready' && <PageList items={guideItems(childrenOf(state.data, null))} />}
       </Section>
-      <Section tone="yellow" title="Sobre o site" split>
+      <Section tone="ice" title="O Grêmio e a Poli" split>
+        <PageList
+          items={[...guideItems(pages.filter((item) => !forNewcomers(item.slug))), ...unionTools]}
+        />
+      </Section>
+      <Section title="Sobre o site" split>
         <PageList
           items={[
-            {
-              key: 'features',
-              href: '/guide/features',
-              title: 'Funcionalidades',
-              description: 'O que o site deve ter.',
-            },
             {
               key: 'about',
               href: '/guide/about',
               title: 'Sobre',
-              description: 'Como o projeto é mantido.',
-            },
-            {
-              key: 'campus',
-              href: '/guide/campus',
-              title: 'Campus em 3D',
-              description: 'A Cidade Universitária em maquete, com os prédios e os circulares.',
+              description: 'Como o site é mantido e o que ainda falta fazer.',
             },
             {
               key: 'pitch',

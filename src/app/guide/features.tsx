@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DataStatus } from '@/components/data-status';
@@ -8,7 +7,8 @@ import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { ThemedText } from '@/components/themed-text';
 import { MaxTextWidth, Spacing } from '@/constants/theme';
-import { fetchFeatureGroups, type FeatureGroup } from '@/lib/features';
+import { useCachedData } from '@/hooks/use-cached-data';
+import { fetchFeatureGroups } from '@/lib/features';
 
 const page: PageInfo = {
   title: 'Funcionalidades',
@@ -18,24 +18,14 @@ const page: PageInfo = {
 
 export const generateMetadata = () => pageMetadata(page);
 
-type State =
-  { status: 'loading' } | { status: 'error' } | { status: 'ready'; groups: FeatureGroup[] };
+// Sem cópia no aparelho: é uma lista para quem mantém o site.
+const noCopy = async () => null;
 
 export default function FeaturesScreen() {
-  const [state, setState] = useState<State>({ status: 'loading' });
-
-  useEffect(() => {
-    let active = true;
-    fetchFeatureGroups()
-      .then((groups) => active && setState({ status: 'ready', groups }))
-      .catch(() => active && setState({ status: 'error' }));
-    return () => {
-      active = false;
-    };
-  }, []);
+  const state = useCachedData(fetchFeatureGroups, noCopy);
 
   return (
-    <Screen title="Funcionalidades" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Funcionalidades" back={{ href: '/guide/about', label: 'Sobre' }}>
       <PageHead title={page.title} />
       <Section>
         <ThemedText type="lead" style={styles.intro}>
@@ -43,7 +33,7 @@ export default function FeaturesScreen() {
           compromisso.
         </ThemedText>
         {state.status === 'ready' ? (
-          state.groups.map((group) => (
+          state.data.map((group) => (
             <RuledRow key={group.category} title={group.category}>
               <View role="list" style={styles.list}>
                 {group.features.map((feature) => (
@@ -63,10 +53,7 @@ export default function FeaturesScreen() {
             </RuledRow>
           ))
         ) : (
-          <DataStatus
-            state={state.status === 'error' ? { status: 'error' } : { status: 'loading' }}
-            error="Não foi possível carregar a lista. Tente de novo mais tarde."
-          />
+          <DataStatus state={state} error="Não foi possível carregar a lista." />
         )}
       </Section>
     </Screen>

@@ -48,7 +48,7 @@ const allSteps: FirstStep[] = [
   {
     id: 'buses',
     title: 'Chegue de circular',
-    text: 'Os circulares ligam o Metrô Butantã ao campus. Veja o trajeto, as paradas e onde está cada ônibus agora.',
+    text: 'Os circulares ligam o Metrô Butantã ao campus. Veja o trajeto, as paradas e o horário de cada linha.',
     links: [{ label: 'Circulares', href: '/guide/buses' }],
   },
   {

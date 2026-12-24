@@ -23,6 +23,9 @@ import {
 // um marcador por prédio com o número de salas livres, na posição de src/lib/poli-buildings.ts, e o
 // toque no prédio filtrando a lista abaixo. Falta casar os nomes de prédio do USPolis com os de lá.
 
+// Quantas salas de cada prédio aparecem de início: as que ficam livres por mais tempo.
+const firstRooms = 8;
+
 const uspolisUrl = 'https://www.uspolis.com.br/public/allocations';
 
 export function FreeRooms({
@@ -42,6 +45,8 @@ export function FreeRooms({
 }) {
   const [building, setBuilding] = useState<string | null>(null);
   const [onlyFree, setOnlyFree] = useState(true);
+  // Os prédios com a lista de salas aberta inteira.
+  const [expanded, setExpanded] = useState<string[]>([]);
 
   if (data.rooms.length === 0) {
     return (
@@ -93,6 +98,12 @@ export function FreeRooms({
           Fim de semana: quase não há aulas, mas os prédios podem estar fechados.
         </ThemedText>
       )}
+      {free === total && weekday < 5 && (
+        <ThemedText>
+          Nenhuma sala tem aula ou evento registrado agora. Em férias e feriados, os prédios podem
+          estar fechados.
+        </ThemedText>
+      )}
       {(minute < 7 * 60 || minute >= 23 * 60) && (
         <ThemedText>Fora do horário de aulas: os prédios podem estar fechados.</ThemedText>
       )}
@@ -123,7 +134,9 @@ export function FreeRooms({
 
       {shown.map((group) => {
         const freeHere = group.rooms.filter(({ status }) => status.free);
-        const list = onlyFree ? freeHere : group.rooms;
+        const all = onlyFree ? freeHere : group.rooms;
+        const whole = building !== null || expanded.includes(group.building);
+        const list = whole || all.length <= firstRooms + 2 ? all : all.slice(0, firstRooms);
         return (
           <RuledRow
             key={group.building}
@@ -141,6 +154,13 @@ export function FreeRooms({
                   </ThemedText>
                 ))}
               </View>
+            )}
+            {list.length < all.length && (
+              <ChipGroup>
+                <Chip role="button" onPress={() => setExpanded([...expanded, group.building])}>
+                  {`Ver as ${all.length} salas`}
+                </Chip>
+              </ChipGroup>
             )}
           </RuledRow>
         );
@@ -166,6 +186,7 @@ const styles = StyleSheet.create({
     maxWidth: MaxTextWidth,
   },
   list: {
-    gap: Spacing.one,
+    rowGap: Spacing.one,
+    columnGap: Spacing.five,
   },
 });

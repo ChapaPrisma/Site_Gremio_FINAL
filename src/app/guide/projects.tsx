@@ -51,12 +51,7 @@ export default function ProjectsScreen() {
   const today = todayInSaoPaulo();
 
   return (
-    <Screen
-      title="Projetos com grupos e empresas"
-      back={{
-        href: { pathname: '/guide/[slug]', params: { slug: 'gremio' } },
-        label: 'O Grêmio',
-      }}>
+    <Screen title="Projetos com grupos e empresas" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section split aside={<Scene name="workshop" />}>
         <ThemedText type="lead">
@@ -72,7 +67,7 @@ export default function ProjectsScreen() {
         </ThemedText>
         <DataStatus
           state={state}
-          error="Não foi possível carregar os projetos. Tente de novo mais tarde."
+          error="Não foi possível carregar os projetos."
           offline="Sem conexão: mostrando os projetos salvos neste aparelho."
         />
       </Section>

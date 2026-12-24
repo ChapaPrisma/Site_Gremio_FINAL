@@ -64,7 +64,7 @@ export function SubjectSearchInput({
       label={label}
       value={value}
       onChangeText={onChange}
-      placeholder="Código ou nome, como PCS3110 ou cálculo"
+      placeholder="PCS3110 ou cálculo"
       autoCapitalize="none"
       autoCorrect={false}
     />

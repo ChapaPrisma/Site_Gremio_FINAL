@@ -101,9 +101,7 @@ export default function FujaExamScreen() {
       <PageHead title={title} />
       <Section>
         {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-        {state.status === 'error' && (
-          <ThemedText>Não foi possível carregar esta prova. Tente de novo mais tarde.</ThemedText>
-        )}
+        {state.status === 'error' && <ThemedText>Não foi possível carregar esta prova.</ThemedText>}
         {state.status === 'ready' && !data && (
           <>
             <ThemedText>Esta matéria ainda não tem as questões desta prova analisadas.</ThemedText>

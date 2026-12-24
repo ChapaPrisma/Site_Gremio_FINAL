@@ -108,10 +108,8 @@ function counter() {
   return (
     box(18, 58, 58, 62, paint.white) +
     shape('M28 74h38M28 86h38M28 98h24') +
-    shape(
-      'M108 20h204M112 20l12 24 12-24 12 24 12-24 12 24 12-24 12 24 12-24 12 24 12-24 12 24 12-24 12 24 12-24 12 24 12-24 12 24',
-      paint.yellow,
-    ) +
+    shape('M108 20h204') +
+    repeat(8, (i) => shape(`M${114 + i * 24} 20h24l-12 24Z`, paint.yellow)) +
     person('fabio', 108, 200, {
       hair: 'curly',
       hairColor: '#241a1a',
@@ -166,8 +164,11 @@ function workshop() {
 
 function leak() {
   return (
-    shape('M76 0q8 16 30 12t42-12Z', '#8fbfa5') +
-    repeat(4, (i) => shape(`M112 ${34 + i * 34}q-5 9 0 11 5-2 0-11Z`, paint.blue)) +
+    box(6, 12, 218, 16, paint.gray) +
+    box(2, 5, 9, 30, '#aeb8d6', 2) +
+    box(219, 5, 9, 30, '#aeb8d6', 2) +
+    box(96, 7, 32, 26, '#aeb8d6', 3) +
+    repeat(4, (i) => shape(`M112 ${42 + i * 32}q-5 9 0 11 5-2 0-11Z`, paint.blue)) +
     shape('M96 170h34l-5 30h-24Z', paint.gray) +
     shape('M96 170q17-24 34 0') +
     shape('M34 200l12-46h8l12 46ZM30 200h40', paint.red) +

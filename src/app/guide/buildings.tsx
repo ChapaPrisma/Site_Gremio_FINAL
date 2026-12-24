@@ -9,7 +9,7 @@ import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, LineColors, MaxTextWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { bienio, poliBuildings, walkLabel } from '@/lib/poli-buildings';
+import { bienio, poliBuildings, poliFrame, walkLabel } from '@/lib/poli-buildings';
 import { webClass } from '@/lib/web-class';
 
 // Os prédios de cada curso no mapa do campus e a lista com os minutos a pé desde
@@ -23,8 +23,6 @@ const page: PageInfo = {
 
 export const generateMetadata = () => pageMetadata(page);
 
-// Fora do componente: a lista não muda, então o mapa só enquadra uma vez.
-const fitTo = [bienio.position, ...poliBuildings.map((building) => building.position)];
 // Uma cor por prédio, a mesma no mapa e na lista, para achar cada um sem depender do toque.
 const colorOf = (index: number) => LineColors[index % LineColors.length];
 
@@ -37,6 +35,7 @@ export default function BuildingsScreen() {
       id: 'bienio',
       position: bienio.position,
       label: 'Biênio, o ponto de partida',
+      shortLabel: 'Biênio',
       color: theme.text,
       size: 6,
       hollow: true,
@@ -48,17 +47,17 @@ export default function BuildingsScreen() {
       label: `${building.name}: ${walkLabel(building)}`,
       color: colorOf(index),
       size: 7,
+      showLabel: true,
+      // Só o primeiro nome: "Mecânica, Mecatrônica e Naval" cobriria o prédio vizinho.
+      shortLabel: building.name.split(/,| e /)[0],
+      // Vizinha do Biênio: ao lado, um nome cobriria o outro.
+      labelBelow: building.id === 'producao',
     })),
   ];
   const tappedLabel = markers.find((marker) => marker.id === tapped)?.label;
 
   return (
-    <Screen
-      title="Onde fica cada engenharia"
-      back={{
-        href: { pathname: '/guide/[slug]', params: { slug: 'cursos' } },
-        label: 'Cursos e CAs',
-      }}>
+    <Screen title="Onde fica cada engenharia" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section tone="ice">
         <ThemedText type="lead" style={styles.intro}>
@@ -68,13 +67,13 @@ export default function BuildingsScreen() {
         <CampusMap
           accessibilityLabel="Mapa da Cidade Universitária com o Biênio e os prédios de cada curso da Poli"
           markers={markers}
-          fitTo={fitTo}
+          fitTo={poliFrame}
           height={440}
           onMarkerPress={setTapped}
         />
         <ThemedText aria-live="polite">
           {tappedLabel ??
-            'Cada prédio tem a cor dele na lista abaixo. Toque num prédio para ver o nome.'}
+            'Cada prédio tem a cor dele na lista abaixo. Toque num ponto para ver a distância.'}
         </ThemedText>
         <TextLink href="/guide/campus" type="strong">
           Ver o campus em 3D

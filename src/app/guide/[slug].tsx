@@ -2,8 +2,9 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { DataStatus } from '@/components/data-status';
 import { Markdown } from '@/components/markdown';
+import { NotFound } from '@/components/not-found';
 import { PageHead, pageMetadata } from '@/components/page-head';
-import { guideItems, PageList } from '@/components/page-list';
+import { guideItems, PageList, type PageListItem } from '@/components/page-list';
 import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
@@ -13,6 +14,7 @@ import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, findPage, readCachedPages, type ContentPage } from '@/lib/pages';
+import { buildings, buses, extensionGroups, firstSteps, rooms } from '@/lib/tools';
 
 // Uma página do guia: texto, páginas de baixo e link para a de cima.
 // Os textos vêm de public.pages; a lógica está em src/lib/pages.ts e src/lib/markdown.ts.
@@ -52,26 +54,23 @@ export default function GuidePageScreen() {
   if (!page) {
     return (
       <Screen
-        title={state.status === 'ready' ? 'Página não encontrada' : undefined}
+        title={state.status === 'ready' ? 'Página não encontrada' : 'Guia'}
         back={{ href: '/guide', label: 'Guia' }}>
         <PageHead title="Guia" />
-        <Section reading>
-          <DataStatus
-            state={state}
-            error="Não foi possível carregar esta página. Tente de novo mais tarde."
-          />
-          {state.status === 'ready' && (
-            <ThemedText>
-              Esta página não existe ou foi removida. <TextLink href="/guide">Ver o guia</TextLink>
-            </ThemedText>
-          )}
-        </Section>
+        {state.status === 'ready' ? (
+          <NotFound href="/guide" label="Ver o guia" />
+        ) : (
+          <Section reading>
+            <DataStatus state={state} error="Não foi possível carregar esta página." />
+          </Section>
+        )}
       </Screen>
     );
   }
 
   const below = childrenOf(pages, page.slug);
   const drawing = pageScenes[page.slug];
+  const tool = pageTools[page.slug];
   const text = (
     <>
       <DataStatus
@@ -95,6 +94,14 @@ export default function GuidePageScreen() {
           <ServicesMap />
         </Section>
       )}
+      {tool && (
+        <Section tone="yellow">
+          <TextLink href={tool.href} type="large">
+            {tool.title}
+          </TextLink>
+          <ThemedText>{tool.description}</ThemedText>
+        </Section>
+      )}
       {drawing ? (
         <Section split reading aside={<Scene name={drawing} />}>
           {text}
@@ -113,10 +120,17 @@ export default function GuidePageScreen() {
 
 // As páginas que têm desenho. As outras são só texto: um desenho em cada uma viraria enfeite.
 const pageScenes: Partial<Record<string, SceneName>> = {
-  ingressante: 'hallway',
   cursos: 'classroom',
-  extensao: 'workshop',
   contato: 'counter',
+};
+
+// A ferramenta que faz o que o texto da página explica: aparece antes dele.
+const pageTools: Partial<Record<string, PageListItem>> = {
+  ingressante: firstSteps,
+  cursos: buildings,
+  extensao: extensionGroups,
+  documentos: buses,
+  salas: rooms,
 };
 
 function formatDate(iso: string) {

@@ -187,7 +187,7 @@ export function restaurantsNow(restaurants: RestaurantHours[], now: SaoPauloNow)
   return [...list.filter((r) => r.open), ...list.filter((r) => !r.open)];
 }
 
-const joinNames = (names: string[]) =>
+export const joinNames = (names: string[]) =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
 
 // Uma frase com o que importa agora, para a abertura do Início.

@@ -34,7 +34,7 @@ import {
 const page: PageInfo = {
   title: 'Circulares',
   description:
-    'As linhas de ônibus que entram na Cidade Universitária da USP: trajeto até o Metrô Butantã, paradas, horários e onde cada ônibus está agora.',
+    'As linhas de ônibus que entram na Cidade Universitária da USP: trajeto até o Metrô Butantã, paradas e horários.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -118,16 +118,15 @@ export default function BusesScreen() {
   }
 
   return (
-    <Screen title="Circulares">
+    <Screen title="Circulares" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section tone="ice">
         <ThemedText type="lead" style={styles.intro}>
-          As linhas de ônibus que entram na Cidade Universitária, com trajeto, paradas e horário. Os
-          circulares ligam o Metrô Butantã ao campus. Escolha uma linha para vê-la no mapa.
+          Os circulares ligam o Metrô Butantã ao campus. Escolha uma linha para vê-la no mapa.
         </ThemedText>
         <DataStatus
           state={state}
-          error="Não foi possível carregar as linhas. Tente de novo mais tarde."
+          error="Não foi possível carregar as linhas."
           offline="Sem conexão: mostrando as linhas salvas neste aparelho."
         />
         {lines.length > 0 && (
@@ -139,9 +138,6 @@ export default function BusesScreen() {
                 <View key={group.id} style={styles.group}>
                   <ThemedText type="heading" role="heading" aria-level={2}>
                     {group.title}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {group.note}
                   </ThemedText>
                   <ChipGroup role="radiogroup" label={group.title}>
                     {groupLines.map((line) => (
@@ -160,6 +156,7 @@ export default function BusesScreen() {
             })}
           </View>
         )}
+        <LiveStatus positions={positions} selected={selected} />
         <CampusMap
           accessibilityLabel={
             selected
@@ -172,12 +169,9 @@ export default function BusesScreen() {
           height={460}
           onMarkerPress={setTapped}
         />
-        <View>
-          <LiveStatus positions={positions} selected={selected} />
-          <ThemedText aria-live="polite">
-            {tappedLabel ?? 'Toque numa parada ou num ônibus para ver o nome.'}
-          </ThemedText>
-        </View>
+        <ThemedText aria-live="polite">
+          {tappedLabel ?? 'Toque numa parada ou num ônibus para ver o nome.'}
+        </ThemedText>
         <TextLink href="/guide/campus" type="strong">
           Ver o trajeto no campus em 3D
         </TextLink>
@@ -237,6 +231,9 @@ function LineDetails({ line }: { line: BusLine }) {
         <Fact label="Quando">{line.days}</Fact>
         <Fact label="Horário">{line.hours}</Fact>
         {line.frequency && <Fact label="Intervalo">{line.frequency}</Fact>}
+        <Fact label="Quanto custa">
+          {lineGroups.find((group) => group.id === line.group)?.note}
+        </Fact>
       </View>
       {line.directions.map((direction) => (
         <ThemedText key={direction.headsign} style={styles.intro}>
@@ -292,7 +289,7 @@ const styles = StyleSheet.create({
   group: {
     flexGrow: 1,
     flexShrink: 1,
-    flexBasis: 280,
+    flexBasis: 240,
     gap: Spacing.two,
   },
 });

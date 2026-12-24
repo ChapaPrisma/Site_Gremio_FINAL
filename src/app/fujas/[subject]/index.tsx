@@ -82,7 +82,7 @@ export default function FujaSubjectScreen() {
       <Section>
         {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
         {state.status === 'error' && (
-          <ThemedText>Não foi possível carregar esta matéria. Tente de novo mais tarde.</ThemedText>
+          <ThemedText>Não foi possível carregar esta matéria.</ThemedText>
         )}
         {state.status === 'ready' && !subject && (
           <>

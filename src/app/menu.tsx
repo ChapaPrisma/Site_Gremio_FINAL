@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, type ComponentRef, type Ref } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { food } from '@/art/food';
@@ -16,22 +16,25 @@ import { Tray } from '@/components/tray';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
-import { daysBetween, todayInSaoPaulo, weekdays, weekdayOf } from '@/lib/calendar';
+import { longDay, shortDay, todayInSaoPaulo } from '@/lib/calendar';
 import {
   fetchWeekMenus,
+  mealNames,
+  nextMeal,
+  openMeal,
   readCachedWeekMenus,
   type Meal,
-  type MealMenu,
   type MenuDay,
   type RestaurantDay,
 } from '@/lib/menus';
-import { formatTime, nowInSaoPaulo } from '@/lib/restaurants-now';
+import { formatTime, joinNames, nowInSaoPaulo } from '@/lib/restaurants-now';
+import { focusView, scrollToView } from '@/lib/scroll-to-view';
 import { orLabel, trayOf } from '@/lib/tray';
 import { webClass } from '@/lib/web-class';
 
 // Um bandejão, um dia e uma refeição por vez, na bandeja; os outros três, logo abaixo. A lógica
-// está em src/lib/menus.ts e src/lib/tray.ts. O Início abre esta tela já no almoço ou jantar
-// tocado, pelos parâmetros do endereço (day, meal, restaurant).
+// está em src/lib/menus.ts e src/lib/tray.ts. A escolha fica no endereço (day, meal, restaurant):
+// dá para mandar o link de um prato, e o Início abre esta tela já no almoço ou jantar tocado.
 
 const page: PageInfo = {
   title: 'Cardápio',
@@ -40,30 +43,40 @@ const page: PageInfo = {
 
 export const generateMetadata = () => pageMetadata(page);
 
-const mealNames: Record<Meal, string> = { lunch: 'Almoço', dinner: 'Jantar' };
 const meals: Meal[] = ['lunch', 'dinner'];
 // Depois deste horário, o cardápio de hoje abre no jantar.
 const lunchEnds = 14 * 60;
 
-type Choice = { date?: string; meal?: Meal; restaurantId?: number };
-
 export default function MenuScreen() {
   const state = useCachedData(fetchWeekMenus, readCachedWeekMenus);
   const params = useLocalSearchParams<{ day?: string; meal?: string; restaurant?: string }>();
-  const [choice, setChoice] = useState<Choice>({});
   const scroll = useRef<ScreenScroll>(null);
+  const served = useRef<ComponentRef<typeof View>>(null);
 
   const days = state.status === 'ready' ? state.data.days : [];
   const today = todayInSaoPaulo();
-  const day = days.find((item) => item.date === (choice.date ?? params.day)) ?? days[0];
-  const meal = choice.meal ?? mealParam(params.meal) ?? defaultMeal(day, today);
-  const wanted = choice.restaurantId ?? Number(params.restaurant);
+  const day = days.find((item) => item.date === params.day) ?? days[0];
+  const meal = mealParam(params.meal) ?? defaultMeal(day, today);
   const restaurant =
-    day?.restaurants.find((item) => item.restaurantId === wanted) ??
+    day?.restaurants.find((item) => String(item.restaurantId) === params.restaurant) ??
     day?.restaurants.find((item) => openMeal(item, meal)) ??
     day?.restaurants[0];
 
-  const choose = (change: Choice) => setChoice((current) => ({ ...current, ...change }));
+  const next = day && nextMeal(days, day.date);
+
+  const choose = (change: { day?: string; meal?: Meal; restaurant?: string }) =>
+    router.setParams(change);
+
+  // Escolhido longe da bandeja (os outros bandejões, o mata-mata): a tela volta até ela, e o leitor
+  // de tela também.
+  function showOnTray(change: Parameters<typeof choose>[0]) {
+    choose(change);
+    setTimeout(() => {
+      if (!served.current || !scroll.current) return;
+      scrollToView(scroll.current, served.current, 'start');
+      focusView(served.current);
+    }, 50);
+  }
 
   return (
     <Screen title="Cardápio" scrollRef={scroll}>
@@ -71,7 +84,7 @@ export default function MenuScreen() {
       <Section tone="yellow">
         <DataStatus
           state={state}
-          error="Não foi possível carregar o cardápio. Tente de novo mais tarde."
+          error="Não foi possível carregar o cardápio."
           offline="Sem conexão: mostrando o cardápio salvo neste aparelho."
         />
         {state.status === 'ready' && days.length === 0 && (
@@ -89,7 +102,7 @@ export default function MenuScreen() {
                     role="tab"
                     selected={item.date === day.date}
                     detail={`${Number(item.date.slice(8))}/${item.date.slice(5, 7)}`}
-                    onPress={() => choose({ date: item.date })}>
+                    onPress={() => choose({ day: item.date })}>
                     {shortDay(item.date, today)}
                   </Chip>
                 ))}
@@ -110,7 +123,19 @@ export default function MenuScreen() {
               restaurant={restaurant}
               meal={meal}
               when={longDay(day.date, today)}
+              ref={served}
               checkedAt={state.status === 'ready' ? state.data.checkedAt : null}
+              next={
+                next && {
+                  label: `${mealNames[next.meal]} ${longDay(next.date, today)}: ${joinNames(next.restaurants.map((item) => item.name))}`,
+                  onPress: () =>
+                    choose({
+                      day: next.date,
+                      meal: next.meal,
+                      restaurant: String(next.restaurants[0].restaurantId),
+                    }),
+                }
+              }
             />
           </>
         )}
@@ -126,7 +151,7 @@ export default function MenuScreen() {
                   key={item.restaurantId}
                   restaurant={item}
                   meal={meal}
-                  onPress={() => choose({ restaurantId: item.restaurantId })}
+                  onPress={() => showOnTray({ restaurant: String(item.restaurantId) })}
                 />
               ))}
           </View>
@@ -153,8 +178,8 @@ export default function MenuScreen() {
             <Chip
               role="button"
               onPress={() => {
-                choose(dish.servings[0]);
-                scroll.current?.scrollTo({ y: 0, animated: true });
+                const [{ date, meal, restaurantId }] = dish.servings;
+                showOnTray({ day: date, meal, restaurant: String(restaurantId) });
               }}>
               Ver na bandeja
             </Chip>
@@ -171,11 +196,16 @@ function Served({
   meal,
   when,
   checkedAt,
+  next,
+  ref,
 }: {
   restaurant: RestaurantDay;
   meal: Meal;
   when: string;
   checkedAt: string | null;
+  // A próxima refeição servida, para quando não há nada na escolhida.
+  next?: { label: string; onPress: () => void };
+  ref: Ref<ComponentRef<typeof View>>;
 }) {
   const theme = useTheme();
   const menu = openMeal(restaurant, meal);
@@ -186,7 +216,7 @@ function Served({
 
   return (
     <>
-      <View style={styles.servedTitle}>
+      <View ref={ref} tabIndex={-1} style={[styles.servedTitle, webClass('focus-target')]}>
         <ThemedText type="subtitle" role="heading" aria-level={2}>
           {restaurant.name}
         </ThemedText>
@@ -199,14 +229,25 @@ function Served({
         <Tray items={menu.items} />
       ) : (
         <View style={[styles.closed, { backgroundColor: theme.backgroundElement }]}>
-          <Art svg={cook} style={styles.cook} />
+          <Art svg={cook} style={[styles.cook, webClass('figure')]} />
           <View style={styles.closedText}>
             <ThemedText style={styles.closedTitle} themeColor="heading">
               {published
                 ? `${restaurant.name}: sem ${mealNames[meal].toLowerCase()} neste dia.`
                 : `${restaurant.name}: a USP não publicou o ${mealNames[meal].toLowerCase()} deste dia.`}
             </ThemedText>
-            <ThemedText>Escolha outro bandejão, outro dia ou a outra refeição.</ThemedText>
+            {next ? (
+              <>
+                <ThemedText>O próximo cardápio publicado:</ThemedText>
+                <ChipGroup>
+                  <Chip role="button" onPress={next.onPress}>
+                    {next.label}
+                  </Chip>
+                </ChipGroup>
+              </>
+            ) : (
+              <ThemedText>Escolha outro bandejão, outro dia ou a outra refeição.</ThemedText>
+            )}
           </View>
         </View>
       )}
@@ -220,7 +261,7 @@ function Served({
           {menu && (
             <>
               {menu.calories !== null && `${menu.calories} kcal. `}
-              {trayOf(menu.items) && 'Acompanha minipão. Os desenhos são ilustrativos. '}
+              {trayOf(menu.items) && 'Acompanha minipão e refresco. Os desenhos são ilustrativos. '}
             </>
           )}
           {checkedAt && `Conferido na USP em ${formatDateTime(checkedAt)}.`}
@@ -268,12 +309,14 @@ function Other({
           {published ? 'Fechado' : 'Sem cardápio publicado'}
         </ThemedText>
       )}
+      {menu && (
+        <ThemedText type="bold" themeColor="link" style={styles.otherLink}>
+          Ver na bandeja
+        </ThemedText>
+      )}
     </Pressable>
   );
 }
-
-const openMeal = (restaurant: RestaurantDay, meal: Meal): MealMenu | undefined =>
-  restaurant.meals.find((item) => item.meal === meal && !item.isClosed && item.items.length > 0);
 
 const mealParam = (value?: string): Meal | undefined => meals.find((meal) => meal === value);
 
@@ -314,23 +357,6 @@ function weekDishes(days: MenuDay[]): WeekDish[] {
     }
   }
   return [...dishes.values()];
-}
-
-// "Hoje", "Amanhã" ou o dia da semana, com a data embaixo.
-function shortDay(date: string, today: string) {
-  const days = daysBetween(today, date);
-  if (days === 0) return 'Hoje';
-  if (days === 1) return 'Amanhã';
-  const name = weekdays[weekdayOf(date)];
-  return name[0].toUpperCase() + name.slice(1);
-}
-
-// "hoje", "amanhã" ou "segunda, 28/12", no meio de uma frase.
-function longDay(date: string, today: string) {
-  const day = shortDay(date, today).toLowerCase();
-  return daysBetween(today, date) < 2
-    ? day
-    : `${day}, ${Number(date.slice(8))}/${date.slice(5, 7)}`;
 }
 
 function clock(time: string) {
@@ -406,6 +432,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: 20,
     lineHeight: 25,
+  },
+  otherLink: {
+    textDecorationLine: 'underline',
   },
   pressed: {
     opacity: 0.6,

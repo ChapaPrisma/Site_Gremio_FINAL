@@ -37,37 +37,33 @@ const page: PageInfo = {
 export const generateMetadata = () => pageMetadata(page);
 
 const fieldErrors = {
+  topic: 'Escolha um assunto.',
   title: 'Escreva um título para a mensagem.',
   text: 'Conte o que você quer levar ao Grêmio.',
 };
 
 export default function DemandsScreen() {
+  const theme = useTheme();
   const [kind, setKind] = useState<DemandKind>('Demanda');
-  const [topic, setTopic] = useState<DemandTopic>(demandTopics[0]);
+  const [topic, setTopic] = useState<DemandTopic | null>(null);
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
-  const [missing, setMissing] = useState<'title' | 'text' | null>(null);
+  const [missing, setMissing] = useState<'topic' | 'title' | 'text' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function send() {
     const demand = { kind, topic, title, text };
     const [first] = missingFields(demand);
     setMissing(first ?? null);
-    if (first) return;
-    if (!demandsEmail) return;
+    if (first || !topic || !demandsEmail) return;
     setError(null);
-    Linking.openURL(demandMailto(demandsEmail, demand)).catch(() =>
+    Linking.openURL(demandMailto(demandsEmail, { ...demand, topic })).catch(() =>
       setError('Não foi possível abrir o seu app de e-mail neste aparelho.'),
     );
   }
 
   return (
-    <Screen
-      title="Demandas"
-      back={{
-        href: { pathname: '/guide/[slug]', params: { slug: 'gremio' } },
-        label: 'O Grêmio',
-      }}>
+    <Screen title="Demandas" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section>
         <View style={styles.columns}>
@@ -76,6 +72,20 @@ export default function DemandsScreen() {
               Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail
               e abre o seu app de e-mail com a mensagem pronta; é você quem envia.
             </ThemedText>
+
+            {!demandsEmail && (
+              <View style={[styles.warning, { borderColor: theme.accent }]}>
+                <ThemedText type="bold">
+                  O envio ainda não funciona: falta definir para onde a mensagem vai. Por enquanto,
+                  fale com o Grêmio pelo{' '}
+                  <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+                    Contato
+                  </TextLink>
+                  .
+                </ThemedText>
+                <ThemedText>[A PREENCHER: e-mail do Grêmio para demandas]</ThemedText>
+              </View>
+            )}
 
             <Choice label="O que você quer enviar?">
               {demandKinds.map((item) => (
@@ -88,7 +98,12 @@ export default function DemandsScreen() {
                 </Chip>
               ))}
             </Choice>
-            <Choice label="Sobre o quê?">
+            {kind === 'Denúncia' && (
+              <ThemedText type="bold" aria-live="polite">
+                Esta denúncia não é anônima: ela sai do seu e-mail, com o seu endereço.
+              </ThemedText>
+            )}
+            <Choice label="Sobre o quê?" error={missing === 'topic' ? fieldErrors.topic : null}>
               {demandTopics.map((item) => (
                 <Chip
                   key={item}
@@ -123,14 +138,6 @@ export default function DemandsScreen() {
               </ThemedText>
             </View>
 
-            {!demandsEmail && (
-              <View>
-                <ThemedText type="bold">
-                  O envio ainda não funciona: falta definir para onde a mensagem vai.
-                </ThemedText>
-                <ThemedText>[A PREENCHER: e-mail do Grêmio para demandas]</ThemedText>
-              </View>
-            )}
             {error && (
               <ThemedText type="bold" themeColor="danger" role="alert">
                 {error}
@@ -175,7 +182,15 @@ export default function DemandsScreen() {
   );
 }
 
-function Choice({ label, children }: { label: string; children: ReactNode }) {
+function Choice({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string | null;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.choice}>
       <ThemedText type="bold" themeColor="heading">
@@ -184,6 +199,11 @@ function Choice({ label, children }: { label: string; children: ReactNode }) {
       <ChipGroup role="radiogroup" label={label}>
         {children}
       </ChipGroup>
+      {error && (
+        <ThemedText type="bold" themeColor="danger" role="alert">
+          {error}
+        </ThemedText>
+      )}
     </View>
   );
 }
@@ -227,6 +247,10 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexBasis: 280,
     gap: Spacing.three,
+  },
+  warning: {
+    borderTopWidth: 4,
+    paddingTop: Spacing.three,
   },
   choice: {
     gap: Spacing.two,

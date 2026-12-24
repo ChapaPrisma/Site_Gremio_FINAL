@@ -37,7 +37,9 @@ import { ThemedText } from './themed-text';
  *   Cada uma: { id, segments: [[lat, lon], ...][], color, width? (px, padrão 3), opacity? }.
  * - markers: pontos por cima das linhas, também na ordem da lista. Cada um:
  *   { id, position: [lat, lon], label, color, size? (raio em px, padrão 5),
- *     hollow? (anel com miolo claro, como uma parada), showLabel? (escreve o label ao lado) }.
+ *     hollow? (anel com miolo claro, como uma parada), showLabel? (escreve o label ao lado),
+ *     shortLabel? (o que escrever no lugar do label),
+ *     labelBelow? (embaixo do ponto, quando ao lado cobriria outro nome) }.
  *   O label é o nome que o leitor de tela lê e o que onMarkerPress recebe junto com o id.
  * - onMarkerPress(id): chamada quando a pessoa toca num ponto. Sem ela, os pontos não reagem.
  * - fitTo: pontos [lat, lon] que a vista enquadra. Quando a lista muda (outro objeto), o mapa
@@ -64,6 +66,8 @@ export type MapMarker = {
   size?: number;
   hollow?: boolean;
   showLabel?: boolean;
+  shortLabel?: string;
+  labelBelow?: boolean;
 };
 
 type CampusMapProps = {
@@ -189,11 +193,11 @@ export function CampusMap({
                   // Na metade direita da tela, o nome vai à esquerda do ponto, para caber.
                   const onRight = x > view.cx;
                   const label = {
-                    x: x + px(size + 4) * (onRight ? -1 : 1),
-                    y: y + px(4),
+                    x: marker.labelBelow ? x : x + px(size + 4) * (onRight ? -1 : 1),
+                    y: y + px(marker.labelBelow ? size + 15 : 4),
                     fontSize: px(14),
                     fontFamily: Fonts.bold,
-                    textAnchor: onRight ? 'end' : 'start',
+                    textAnchor: marker.labelBelow ? 'middle' : onRight ? 'end' : 'start',
                   } as const;
                   return (
                     <G
@@ -218,10 +222,10 @@ export function CampusMap({
                             stroke={colors.background}
                             strokeWidth={3}
                             vectorEffect="non-scaling-stroke">
-                            {marker.label}
+                            {marker.shortLabel ?? marker.label}
                           </SvgText>
                           <SvgText {...label} fill={colors.label}>
-                            {marker.label}
+                            {marker.shortLabel ?? marker.label}
                           </SvgText>
                         </>
                       )}

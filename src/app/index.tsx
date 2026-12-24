@@ -7,31 +7,35 @@ import { Art } from '@/components/art';
 import { DataStatus } from '@/components/data-status';
 import { MealTimeline } from '@/components/meal-timeline';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { PageList, type PageListItem } from '@/components/page-list';
+import { PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useCachedData, type CachedData } from '@/hooks/use-cached-data';
 import { fetchEvents, readCachedEvents } from '@/lib/agenda';
 import { fetchBusFrequencies, readCachedBusFrequencies } from '@/lib/buses';
-import { rangeLabel, upcoming } from '@/lib/calendar';
+import { longDay, rangeLabel, upcoming } from '@/lib/calendar';
+import { fetchWeekMenus, mealNames, nextMeal, openMeal, readCachedWeekMenus } from '@/lib/menus';
 import { activeNotices, fetchNotices, readCachedNotices, type Notice } from '@/lib/notices';
 import {
   fetchRestaurantHours,
   headline,
+  joinNames,
   mealSlots,
   nowInSaoPaulo,
   readCachedRestaurantHours,
   type RestaurantHours,
   type SaoPauloNow,
 } from '@/lib/restaurants-now';
+import { homeTools } from '@/lib/tools';
+import { mainDish } from '@/lib/tray';
 import { webClass } from '@/lib/web-class';
 
 // O Início responde "o que serve agora": os bandejões abertos, os ônibus, as próximas datas e os
-// avisos. Depois, as ferramentas que não estão na navegação. A lógica está em src/lib/
-// (restaurants-now.ts, calendar.ts, notices.ts, buses.ts).
+// avisos. Depois, as ferramentas do dia a dia (src/lib/tools.ts); o resto está no Guia. A lógica está
+// em src/lib/ (restaurants-now.ts, menus.ts, calendar.ts, notices.ts, buses.ts).
 
 const page: PageInfo = {
   description:
@@ -39,65 +43,6 @@ const page: PageInfo = {
 };
 
 export const generateMetadata = () => pageMetadata(page);
-
-// Atalhos para as ferramentas que não estão nas abas. Uma linha por ferramenta, em ordem de uso;
-// para acrescentar uma, acrescente uma linha.
-const shortcuts: PageListItem[] = [
-  {
-    key: 'rooms',
-    href: '/guide/rooms',
-    title: 'Salas e grade',
-    description: 'Salas livres agora, a sala de cada turma e um montador de grade.',
-  },
-  {
-    key: 'buses',
-    href: '/guide/buses',
-    title: 'Circulares',
-    description: 'Os ônibus que entram no campus, no mapa e ao vivo.',
-  },
-  {
-    key: 'disciplines',
-    href: '/guide/disciplines',
-    title: 'Disciplinas',
-    description: 'Créditos, ementa e avaliação, e o 1º semestre de cada curso.',
-  },
-  {
-    key: 'extension-groups',
-    href: '/guide/extension-groups',
-    title: 'Grupos de extensão e coletivos',
-    description: 'Todos os grupos da Poli, por área, com o site e as redes de cada um.',
-  },
-  {
-    key: 'first-steps',
-    href: '/guide/first-steps',
-    title: 'Manual do bixo',
-    description: 'Os primeiros passos de quem acabou de entrar na Poli.',
-  },
-  {
-    key: 'demands',
-    href: '/guide/demands',
-    title: 'Demandas',
-    description: 'Mande ao Grêmio uma proposta, uma demanda ou uma denúncia.',
-  },
-  {
-    key: 'problems',
-    href: '/guide/problems',
-    title: 'Mapa de problemas',
-    description: 'Os problemas do campus registrados no mapa.',
-  },
-  {
-    key: 'transparency',
-    href: '/guide/transparency',
-    title: 'Transparência',
-    description: 'As receitas e despesas do Grêmio, mês a mês.',
-  },
-  {
-    key: 'projects',
-    href: '/guide/projects',
-    title: 'Projetos com grupos e empresas',
-    description: 'O que o Grêmio faz com grupos e empresas, com prazo e andamento.',
-  },
-];
 
 export default function HomeScreen() {
   // Atualiza a cada minuto: o bandejão que fecha às 14h deixa de aparecer como aberto às 14h.
@@ -135,8 +80,15 @@ function Home({ now }: { now: SaoPauloNow }) {
       <Notices />
       <Restaurants state={restaurants} now={now} />
       <NextDates today={now.date} />
-      <Section title="O que dá para fazer aqui" split>
-        <PageList items={shortcuts} />
+      <Section
+        title="O que dá para fazer aqui"
+        split
+        aside={
+          <TextLink href="/guide" type="strong">
+            Ver tudo no Guia
+          </TextLink>
+        }>
+        <PageList items={homeTools} />
       </Section>
     </Screen>
   );
@@ -175,16 +127,19 @@ function NoticeItem({ notice }: { notice: Notice }) {
 
 function Restaurants({ state, now }: { state: CachedData<RestaurantHours[]>; now: SaoPauloNow }) {
   const restaurants = state.status === 'ready' ? state.data : [];
-  const serving = restaurants.some((restaurant) => mealSlots(restaurant, now).length > 0);
+  const slots = restaurants.flatMap((restaurant) => mealSlots(restaurant, now));
+  const serving = slots.length > 0;
+  const over = state.status === 'ready' && slots.every((slot) => slot.closes <= now.minutes);
 
   return (
     <Section title="Bandejões agora">
       <DataStatus
         state={state}
-        error="Não foi possível carregar os bandejões. Tente de novo mais tarde."
+        error="Não foi possível carregar os bandejões."
         offline="Sem conexão: mostrando os horários salvos neste aparelho."
       />
       {restaurants.length > 0 && <MealTimeline restaurants={restaurants} now={now} />}
+      {over && <NextMeal today={now.date} />}
       <View style={[styles.below, webClass('home-below')]}>
         <View style={styles.notes}>
           <Buses />
@@ -198,11 +153,32 @@ function Restaurants({ state, now }: { state: CachedData<RestaurantHours[]>; now
         {state.status === 'ready' && (
           <Art
             svg={serving ? line : cook}
-            style={serving ? [styles.queue, webClass('home-queue')] : styles.cook}
+            style={[serving ? styles.queue : styles.cook, webClass('figure')]}
           />
         )}
       </View>
     </Section>
+  );
+}
+
+// Quando não há mais nada para hoje: onde e quando é a próxima refeição.
+function NextMeal({ today }: { today: string }) {
+  const state = useCachedData(fetchWeekMenus, readCachedWeekMenus);
+  const next = state.status === 'ready' ? nextMeal(state.data.days, today) : undefined;
+  if (!next) return null;
+  const [first] = next.restaurants;
+  return (
+    <ThemedText type="lead">
+      Próximo {mealNames[next.meal].toLowerCase()}: {longDay(next.date, today)} (
+      {joinNames(next.restaurants.map((restaurant) => restaurant.name))}).{' '}
+      <TextLink
+        href={{
+          pathname: '/menu',
+          params: { day: next.date, meal: next.meal, restaurant: String(first.restaurantId) },
+        }}>
+        {mainDish(openMeal(first, next.meal)?.items ?? [])}
+      </TextLink>
+    </ThemedText>
   );
 }
 
@@ -255,10 +231,7 @@ function NextDates({ today }: { today: string }) {
           Abrir a agenda
         </TextLink>
       }>
-      <DataStatus
-        state={state}
-        error="Não foi possível carregar as datas. Tente de novo mais tarde."
-      />
+      <DataStatus state={state} error="Não foi possível carregar as datas." />
       {state.status === 'ready' && events.length === 0 && (
         <ThemedText>Nenhuma data cadastrada daqui para a frente.</ThemedText>
       )}
@@ -281,7 +254,8 @@ function NextDates({ today }: { today: string }) {
 const styles = StyleSheet.create({
   title: process.env.EXPO_OS === 'web' ? {} : { fontSize: 50, lineHeight: 50 },
   headline: {
-    minHeight: 56,
+    fontFamily: Fonts.semibold,
+    minHeight: 78,
   },
   notice: {
     gap: Spacing.one,

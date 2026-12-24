@@ -36,12 +36,7 @@ export default function TransparencyScreen() {
   const summary = state.status === 'ready' ? summarize(state.data) : null;
 
   return (
-    <Screen
-      title="Transparência"
-      back={{
-        href: { pathname: '/guide/[slug]', params: { slug: 'gremio' } },
-        label: 'O Grêmio',
-      }}>
+    <Screen title="Transparência" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section reading>
         <ThemedText type="lead">
@@ -54,7 +49,7 @@ export default function TransparencyScreen() {
         </ThemedText>
         <DataStatus
           state={state}
-          error="Não foi possível carregar as contas. Tente de novo mais tarde."
+          error="Não foi possível carregar as contas."
           offline="Sem conexão: mostrando as contas salvas neste aparelho."
         />
         {summary && summary.lines.length === 0 && (

@@ -166,10 +166,12 @@ test.describe('agenda: tela', () => {
     await page.setViewportSize({ width: 375, height: 900 });
     await openAgenda(page);
     await page.getByRole('tab', { name: 'Mês' }).click();
+    // Sem datas em dezembro de 2026: o mês abre na primeira de 2027. "Hoje" volta para dezembro, e o
+    // atalho leva de novo à data.
+    await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
+    await page.getByRole('button', { name: 'Hoje' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Dezembro de 2026' })).toBeVisible();
     await expect(page.getByText('Nenhuma data neste dia.')).toBeVisible();
-
-    // Sem datas em dezembro de 2026: o atalho leva à primeira data de 2027.
     await page.getByRole('button', { name: /^Próxima data: 2ª e última interação/ }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
     await expect(
@@ -200,7 +202,6 @@ test.describe('agenda: tela', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openAgenda(page);
     await page.getByRole('tab', { name: 'Mês' }).click();
-    await page.getByRole('button', { name: 'Próximo mês' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
     await page.screenshot({ path: 'screenshots/web/agenda-mes-1440.png', fullPage: true });
   });

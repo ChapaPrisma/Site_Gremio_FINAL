@@ -149,6 +149,9 @@ export type BuildingRooms = {
 
 // As salas de cada prédio num minuto, as livres primeiro e, entre elas, as que ficam livres por
 // mais tempo. Prédios em ordem alfabética.
+// "Salas" do USPolis que são aula à distância: não dá para usar nenhuma.
+const virtualRooms = ['Web', 'Remoto'];
+
 export function roomsByBuilding(
   rooms: Room[],
   occupations: Occupation[],
@@ -159,6 +162,7 @@ export function roomsByBuilding(
     byRoom.set(item.roomId, [...(byRoom.get(item.roomId) ?? []), item]);
   const buildings = new Map<string, BuildingRooms>();
   for (const room of rooms) {
+    if (virtualRooms.includes(room.name)) continue;
     const group = buildings.get(room.building) ?? { building: room.building, total: 0, rooms: [] };
     group.total++;
     group.rooms.push({ room, status: roomStatus(byRoom.get(room.id) ?? [], minute) });

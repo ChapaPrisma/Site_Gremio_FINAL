@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 
 export type CachedData<T> =
   | { status: 'loading' }
-  | { status: 'error' }
+  // retry: tenta buscar de novo.
+  | { status: 'error'; retry?: () => void }
   // offline: a busca falhou e o que aparece é a cópia guardada no aparelho.
   | { status: 'ready'; data: T; offline: boolean };
 
@@ -14,6 +15,7 @@ export function useCachedData<T>(
   readCached: () => Promise<T | null>,
 ): CachedData<T> {
   const [state, setState] = useState<CachedData<T>>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -29,14 +31,24 @@ export function useCachedData<T>(
       .catch(async () => {
         const cached = await readCached();
         if (!active) return;
-        setState(cached ? { status: 'ready', data: cached, offline: true } : { status: 'error' });
+        setState(
+          cached
+            ? { status: 'ready', data: cached, offline: true }
+            : {
+                status: 'error',
+                retry: () => {
+                  setState({ status: 'loading' });
+                  setAttempt((count) => count + 1);
+                },
+              },
+        );
       });
     return () => {
       active = false;
     };
     // As funções vêm de src/lib/ e não mudam entre renderizações.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
 
   return state;
 }

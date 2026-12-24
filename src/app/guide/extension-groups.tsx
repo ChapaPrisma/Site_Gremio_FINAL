@@ -75,49 +75,72 @@ export default function ExtensionGroupsScreen() {
     <Screen
       title="Grupos de extensão e coletivos"
       scrollRef={scroll}
-      back={{
-        href: { pathname: '/guide/[slug]', params: { slug: 'extensao' } },
-        label: 'Grupos de extensão',
-      }}>
+      back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      {groups.length > 0 && (
-        <Section tone="ice">
-          {/* Atalho visual da lista de baixo, que tem os mesmos grupos com nome e links: o leitor de
+      <Section tone="ice">
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar os grupos."
+          offline="Sem conexão: mostrando a lista salva neste aparelho."
+        />
+        {groups.length > 0 && (
+          <>
+            {/* Atalho visual da lista de baixo, que tem os mesmos grupos com nome e links: o leitor de
               tela e o teclado passam direto por ele. */}
-          <View aria-hidden style={styles.wall}>
-            {groups.map((group) => (
-              <Pressable
-                key={group.slug}
-                focusable={false}
-                tabIndex={-1}
-                onPress={() => goTo(group.slug)}
-                onHoverIn={() => setHovered(group.name)}
-                onHoverOut={() => setHovered(null)}
-                style={({ pressed }) => [
-                  styles.wallTile,
-                  webClass('wall-tile'),
-                  pressed && styles.pressed,
-                ]}>
-                <Art svg={group.tile} style={styles.wallArt} />
-              </Pressable>
-            ))}
-          </View>
-          <ThemedText type="heading" aria-hidden>
-            {hovered ?? 'Cada azulejo é um grupo. Toque num para ir até ele.'}
-          </ThemedText>
-        </Section>
-      )}
+            <View aria-hidden style={styles.wall}>
+              {groups.map((group) => (
+                <Pressable
+                  key={group.slug}
+                  focusable={false}
+                  tabIndex={-1}
+                  onPress={() => goTo(group.slug)}
+                  onHoverIn={() => setHovered(group.name)}
+                  onHoverOut={() => setHovered(null)}
+                  style={({ pressed }) => [
+                    styles.wallTile,
+                    webClass('wall-tile'),
+                    pressed && styles.pressed,
+                  ]}>
+                  <Art svg={group.tile} style={styles.wallArt} />
+                </Pressable>
+              ))}
+            </View>
+            <ThemedText type="heading" aria-hidden>
+              {hovered ?? 'Cada azulejo é um grupo. Toque num para ir até ele.'}
+            </ThemedText>
+          </>
+        )}
+      </Section>
+
+      <Knockout
+        tone="yellow"
+        title="Não sabe qual procurar?"
+        description="O site sorteia alguns grupos e você escolhe entre dois, até sobrar um para conhecer."
+        square
+        contenders={shown
+          .flatMap((item) => item.groups)
+          .map((group) => ({
+            ...group,
+            key: group.slug,
+            detail: group.summary,
+            art: group.tile,
+          }))}
+        renderWinner={(group) => (
+          <>
+            <ThemedText>{group.summary}</ThemedText>
+            <GroupLinks group={group} />
+          </>
+        )}
+      />
 
       <Section>
         <ThemedText type="lead" style={styles.intro}>
           Cada grupo tem o seu jeito de entrar: veja no site ou nas redes dele. Os links abrem fora
-          do site.
+          do site.{' '}
+          <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'extensao' } }}>
+            O que é extensão
+          </TextLink>
         </ThemedText>
-        <DataStatus
-          state={state}
-          error="Não foi possível carregar os grupos. Tente de novo mais tarde."
-          offline="Sem conexão: mostrando a lista salva neste aparelho."
-        />
         {areas.length > 0 && (
           <ChipGroup role="radiogroup" label="Área">
             <Chip role="radio" selected={area === null} onPress={() => setArea(null)}>
@@ -154,27 +177,6 @@ export default function ExtensionGroupsScreen() {
           ))}
         </View>
       </Section>
-
-      <Knockout
-        tone="yellow"
-        title="Não sabe qual procurar?"
-        description="O site sorteia alguns grupos e você escolhe entre dois, até sobrar um para conhecer."
-        square
-        contenders={shown
-          .flatMap((item) => item.groups)
-          .map((group) => ({
-            ...group,
-            key: group.slug,
-            detail: group.summary,
-            art: group.tile,
-          }))}
-        renderWinner={(group) => (
-          <>
-            <ThemedText>{group.summary}</ThemedText>
-            <GroupLinks group={group} />
-          </>
-        )}
-      />
 
       <Section title="Seu grupo não está aqui?" split>
         <ThemedText>
@@ -243,9 +245,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  // Onze por linha: os 33 grupos de hoje fecham três fileiras.
+  // Seis por linha no celular; na tela larga, onze (src/global.css): os 33 grupos de hoje fecham
+  // três fileiras.
   wallTile: {
-    width: `${100 / 11}%`,
+    width: `${100 / 6}%`,
     aspectRatio: 1,
   },
   wallArt: {
@@ -296,6 +299,8 @@ const styles = StyleSheet.create({
   links: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: Spacing.three,
+    columnGap: Spacing.four,
+    // Com a área de toque de cada link, 44 px entre uma linha e outra.
+    rowGap: 18,
   },
 });

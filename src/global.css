@@ -23,6 +23,10 @@ body {
 #root .tone-brand:focus-visible {
   outline-color: var(--c-accent);
 }
+/* Recebe o foco por código, depois de uma escolha feita em outro ponto da página */
+#root .focus-target:focus {
+  outline: none;
+}
 #root h1,
 #root h2,
 #root h3 {
@@ -46,7 +50,7 @@ body {
   background-color: var(--c-backgroundSelected);
 }
 #root .button:hover:not([aria-disabled='true']) {
-  background-color: var(--c-heading);
+  background-color: var(--c-heading) !important;
 }
 #root .button:hover:not([aria-disabled='true']) * {
   color: var(--c-background) !important;
@@ -65,9 +69,21 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(max(250px, (100% - 44px) / 2), 1fr));
 }
 
+/* Enquanto os dados não chegam, o resto da página espera fora da tela, em vez de saltar depois */
+#root .loading {
+  min-height: 100vh;
+}
+
 /* Desenhos */
 #root .art {
   display: block;
+}
+/* Pessoas soltas sobre o fundo: no escuro, um contorno claro separa o cabelo e a calça do azul */
+@media (prefers-color-scheme: dark) {
+  #root .figure {
+    filter: drop-shadow(1px 0 0 var(--c-textSecondary)) drop-shadow(-1px 0 0 var(--c-textSecondary))
+      drop-shadow(0 -1px 0 var(--c-textSecondary));
+  }
 }
 #root .art-svg,
 #root .art-svg > svg {
@@ -87,6 +103,7 @@ body {
 }
 #root .brand {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 12px;
   text-decoration: none;
@@ -101,7 +118,7 @@ body {
 }
 #root .nav-link {
   border-bottom: 3px solid transparent;
-  padding: 7px 0;
+  padding: 8px 0;
 }
 #root .nav-link:hover {
   border-color: var(--c-onBrand);
@@ -146,7 +163,9 @@ body {
   line-height: 0.94;
 }
 #root .hero-text {
-  max-width: 25em;
+  max-width: 21em;
+  font-size: clamp(21px, 2.2vw, 30px);
+  line-height: 1.22;
 }
 
 /* Faixas da página */
@@ -219,6 +238,9 @@ body {
   #root .nav-link:focus-visible {
     outline-offset: -4px;
   }
+  #root .topbar .nav-link-on:focus-visible {
+    outline-color: var(--c-brand);
+  }
   #root .cover > div:last-child {
     min-height: 132px;
     padding-bottom: 22px;
@@ -234,16 +256,13 @@ body {
     background-position: right -190px top -46px;
   }
   #root .cover-home > div:last-child {
-    min-height: 376px;
+    min-height: 452px;
     justify-content: flex-start;
     padding-top: 26px;
   }
   #root .cover-home .minerva {
     background-size: 430px;
-    background-position: right -150px top 128px;
-  }
-  #root .hero-text {
-    max-width: 9.6em;
+    background-position: right -150px top 206px;
   }
   #root .band {
     padding-top: 38px;
@@ -266,6 +285,9 @@ body {
     transition:
       background-color 0.15s ease-out,
       border-color 0.15s ease-out;
+  }
+  #root .wall-tile {
+    transition: transform 0.12s;
   }
 }
 
@@ -318,7 +340,8 @@ body {
     align-self: center;
     padding-right: 20px;
   }
-  #root .tl-dish {
+  #root .tl-dish,
+  #root .tl-slot-meal {
     display: none;
   }
   #root .tl-track {
@@ -330,6 +353,10 @@ body {
   #root .tl-minor,
   #root .tl-slot-text {
     display: none;
+  }
+  #root .tl-slot {
+    align-items: center;
+    padding: 0;
   }
   #root .home-below {
     margin-bottom: -44px;
@@ -348,7 +375,7 @@ body {
 #root .tray-juice {
   display: none;
 }
-@media (min-width: 761px) {
+@media (min-width: 881px) {
   #root .tray {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -420,11 +447,16 @@ body {
 /* Painel dos grupos de extensão: um azulejo por grupo */
 #root .wall-tile {
   cursor: pointer;
-  transition: transform 0.12s;
 }
 #root .wall-tile:hover {
   transform: scale(1.1);
   z-index: 1;
+}
+
+@media (min-width: 761px) {
+  #root .wall-tile {
+    width: calc(100% / 11);
+  }
 }
 
 /* Futebol de botão */
@@ -438,4 +470,5 @@ body {
 }
 #root .disc:focus-visible {
   outline-color: var(--c-accent);
+  box-shadow: 0 0 0 9px var(--c-brand);
 }

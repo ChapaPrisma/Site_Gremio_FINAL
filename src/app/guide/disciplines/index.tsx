@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Chip, ChipGroup } from '@/components/chip';
 import { DataStatus } from '@/components/data-status';
@@ -13,7 +13,7 @@ import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { MaxTextWidth } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { buildSearchIndex, searchDisciplines } from '@/lib/discipline-search';
 import {
@@ -55,6 +55,8 @@ export default function DisciplinesScreen() {
   const index = useMemo(() => buildSearchIndex(catalog?.disciplines ?? []), [catalog]);
   const results = useMemo(() => searchDisciplines(index, query, maxResults), [index, query]);
 
+  const searching = catalog !== null && query.trim() !== '';
+
   // A busca fica no endereço (?q=), para dar para compartilhar e voltar a ela.
   const changeQuery = (text: string) => {
     setQuery(text);
@@ -72,7 +74,7 @@ export default function DisciplinesScreen() {
   };
 
   return (
-    <Screen title="Disciplinas">
+    <Screen title="Disciplinas" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section tone="yellow" split aside={<Scene name="library" />}>
         <TextField
@@ -87,30 +89,26 @@ export default function DisciplinesScreen() {
           spellCheck={false}
           returnKeyType="search"
         />
-        <ThemedText>
-          Créditos, ementa, avaliação e bibliografia de cada disciplina, como estão no JupiterWeb.
-        </ThemedText>
+        {searching ? (
+          <View style={styles.results}>
+            <ThemedText type="bold" aria-live="polite">
+              {resultsLabel(results.length)}
+            </ThemedText>
+            <PageList items={results.map((result) => item(result.code))} />
+          </View>
+        ) : (
+          <ThemedText>
+            Créditos, ementa, avaliação e bibliografia de cada disciplina, como estão no JupiterWeb.
+          </ThemedText>
+        )}
         <DataStatus
           state={state}
-          error="Não foi possível carregar as disciplinas. Tente de novo mais tarde."
+          error="Não foi possível carregar as disciplinas."
           offline="Sem conexão: buscando na lista salva neste aparelho. As fichas que você ainda não abriu precisam de internet."
         />
       </Section>
 
-      {catalog && query.trim() !== '' && (
-        <Section title="Resultados" split>
-          {results.length > 0 ? (
-            <PageList items={results.map((result) => item(result.code))} />
-          ) : (
-            <ThemedText>
-              Nenhuma disciplina com esse código ou nome. Tente o código (está no JupiterWeb) ou só
-              uma palavra do nome.
-            </ThemedText>
-          )}
-        </Section>
-      )}
-
-      {catalog && query.trim() === '' && (
+      {catalog && !searching && (
         <Section title="1º semestre de cada curso">
           <ThemedText style={styles.intro}>
             Como está a grade de cada curso no JupiterWeb. Alguns cursos começam por um ciclo básico
@@ -147,6 +145,13 @@ export default function DisciplinesScreen() {
   );
 }
 
+function resultsLabel(count: number) {
+  if (count === 0)
+    return 'Nenhuma disciplina com esse código ou nome. Tente o código (está no JupiterWeb) ou só uma palavra do nome.';
+  if (count === maxResults) return `As ${maxResults} disciplinas mais próximas da busca`;
+  return count === 1 ? '1 disciplina encontrada' : `${count} disciplinas encontradas`;
+}
+
 // "MAT2453 · 6 créditos · optativa eletiva"
 function describe(
   code: string,
@@ -163,6 +168,9 @@ function describe(
 }
 
 const styles = StyleSheet.create({
+  results: {
+    gap: Spacing.three,
+  },
   intro: {
     maxWidth: MaxTextWidth,
   },

@@ -94,13 +94,10 @@ function DisciplineContent({ code }: { code: string }) {
   if (!discipline) {
     const notFound = state.status === 'ready';
     return (
-      <Screen title={notFound ? 'Disciplina não encontrada' : undefined} back={back}>
+      <Screen title={notFound ? 'Disciplina não encontrada' : code} back={back}>
         <PageHead title="Disciplinas" />
         <Section reading>
-          <DataStatus
-            state={state}
-            error="Não foi possível carregar esta disciplina. Tente de novo mais tarde."
-          />
+          <DataStatus state={state} error="Não foi possível carregar esta disciplina." />
           {notFound && (
             <ThemedText>
               {code} não está no catálogo da Poli que copiamos do JupiterWeb.{' '}

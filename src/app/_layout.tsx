@@ -1,10 +1,11 @@
-import { FontDisplay, useFonts } from 'expo-font';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import AppTabs from '@/components/app-tabs';
+import { fontFiles } from '@/constants/font-files';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -12,17 +13,9 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 // e troca quando a Archivo chega (o HTML já pede os arquivos).
 if (Platform.OS !== 'web') SplashScreen.preventAutoHideAsync();
 
-const font = (file: number) =>
-  Platform.OS === 'web' ? { uri: file, display: FontDisplay.SWAP } : file;
-
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const [loaded, error] = useFonts({
-    'Archivo-Regular': font(require('@/assets/fonts/Archivo-Regular.ttf')),
-    'Archivo-SemiBold': font(require('@/assets/fonts/Archivo-SemiBold.ttf')),
-    'Archivo-Bold': font(require('@/assets/fonts/Archivo-Bold.ttf')),
-    'Archivo-Heading': font(require('@/assets/fonts/Archivo-Heading.ttf')),
-  });
+  const [loaded, error] = useFonts(fontFiles);
   // Se a fonte falhar, o app abre com a do sistema.
   const ready = loaded || error !== null;
 

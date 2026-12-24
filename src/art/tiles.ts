@@ -83,9 +83,9 @@ const trackTiles: TileSpec[] = [
   },
   {
     shape: 'corners',
-    background: tileColors.white,
-    main: tileColors.blue,
-    accent: tileColors.brick,
+    background: tileColors.navy,
+    main: tileColors.sky,
+    accent: tileColors.yellow,
   },
 ];
 
@@ -123,5 +123,7 @@ const hash = (text: string) =>
 export function groupTile(name: string, areaIndex: number, indexInArea: number): string {
   const [background, main, accent] = areaColors[Math.max(0, areaIndex) % areaColors.length];
   const shape = groupShapes[(indexInArea + areaIndex * 2) % groupShapes.length];
-  return tile({ shape, turn: hash(name) % 4, background, main, accent });
+  // Meio azulejo branco sumiria no fundo da página: nesse desenho, as cores trocam de lugar.
+  const colors = shape === 'half' && main === tileColors.white ? [accent, main] : [main, accent];
+  return tile({ shape, turn: hash(name) % 4, background, main: colors[0], accent: colors[1] });
 }

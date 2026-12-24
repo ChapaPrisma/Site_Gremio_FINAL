@@ -62,8 +62,9 @@ export default function AgendaScreen() {
   const today = todayInSaoPaulo();
   const [view, setView] = useState<ViewMode>('list');
   const [track, setTrack] = useState<string | null>(null);
-  const [month, setMonth] = useState(today.slice(0, 7));
-  const [selected, setSelected] = useState(today);
+  // Sem escolha, o mês abre na próxima data, e não num mês vazio de férias.
+  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  const [chosenMonth, setChosenMonth] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [exported, setExported] = useState<number | null>(null);
 
@@ -73,11 +74,12 @@ export default function AgendaScreen() {
   const sources = [...new Map(all.map((event) => [event.sourceName, event.sourceUrl]))];
   const year = yearToShow(all, today);
   const coming = upcoming(events, today);
+  const nextDay = coming[0] && (coming[0].startsOn > today ? coming[0].startsOn : today);
+  const selected = chosenDay ?? nextDay ?? today;
+  const month = chosenMonth ?? selected.slice(0, 7);
+  const pickedEvent = events.find((event) => event.id === picked);
   // A data em destaque: a escolhida no painel ou a próxima importante.
-  const featured =
-    events.find((event) => event.id === picked) ??
-    coming.find((event) => event.important) ??
-    coming[0];
+  const featured = pickedEvent ?? coming.find((event) => event.important) ?? coming[0];
 
   function chooseTrack(name: string | null) {
     setTrack(name);
@@ -87,14 +89,14 @@ export default function AgendaScreen() {
   }
 
   function selectDay(date: string) {
-    setSelected(date);
-    setMonth(date.slice(0, 7));
+    setChosenDay(date);
+    setChosenMonth(date.slice(0, 7));
   }
 
   function changeMonth(count: number) {
     const next = addMonths(month, count);
-    setMonth(next);
-    if (selected.slice(0, 7) !== next) setSelected(`${next}-01`);
+    setChosenMonth(next);
+    if (selected.slice(0, 7) !== next) setChosenDay(`${next}-01`);
   }
 
   function exportIcs() {
@@ -109,7 +111,7 @@ export default function AgendaScreen() {
         <Section>
           <DataStatus
             state={state}
-            error="Não foi possível carregar a agenda. Tente de novo mais tarde."
+            error="Não foi possível carregar a agenda."
             offline="Sem conexão: mostrando a agenda salva neste aparelho."
           />
         </Section>
@@ -142,9 +144,18 @@ export default function AgendaScreen() {
               selected={featured}
               onSelect={(event) => setPicked(event.id)}
             />
-            <ThemedText type="small" themeColor="textSecondary">
-              Toque num azulejo para ver, lá em cima, que data é e quanto falta.
-            </ThemedText>
+            {/* A resposta fica perto do toque: no celular, o destaque lá de cima já saiu da tela. */}
+            {pickedEvent ? (
+              <View style={styles.picked}>
+                <Art svg={trackTile(tracks.indexOf(pickedEvent.track))} style={styles.pickedTile} />
+                <ThemedText style={styles.pickedText}>
+                  <ThemedText type="bold">{pickedEvent.title}</ThemedText>
+                  {`, ${rangeLabel(pickedEvent)}. ${countdown(pickedEvent, today)}.`}
+                </ThemedText>
+              </View>
+            ) : (
+              <ThemedText>Toque num azulejo para ver que data é e quanto falta.</ThemedText>
+            )}
           </Section>
 
           <Section>
@@ -444,8 +455,20 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: Spacing.three,
   },
+  picked: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  pickedTile: {
+    width: 44,
+    height: 44,
+  },
+  pickedText: {
+    flex: 1,
+  },
   eventDate: {
-    flexBasis: 210,
+    flexBasis: 260,
   },
   eventWhat: {
     flexGrow: 1,

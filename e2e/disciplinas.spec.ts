@@ -27,7 +27,7 @@ test('disciplinas: busca com apelido, a busca fica no endereço e leva à ficha'
   await page.goto('guide/disciplines');
   await expect(page.getByRole('radio', { name: 'Engenharia Civil' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Código ou nome da disciplina' }).fill('calc 2');
-  await expect(page.getByRole('heading', { level: 2, name: 'Resultados' })).toBeVisible();
+  await expect(page.getByText(/disciplinas? (mais próximas|encontradas?)/)).toBeVisible();
   const first = page.getByRole('listitem').first();
   await expect(first).toContainText('Cálculo Diferencial e Integral II');
   await expect(first).toContainText('MAT2454');

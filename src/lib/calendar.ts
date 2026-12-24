@@ -78,6 +78,23 @@ export function yearToShow(events: CalendarEvent[], today: string): number {
 }
 
 // Mês como AAAA-MM.
+// "Hoje", "Amanhã" ou o dia da semana.
+export function shortDay(date: string, today: string) {
+  const days = daysBetween(today, date);
+  if (days === 0) return 'Hoje';
+  if (days === 1) return 'Amanhã';
+  const name = weekdays[weekdayOf(date)];
+  return name[0].toUpperCase() + name.slice(1);
+}
+
+// "hoje", "amanhã" ou "segunda, 28/12", no meio de uma frase.
+export function longDay(date: string, today: string) {
+  const day = shortDay(date, today).toLowerCase();
+  return daysBetween(today, date) < 2
+    ? day
+    : `${day}, ${Number(date.slice(8))}/${date.slice(5, 7)}`;
+}
+
 export function addMonths(month: string, count: number): string {
   const [year, monthNumber] = month.split('-').map(Number);
   return toIso(new Date(Date.UTC(year, monthNumber - 1 + count, 1, 12))).slice(0, 7);

@@ -136,7 +136,7 @@ export default function RoomsScreen() {
       <Section tone="yellow">
         <DataStatus
           state={state}
-          error="Não foi possível carregar as salas. Tente de novo mais tarde."
+          error="Não foi possível carregar as salas."
           offline="Sem conexão: mostrando os dados salvos neste aparelho."
         />
         <ThemedText type="lead" style={styles.intro}>

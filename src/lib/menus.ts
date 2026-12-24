@@ -126,3 +126,24 @@ export async function readCachedWeekMenus(): Promise<WeekMenus | null> {
     return null;
   }
 }
+
+export const mealNames: Record<Meal, string> = { lunch: 'Almoço', dinner: 'Jantar' };
+
+// O cardápio da refeição, se o bandejão abre e a USP publicou os pratos.
+export const openMeal = (restaurant: RestaurantDay, meal: Meal): MealMenu | undefined =>
+  restaurant.meals.find((item) => item.meal === meal && !item.isClosed && item.items.length > 0);
+
+export type NextMeal = { date: string; meal: Meal; restaurants: RestaurantDay[] };
+
+// A primeira refeição servida depois de um dia, com os bandejões que a servem. Serve para apontar um
+// caminho quando ninguém abre: férias, feriado, fim de semana.
+export function nextMeal(days: MenuDay[], after: string): NextMeal | undefined {
+  for (const { date, restaurants } of days) {
+    if (date <= after) continue;
+    for (const meal of mealOrder) {
+      const serving = restaurants.filter((restaurant) => openMeal(restaurant, meal));
+      if (serving.length > 0) return { date, meal, restaurants: serving };
+    }
+  }
+  return undefined;
+}

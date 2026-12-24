@@ -12,7 +12,7 @@ import {
   type RestaurantHours,
   type SaoPauloNow,
 } from '@/lib/restaurants-now';
-import { trayOf } from '@/lib/tray';
+import { mainDish } from '@/lib/tray';
 import { webClass } from '@/lib/web-class';
 
 import { ThemedText } from './themed-text';
@@ -143,12 +143,20 @@ function Slot({
     webClass('tl-slot'),
   ];
   const text = (
-    <ThemedText
-      numberOfLines={2}
-      themeColor={open ? 'onSelected' : 'text'}
-      style={[styles.slotText, webClass('tl-slot-text')]}>
-      {dish ?? 'Café'}
-    </ThemedText>
+    <>
+      <ThemedText
+        type="smallBold"
+        themeColor={open ? 'onSelected' : 'text'}
+        style={[styles.meal, webClass('tl-slot-meal')]}>
+        {slot.meal === 'breakfast' ? 'Café' : mealNames[slot.meal]}
+      </ThemedText>
+      <ThemedText
+        numberOfLines={2}
+        themeColor={open ? 'onSelected' : 'text'}
+        style={[styles.slotText, webClass('tl-slot-text')]}>
+        {dish ?? 'Café'}
+      </ThemedText>
+    </>
   );
   if (slot.meal === 'breakfast') {
     return (
@@ -169,8 +177,6 @@ function Slot({
     </Link>
   );
 }
-
-const mainDish = (items: string[]) => trayOf(items)?.main ?? items.join(' · ');
 
 const styles = StyleSheet.create({
   root: {
@@ -230,7 +236,13 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingHorizontal: 12,
+    paddingHorizontal: process.env.EXPO_OS === 'web' ? 12 : 0,
+  },
+  // Na faixa estreita do celular cabe só o nome da refeição.
+  meal: {
+    fontSize: 13,
+    lineHeight: 16,
+    textAlign: 'center',
   },
   // No app, o prato já está escrito em cima da faixa.
   slotText: {

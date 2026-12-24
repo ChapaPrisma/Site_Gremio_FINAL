@@ -56,6 +56,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: 17,
     lineHeight: 26,
+    // Área de toque de 44 px sem mudar o ritmo das linhas.
+    paddingVertical: 9,
+    marginVertical: -9,
     alignSelf: 'flex-start',
   },
   large: {
@@ -63,6 +66,8 @@ const styles = StyleSheet.create({
     fontSize: 23,
     lineHeight: 27,
     letterSpacing: -0.4,
+    paddingVertical: 9,
+    marginVertical: -9,
     alignSelf: 'flex-start',
   },
 });

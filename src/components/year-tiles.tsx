@@ -28,10 +28,10 @@ type Props = {
 export function YearTiles(props: Props) {
   const { width } = useWindowDimensions();
   const marks = useMemo(() => marksByDay(props.events), [props.events]);
-  return width < 760 ? (
+  return width < 900 ? (
     <View aria-hidden style={styles.calendars}>
       {months.map((month) => (
-        <MonthTiles key={month} {...props} month={month} marks={marks} />
+        <MonthTiles key={month} {...props} month={month} marks={marks} narrow={width < 600} />
       ))}
     </View>
   ) : (
@@ -91,7 +91,8 @@ function MonthTiles({
   selected,
   onSelect,
   marks,
-}: Props & { month: number; marks: Marks }) {
+  narrow,
+}: Props & { month: number; marks: Marks; narrow: boolean }) {
   const grid = useRef<ComponentRef<typeof View>>(null);
   // Quantos quadrados vazios antes do dia 1º.
   const offset = weekdayOf(dateOf(year, month, 1));
@@ -110,7 +111,7 @@ function MonthTiles({
   }
 
   return (
-    <View style={styles.calendar}>
+    <View style={[styles.calendar, { width: narrow ? '30%' : '22%' }]}>
       <ThemedText type="smallBold">{monthName(year, month)}</ThemedText>
       <View
         ref={grid}
@@ -218,7 +219,6 @@ const styles = StyleSheet.create({
     rowGap: 16,
   },
   calendar: {
-    width: '30%',
     gap: 4,
   },
   calendarGrid: {

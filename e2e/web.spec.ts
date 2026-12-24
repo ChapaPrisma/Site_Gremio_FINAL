@@ -49,13 +49,12 @@ const pages = [
     h1: 'Disciplinas',
     title: 'Disciplinas · Grêmio Politécnico',
   },
-  // Ficha de uma disciplina: o conteúdo chega do banco depois de abrir.
+  // Ficha de uma disciplina: o conteúdo chega do banco depois de abrir; até lá, o h1 é o código.
   {
     path: 'guide/disciplines/0313101',
     name: 'disciplina-0313101',
     h1: 'Introdução à Engenharia Civil',
     title: 'Introdução à Engenharia Civil · Grêmio Politécnico',
-    h1InStaticHtml: false,
   },
   {
     path: 'guide/rooms',
@@ -118,13 +117,12 @@ const pages = [
     title: 'Futebol de botão · Grêmio Politécnico',
   },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
-  // título e descrição, e nenhum h1.
+  // título e descrição, e "Guia" no h1.
   {
     path: 'guide/bandejoes',
     name: 'guia-bandejoes',
     h1: 'Bandejões',
     title: 'Bandejões · Grêmio Politécnico',
-    h1InStaticHtml: false,
   },
 ];
 
@@ -277,11 +275,47 @@ test('guia: do primeiro nível até uma página, com links e volta', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('guia: lista todas as ferramentas, e cada uma volta para ele', async ({ page }) => {
+  await page.goto('guide');
+  for (const path of [
+    'rooms',
+    'buses',
+    'disciplines',
+    'extension-groups',
+    'buildings',
+    'first-steps',
+    'demands',
+    'problems',
+    'transparency',
+    'projects',
+    'about',
+    'button-football',
+  ]) {
+    await page.goto('guide');
+    await page.getByRole('main').locator(`a[href$="/guide/${path}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/guide/${path}$`));
+    await page.getByRole('link', { name: '← Guia' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Guia', exact: true })).toBeVisible();
+  }
+});
+
+test('sem internet e sem cópia, dá para tentar de novo', async ({ page, context }) => {
+  // O Supabase desiste depois de 3 novas tentativas (1, 2 e 4 s).
+  await context.route('**/rest/v1/**', (route) => route.abort());
+  await page.goto('menu');
+  const retry = page.getByRole('button', { name: 'Tentar de novo' });
+  await expect(retry).toBeVisible({ timeout: 15_000 });
+  await context.unroute('**/rest/v1/**');
+  await retry.click();
+  await expect(page.getByRole('heading', { name: 'Central', exact: true })).toBeVisible();
+});
+
 test('guia: página que não existe avisa e leva ao guia', async ({ page }) => {
   await page.goto('guide/pagina-que-nao-existe');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
   ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver o guia' })).toBeVisible();
 });
 
 test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {
@@ -292,7 +326,7 @@ test('navegação pelo cabeçalho troca a página e o título da aba', async ({ 
   await expect(page.getByRole('heading', { level: 1, name: 'Guia' })).toBeVisible();
   await expect(page).toHaveTitle('Guia · Grêmio Politécnico');
 
-  // Funcionalidades e Sobre saíram do cabeçalho e ficam no fim do guia.
+  // Sobre saiu do cabeçalho e fica no fim do guia; Funcionalidades, dentro dele.
   await page.getByRole('link', { name: 'Sobre', exact: true }).click();
   await expect(page).toHaveURL(/\/guide\/about$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();

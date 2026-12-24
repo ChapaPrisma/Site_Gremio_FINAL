@@ -40,7 +40,7 @@ export default function FujasScreen() {
 
         {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
         {state.status === 'error' && (
-          <ThemedText>Não foi possível carregar as matérias. Tente de novo mais tarde.</ThemedText>
+          <ThemedText>Não foi possível carregar as matérias.</ThemedText>
         )}
         {state.status === 'ready' && state.offline && (
           <ThemedText themeColor="textSecondary">
