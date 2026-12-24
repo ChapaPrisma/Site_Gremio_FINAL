@@ -47,6 +47,12 @@ const pages = [
     title: 'Sobre · Grêmio Politécnico',
   },
   {
+    path: 'guide/credits',
+    name: 'creditos',
+    h1: 'Créditos',
+    title: 'Créditos · Grêmio Politécnico',
+  },
+  {
     path: 'guide',
     name: 'aluno',
     h1: 'Área do aluno',

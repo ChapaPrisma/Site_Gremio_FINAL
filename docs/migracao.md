@@ -28,7 +28,7 @@ Situação: **feito** (já existe no site novo), **na fila** (com ordem) ou **de
 | `aluno/salas/` + automação `salas` | Salas livres por prédio, onde é a aula, grade com salas (USPolis) | Situação das salas | **5.** Depende da diretoria (USPolis confiável) |
 | `aluno/jornal/` | Jornal O Politécnico | Página de conteúdo | **Feito** (#28), numa migração ainda não aplicada |
 | `aluno/meu-amor/` | Recepção, festas, viagens, esportes, cultura e mural de memórias | Páginas de conteúdo; o mural depois do login | **Feito** (#28): textos em Festas, esportes e cultura, numa migração ainda não aplicada. Mural depois do login |
-| `index.html`, `projetos/` (apoio, cultura, social), `parcerias/`, `representacao/`, `servicos/`, `colaboradores/` | Páginas institucionais do Grêmio | Páginas de conteúdo e Conexão com empresas | **Feito** (#28): O Grêmio (projetos, serviços, representação, jornal), Conexão com empresas e Contato, numa migração ainda não aplicada. `colaboradores/` não migrou (nomes de pessoas) |
+| `index.html`, `projetos/` (apoio, cultura, social), `parcerias/`, `representacao/`, `servicos/`, `colaboradores/` | Páginas institucionais do Grêmio | Páginas de conteúdo e Conexão com empresas | **Feito** (#28): O Grêmio (projetos, serviços, representação, jornal), Conexão com empresas e Contato, numa migração ainda não aplicada. `colaboradores/` virou a tela Créditos (#46) |
 | `aluno/demandas/disciplinas/` + automações `jupiter`, `turmas`, `ementas-analise` | Onde cada disciplina é dada e o que mais se reclama delas | Mapa das disciplinas (novo no escopo) | Depois do login (para comentar); a parte de leitura pode vir antes |
 | `aluno/demandas/` (mapa de problemas) | Demandas e problemas do campus no mapa, com apoios | Mapa de problemas | Depois do login |
 | `transparencia/` + `contas.sql` | Receitas, despesas, saldo e dívida | Transparência de contas | Depois do login (quem lança é a diretoria) |
@@ -55,6 +55,6 @@ Funcionalidade que depende de alguém escrever (aluno ou entidade) chega agora c
 | Registrar problema, reclamar de disciplina, mural de memórias, rede de ex-alunos, portal interno | Contas | Depois do login |
 | Página inicial: o que o Grêmio faz, compromissos, parcerias, jogo do mascote (`index.html`) | Início e O Grêmio | Feito: números e compromissos em `src/lib/union.ts`, com `[A CONFERIR]`; sem os textos de campanha |
 | Atlética, vagas, loja "em breve", ex-alunos | Áreas por público ([decisão 0013](decisoes/0013-areas-por-publico.md)) | Feito na parte de leitura |
-| Colaboradores, edição de relançamento do jornal, dívida na Transparência | — | Perguntar ao usuário (campanha ou dados pessoais) |
+| Edição de relançamento do jornal, dívida na Transparência | — | Perguntar ao usuário (campanha ou dados pessoais) |
 
 O app antigo planejado (`ferramentas/app-sbb-poli/`, PWA e depois Capacitor) não migra: o site novo já é o app ([decisão 0005](decisoes/0005-site-vira-app.md)). As ideias de notificação e de uso sem internet de lá entram nas funcionalidades acima.
