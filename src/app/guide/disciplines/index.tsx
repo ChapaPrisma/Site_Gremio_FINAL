@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Chip, ChipGroup } from '@/components/chip';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { PageList, type PageListItem } from '@/components/page-list';
@@ -12,7 +13,7 @@ import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { MaxTextWidth, Spacing } from '@/constants/theme';
+import { MaxTextWidth } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { buildSearchIndex, searchDisciplines } from '@/lib/discipline-search';
 import {
@@ -45,6 +46,8 @@ export default function DisciplinesScreen() {
   const state = useCachedData(fetchDisciplineCatalog, readCachedDisciplineCatalog);
 
   const catalog = state.status === 'ready' ? state.data : null;
+  const [courseId, setCourseId] = useState<string | null>(null);
+  const course = catalog?.courses.find((item) => item.id === courseId) ?? catalog?.courses[0];
   const byCode = useMemo(
     () => new Map(catalog?.disciplines.map((item) => [item.code, item]) ?? []),
     [catalog],
@@ -113,14 +116,23 @@ export default function DisciplinesScreen() {
             Como está a grade de cada curso no JupiterWeb. Alguns cursos começam por um ciclo básico
             comum.
           </ThemedText>
-          <View style={styles.courses}>
-            {catalog.courses.map((course) => (
-              // O espaço invisível deixa "Materiais/Metalúrgica/Nuclear" quebrar nas barras.
-              <RuledRow key={course.id} title={course.name.replaceAll('/', '/\u200b')} level={3}>
-                <PageList items={course.firstSemester.map(({ code, kind }) => item(code, kind))} />
-              </RuledRow>
+          <ChipGroup role="radiogroup" label="Curso">
+            {catalog.courses.map((item) => (
+              <Chip
+                key={item.id}
+                role="radio"
+                selected={item === course}
+                onPress={() => setCourseId(item.id)}>
+                {/* O espaço invisível deixa "Materiais/Metalúrgica/Nuclear" quebrar nas barras. */}
+                {item.name.replaceAll('/', '/\u200b')}
+              </Chip>
             ))}
-          </View>
+          </ChipGroup>
+          {course && (
+            <RuledRow title={course.name.replaceAll('/', '/\u200b')} level={3}>
+              <PageList items={course.firstSemester.map(({ code, kind }) => item(code, kind))} />
+            </RuledRow>
+          )}
         </Section>
       )}
 
@@ -153,8 +165,5 @@ function describe(
 const styles = StyleSheet.create({
   intro: {
     maxWidth: MaxTextWidth,
-  },
-  courses: {
-    marginTop: Spacing.two,
   },
 });

@@ -11,7 +11,10 @@ test('disciplinas: antes de buscar, o 1º semestre de cada curso', async ({ page
   await expect(
     page.getByRole('heading', { level: 2, name: '1º semestre de cada curso' }),
   ).toBeVisible();
+  // Um curso por vez, escolhido na lista.
+  await page.getByRole('radio', { name: 'Engenharia Civil' }).click();
   await expect(page.getByRole('heading', { level: 3, name: 'Engenharia Civil' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(1);
   await expect(
     page.getByRole('link', { name: 'Introdução à Engenharia Civil', exact: true }),
   ).toBeVisible();
@@ -22,7 +25,7 @@ test('disciplinas: busca com apelido, a busca fica no endereço e leva à ficha'
   page,
 }) => {
   await page.goto('guide/disciplines');
-  await expect(page.getByRole('heading', { level: 3, name: 'Engenharia Civil' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Engenharia Civil' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Código ou nome da disciplina' }).fill('calc 2');
   await expect(page.getByRole('heading', { level: 2, name: 'Resultados' })).toBeVisible();
   const first = page.getByRole('listitem').first();
@@ -105,7 +108,7 @@ test('disciplinas: sem internet, a busca e a ficha já aberta usam a cópia', as
   await page.goto('guide/disciplines/0313101');
   await expect(page.getByRole('heading', { level: 2, name: 'Do que trata' })).toBeVisible();
   await page.goto('guide/disciplines');
-  await expect(page.getByRole('heading', { level: 3, name: 'Engenharia Civil' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Engenharia Civil' })).toBeVisible();
 
   // Corta só o acesso ao banco: o site carrega, o Supabase não responde.
   await context.route('**/rest/v1/**', (route) => route.abort());
@@ -128,7 +131,7 @@ test('disciplinas: sem internet, a ficha nunca aberta usa o catálogo salvo pela
   context,
 }) => {
   await page.goto('guide/disciplines');
-  await expect(page.getByRole('heading', { level: 3, name: 'Engenharia Civil' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Engenharia Civil' })).toBeVisible();
 
   await context.route('**/rest/v1/**', (route) => route.abort());
   await page.goto('guide/disciplines/MAT2453');
