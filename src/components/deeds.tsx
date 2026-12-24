@@ -2,8 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { scenes, type SceneName } from '@/art/scenes';
 import { Fonts, Spacing } from '@/constants/theme';
-import { useScrollMotion } from '@/lib/scroll-motion';
-import type { MotionSetup } from '@/lib/scroll-motion.web';
+import { useCountUp } from '@/lib/count-up';
 import { deeds, type Deed } from '@/lib/union';
 import { webClass } from '@/lib/web-class';
 
@@ -23,36 +22,8 @@ const panels: { deed: Deed; scene: SceneName; wide: boolean }[] = [
 
 const formatted = (value: number) => value.toLocaleString('pt-BR');
 
-const setup: MotionSetup = ({ gsap, root, scroller, below }) => {
-  for (const panel of root.querySelectorAll<HTMLElement>('.deed')) {
-    if (!below(panel)) continue;
-    const number = panel.querySelector<HTMLElement>('.deed-value');
-    const art = panel.querySelector('.deed-art');
-    if (!number || !art) continue;
-    const text = number.textContent ?? '';
-    const end = Number(text.replace(/\D/g, ''));
-    const counter = { value: 0 };
-    gsap
-      .timeline({ scrollTrigger: { trigger: panel, scroller, start: 'top 78%', once: true } })
-      .from(art, { yPercent: 45, duration: 0.8, ease: 'back.out(1.3)' })
-      .to(
-        counter,
-        {
-          value: end,
-          duration: 1.1,
-          ease: 'power2.out',
-          onUpdate: () => {
-            number.textContent =
-              formatted(Math.round(counter.value)) + (text.includes('+') ? '+' : '');
-          },
-        },
-        0,
-      );
-  }
-};
-
 export function Deeds() {
-  const ref = useScrollMotion(setup);
+  const ref = useCountUp('.deed-value');
   return (
     <View ref={ref} role="list" style={[styles.grid, webClass('deeds')]}>
       {panels.map(({ deed, scene, wide }) => (

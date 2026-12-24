@@ -39,6 +39,28 @@ test('início: o letreiro pausa e continua', async ({ page }) => {
   await expect(sign.getByRole('button', { name: 'Continuar o letreiro' })).toBeVisible();
 });
 
+test('rolagem do Início: as peças chegam ao lugar, o número conta até o fim e nada fica em 3D', async ({
+  page,
+}) => {
+  await page.goto('');
+  const value = page.locator('.deed-value').first();
+  const final = await value.textContent();
+  const picket = page.locator('.picket').first();
+  const shift = () => picket.evaluate((element) => getComputedStyle(element).translate);
+  expect(await shift()).not.toBe('0px');
+  await page.locator('.pickets').evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect.poll(shift).toMatch(/^(none|0px)/);
+  await value.scrollIntoViewIfNeeded();
+  await expect(value).toHaveText(final!);
+  // Peça parada em 3D ganha uma camada só dela na placa de vídeo, e a rolagem engasga.
+  const flat = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('#root .screen *')).every(
+      (element) => getComputedStyle(element).transformStyle === 'flat',
+    ),
+  );
+  expect(flat).toBe(true);
+});
+
 test('com menos movimento pedido no aparelho, nada se mexe e nada some', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('');

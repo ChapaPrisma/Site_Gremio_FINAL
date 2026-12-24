@@ -1,7 +1,7 @@
 # 0014. Movimento: CSS nas cenas e GSAP na rolagem, só na web
 
 - **Data:** 2026-12-24
-- **Situação:** Em vigor
+- **Situação:** Substituída em parte pela [0015](0015-rolagem-em-css.md): a rolagem passou para CSS. As cenas em CSS continuam.
 - **Decidido por:** o site ter animação e usar as skills já instaladas, humano. GSAP só na web, e o que se mexe, escolha do Claude.
 
 ## Contexto

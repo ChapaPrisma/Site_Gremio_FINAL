@@ -154,7 +154,7 @@ Canto reto em botão, campo, chip e moldura. Redondo só no que é redondo de ve
 - **Do** conferir claro e escuro em 375, 1024 e 1440 px.
 - **Do** responder perto do toque: o que muda longe leva a tela e o foco até lá (`scrollToView`, `focusView`).
 - **Do** apontar um caminho no estado vazio: a próxima refeição, a próxima data. Nada de botão desligado sem saída: Demandas, sem e-mail, copia a mensagem.
-- **Do** animar a cena pela ação dela (o cozinheiro serve, o ônibus anda) e a rolagem só no que ainda não apareceu ([decisão 0014](docs/decisoes/0014-movimento-com-gsap.md)). Na tela de toque, que não tem mouse, cada cena se mexe uma vez ao chegar ao meio da tela, uma por vez (`useTouchLife`). Quem pede menos movimento vê tudo parado.
+- **Do** animar a cena pela ação dela (o cozinheiro serve, o ônibus anda) e a rolagem em CSS, com a peça indo e voltando junto com a página ([decisão 0015](docs/decisoes/0015-rolagem-em-css.md)). Na tela de toque, que não tem mouse, cada cena se mexe uma vez ao chegar ao meio da tela, uma por vez (`useTouchLife`). Quem pede menos movimento vê tudo parado.
 
 ### Don't:
 

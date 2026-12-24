@@ -17,8 +17,6 @@ import {
   type SaoPauloNow,
 } from '@/lib/restaurants-now';
 import { skyAt } from '@/lib/campus-scene/sky';
-import { useScrollMotion } from '@/lib/scroll-motion';
-import type { MotionSetup } from '@/lib/scroll-motion.web';
 import { mainDish } from '@/lib/tray';
 import { webClass } from '@/lib/web-class';
 
@@ -31,28 +29,6 @@ import { Toned } from './toned';
 
 // O Prédio: a área do aluno em corte. Cada cômodo é uma ferramenta, com o que ela diz agora na placa.
 // O controle da hora muda o céu e mostra quais bandejões estarão abertos. As cenas são de src/art/.
-
-const setup: MotionSetup = ({ gsap, root, scroller }) => {
-  const bus = root.querySelector('.street-bus');
-  const street = root.querySelector('.street');
-  if (!bus || !street) return;
-  gsap.fromTo(
-    bus,
-    { x: 0 },
-    {
-      x: () => Math.max(0, street.clientWidth - bus.clientWidth - 40) * 0.55,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: street,
-        scroller,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 0.8,
-        invalidateOnRefresh: true,
-      },
-    },
-  );
-};
 
 // Quem fica até tarde: a oficina dos grupos e a quadra.
 const lateRooms = new Set<SceneName>(['workshop', 'sports']);
@@ -68,7 +44,6 @@ export function Building({
   // null: acompanha o relógio.
   const [chosen, setChosen] = useState<number | null>(null);
   const buses = useCachedData(fetchBusFrequencies, readCachedBusFrequencies);
-  const ref = useScrollMotion(setup);
 
   const at = now && { ...now, minutes: chosen ?? now.minutes };
   const next =
@@ -79,7 +54,6 @@ export function Building({
 
   return (
     <View
-      ref={ref}
       style={[
         styles.sky,
         { backgroundColor: SceneColors.skyDay },

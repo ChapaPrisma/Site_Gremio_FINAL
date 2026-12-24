@@ -25,7 +25,8 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 | [0011](0011-identidade-minerva.md) | A Minerva rege o site; azulejos, personagens e jogos entram onde têm uso | 2026-12-24 | Em vigor |
 | [0012](0012-campus-em-3d.md) | Three.js só na página do campus em 3D | 2026-12-24 | Em vigor |
 | [0013](0013-areas-por-publico.md) | O site por público: Início do Grêmio, área do aluno e área do Grêmio | 2026-12-24 | Em vigor |
-| [0014](0014-movimento-com-gsap.md) | Movimento: CSS nas cenas e GSAP na rolagem, só na web | 2026-12-24 | Em vigor |
+| [0014](0014-movimento-com-gsap.md) | Movimento: CSS nas cenas e GSAP na rolagem, só na web | 2026-12-24 | Substituída em parte pela 0015 (a rolagem) |
+| [0015](0015-rolagem-em-css.md) | Rolagem animada em CSS puro, sem GSAP nem rolagem suave por JavaScript | 2026-12-24 | Em vigor |
 
 ## Modelo
 

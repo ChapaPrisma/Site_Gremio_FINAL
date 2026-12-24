@@ -1,7 +1,6 @@
 /*
  * O movimento do site. Tudo aqui é CSS puro, então funciona antes do JavaScript chegar, e nada roda
- * para quem pede menos movimento no aparelho. As animações que dependem da rolagem estão em
- * src/lib/scroll-motion.web.ts. Toda repetição tem fim (menos de 5 s ou número de voltas contado); passar o
+ * para quem pede menos movimento no aparelho. As que acompanham a rolagem estão no fim. Toda repetição tem fim (menos de 5 s ou número de voltas contado); passar o
  * mouse ou focar a peça faz a cena se mexer de novo; na tela de toque, ela se mexe ao chegar ao meio da
  * tela (".live-now", em src/lib/touch-life.web.ts).
  */
@@ -463,5 +462,139 @@
   #root .cover-art .letter,
   #root :is(.live:hover, .live-now) .letter {
     animation: letter 2.4s 0.3s ease-in-out 3 backwards;
+  }
+}
+
+/*
+ * ---------- O que acompanha a rolagem ----------
+ * CSS puro (animation-timeline), sem JavaScript: o navegador move as peças junto com a página, sem
+ * esperar pelo resto do código (docs/decisoes/0015-rolagem-em-css.md). Quem não conhece a propriedade vê tudo
+ * parado e no lugar. Cada bloco é a própria régua (view-timeline): 0% quando entra por baixo da tela,
+ * 100% quando sai por cima.
+ */
+@keyframes engraving-grow {
+  from {
+    transform: translateY(12%) scale(0.88);
+  }
+  to {
+    transform: translateY(-5%) scale(1.14);
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 60%;
+  }
+}
+@keyframes picket-rise {
+  from {
+    translate: 0 105%;
+    rotate: var(--lean);
+  }
+}
+@keyframes tile-leave {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes line-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes tile-turn {
+  from {
+    transform: perspective(700px) rotateY(-180deg) scale(0.4);
+  }
+}
+@keyframes bus-ride {
+  to {
+    transform: translateX(calc((100cqw - 100% - 40px) * 0.62));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: 0% 100%) {
+    #root .history-band {
+      view-timeline: --block;
+    }
+    #root .engraving {
+      animation: engraving-grow linear both;
+      animation-timeline: --block;
+    }
+
+    #root .deed {
+      view-timeline: --block;
+    }
+    #root .deed-art {
+      animation: rise cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      animation-timeline: --block;
+      animation-range: entry 15% cover 42%;
+    }
+
+    #root .picket-item {
+      view-timeline: --block;
+    }
+    #root .picket {
+      --lean: -8deg;
+      animation: picket-rise cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      animation-timeline: --block;
+      animation-range: entry 25% cover 42%;
+    }
+    #root .picket-odd {
+      --lean: 8deg;
+      animation-range: entry 45% cover 50%;
+    }
+
+    #root .reveal {
+      view-timeline: --block;
+    }
+    /* Três turmas de azulejos, uma depois da outra */
+    #root .reveal-goes {
+      animation: tile-leave cubic-bezier(0.5, 0, 0.7, 0.6) both;
+      animation-timeline: --block;
+      animation-range: cover 34% cover 46%;
+    }
+    #root .reveal-goes:nth-child(3n + 1) {
+      animation-range: cover 28% cover 40%;
+    }
+    #root .reveal-goes:nth-child(3n + 2) {
+      animation-range: cover 40% cover 52%;
+    }
+
+    #root .timeline {
+      view-timeline: --block;
+    }
+    #root .timeline-line {
+      transform-origin: 50% 0;
+      animation: line-draw linear both;
+      animation-timeline: --block;
+      animation-range: entry 10% exit 10%;
+    }
+    #root .timeline-item {
+      view-timeline: --item;
+    }
+    #root .timeline-tile {
+      animation: tile-turn cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      animation-timeline: --item;
+      animation-range: entry 40% cover 38%;
+    }
+
+    /* O ônibus atravessa a rua: cqw é a largura dela */
+    #root .street {
+      view-timeline: --block;
+      container-type: inline-size;
+    }
+    #root .street-bus {
+      animation: bus-ride linear both;
+      animation-timeline: --block;
+    }
   }
 }

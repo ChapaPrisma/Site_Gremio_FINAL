@@ -51,7 +51,7 @@ const cells = Array.from({ length: columns * rows }, (_, index) => {
   });
   return createElement(
     'b',
-    { key, className: 'mosaic-cell mosaic-turns', style, 'data-row': y },
+    { key, className: 'mosaic-cell mosaic-turns', style },
     createElement('span', { className: 'mosaic-card' }, front, back),
   );
 });
@@ -73,19 +73,9 @@ export function Mosaic() {
         setTimeout(() => cell.classList.remove('mosaic-turned'), 1100),
       );
     };
-    // Ao sair da tela, a Minerva volta a ser azulejo, fileira por fileira.
-    const scroller = root.closest('.screen');
-    const turning = [...root.querySelectorAll<HTMLElement>('.mosaic-turns')];
-    const onScroll = () => {
-      const gone = (scroller!.scrollTop / root.offsetHeight) * (rows + 2) - 1.5;
-      for (const cell of turning)
-        cell.classList.toggle('mosaic-away', Number(cell.dataset.row) < gone);
-    };
     root.addEventListener('pointerover', turn);
-    scroller?.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       root.removeEventListener('pointerover', turn);
-      scroller?.removeEventListener('scroll', onScroll);
       timers.forEach(clearTimeout);
     };
   }, []);

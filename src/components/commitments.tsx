@@ -3,8 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { picket } from '@/art/pickets';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useScrollMotion } from '@/lib/scroll-motion';
-import type { MotionSetup } from '@/lib/scroll-motion.web';
 import { commitments } from '@/lib/union';
 import { webClass } from '@/lib/web-class';
 
@@ -17,23 +15,10 @@ import { ThemedText } from './themed-text';
 
 const holders = [picket('eva'), picket('duda', true), picket('bia'), picket('fabio', true)];
 
-const setup: MotionSetup = ({ gsap, root, scroller, below }) => {
-  if (!below(root)) return;
-  gsap.from(root.querySelectorAll('.picket'), {
-    yPercent: 105,
-    rotation: (index: number) => (index % 2 ? 9 : -9),
-    duration: 0.75,
-    ease: 'back.out(1.4)',
-    stagger: 0.14,
-    scrollTrigger: { trigger: root, scroller, start: 'top 72%', once: true },
-  });
-};
-
 export function Commitments() {
   const theme = useTheme();
-  const ref = useScrollMotion(setup);
   return (
-    <View ref={ref} role="list" style={[styles.list, webClass('pickets')]}>
+    <View role="list" style={[styles.list, webClass('pickets')]}>
       {commitments.map((item, index) => (
         <View
           key={item.sign}
