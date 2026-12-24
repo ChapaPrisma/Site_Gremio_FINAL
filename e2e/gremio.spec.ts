@@ -1,21 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { demandMailto, maxTextLength, missingFields } from '../src/lib/demands';
+import { mockTable } from './mocks';
 
 // Grêmio e Início: grupos de extensão, serviços no mapa, projetos, Transparência, demandas, mapa de
 // problemas e o resumo do Início. As tabelas novas começam vazias (projetos, contas, problemas,
 // avisos); onde o teste precisa de linhas, elas são simuladas com valores de teste evidentes.
-
-// Responde a uma tabela do Supabase com as linhas dadas, no lugar do banco.
-function mockTable(page: Page, table: string, rows: unknown[]) {
-  return page.route(`**/rest/v1/${table}?*`, (route) =>
-    route.fulfill({
-      contentType: 'application/json',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify(rows),
-    }),
-  );
-}
 
 test.describe('demandas: e-mail montado', () => {
   const demand = {
@@ -84,8 +74,7 @@ test('serviços: a página do guia ganha o mapa com o Biênio', async ({ page })
       updated_at: '2026-12-21T12:00:00Z',
     },
   ]);
-  await page.goto('guide');
-  await page.getByRole('link', { name: 'Serviços' }).click();
+  await page.goto('union/servicos');
   await expect(page.getByRole('heading', { level: 1, name: 'Serviços' })).toBeVisible();
   await expect(
     page.getByRole('img', { name: /serviços do Grêmio no prédio do Biênio/ }),
@@ -97,7 +86,7 @@ test('serviços: a página do guia ganha o mapa com o Biênio', async ({ page })
 });
 
 test('projetos: vazio, diz que nada foi publicado', async ({ page }) => {
-  await page.goto('guide/projects');
+  await page.goto('union/projects');
   await expect(
     page.getByText('Nenhum projeto com grupos de extensão foi publicado ainda.'),
   ).toBeVisible();
@@ -118,7 +107,7 @@ test('projetos: mostra prazo, situação e atualizações', async ({ page }) => 
       project_updates: [{ id: 1, posted_on: '2026-02-01', body: 'Atualização de teste.' }],
     },
   ]);
-  await page.goto('guide/projects');
+  await page.goto('union/projects');
   await expect(page.getByRole('heading', { level: 3, name: 'Projeto de teste' })).toBeVisible();
   await expect(page.getByText('Em andamento, com Empresa de Teste')).toBeVisible();
   await expect(page.getByText('Início: 01/01/2026 · Término previsto: 31/12/2036')).toBeVisible();
@@ -139,13 +128,13 @@ test('projetos: concluído não mostra quanto do prazo passou', async ({ page })
       project_updates: [],
     },
   ]);
-  await page.goto('guide/projects');
+  await page.goto('union/projects');
   await expect(page.getByText('Concluído', { exact: true })).toBeVisible();
   await expect(page.getByText(/do prazo já passou/)).toHaveCount(0);
 });
 
 test('transparência: vazia, sem nenhum valor e sem a dívida', async ({ page }) => {
-  await page.goto('guide/transparency');
+  await page.goto('union/transparency');
   await expect(page.getByText('Nenhum lançamento foi publicado ainda.')).toBeVisible();
   await expect(page.getByText(/R\$/)).toHaveCount(0);
   // A dívida vai ser perguntada ao usuário: a tela não fala dela.
@@ -179,7 +168,7 @@ test('transparência: saldo, mês a mês e extrato a partir dos lançamentos', a
       description: 'Pagamento de teste',
     },
   ]);
-  await page.goto('guide/transparency');
+  await page.goto('union/transparency');
   // 100,10 − 0,20 − 50,00 = 49,90, sem erro de arredondamento.
   await expect(page.getByText('Saldo: R$ 49,90')).toBeVisible();
   await expect(page.getByText('Janeiro de 2027')).toBeVisible();
@@ -274,11 +263,11 @@ test.describe('início', () => {
     // Segunda-feira, 1º de março de 2027, meio-dia em São Paulo.
     await page.clock.setFixedTime(new Date('2027-03-01T12:00:00-03:00'));
     await mockTable(page, 'restaurants', restaurants);
-    await page.goto('');
-    await expect(page.getByRole('heading', { level: 2, name: 'Bandejões agora' })).toBeVisible();
+    await page.goto('guide');
+    await expect(page.getByRole('heading', { level: 2, name: 'Bandejões hoje' })).toBeVisible();
     await expect(page.getByText('Central: Almoço até 14h')).toBeVisible();
-    // O prato está na faixa do horário (tela larga) ou embaixo do nome (celular).
-    await expect(page.getByText('Prato de teste').filter({ visible: true })).toHaveCount(1);
+    // O prato está no balcão do Prédio e na linha do tempo do dia.
+    await expect(page.getByText('Prato de teste').filter({ visible: true })).toHaveCount(2);
     // Tocar na refeição abre o Cardápio já nela.
     await expect(page.getByRole('link', { name: /Almoço, Central/ })).toHaveAttribute(
       'href',
@@ -290,14 +279,14 @@ test.describe('início', () => {
   test('antes do jantar diz quando abre', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-03-01T15:00:00-03:00'));
     await mockTable(page, 'restaurants', restaurants);
-    await page.goto('');
+    await page.goto('guide');
     await expect(page.getByText('Central: Abre às 17h30 (jantar)')).toBeVisible();
   });
 
   test('café da manhã segue o almoço do dia', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-03-01T07:30:00-03:00'));
     await mockTable(page, 'restaurants', restaurants);
-    await page.goto('');
+    await page.goto('guide');
     await expect(page.getByText('Central: Café da manhã até 8h30')).toBeVisible();
   });
 
@@ -312,7 +301,7 @@ test.describe('início', () => {
         ],
       },
     ]);
-    await page.goto('');
+    await page.goto('guide');
     await expect(page.getByText('Central: Fechado hoje, segundo a USP')).toBeVisible();
   });
 
@@ -323,7 +312,7 @@ test.describe('início', () => {
       { ...restaurants[0], menus: [] },
       { id: 8, name: 'Física', restaurant_hours: [], menus: [] },
     ]);
-    await page.goto('');
+    await page.goto('guide');
     await expect(page.getByText('Central: Sem cardápio publicado hoje')).toBeVisible();
     await expect(page.getByText('Física: Horário não cadastrado')).toBeVisible();
   });
@@ -333,11 +322,19 @@ test.describe('início', () => {
   }) => {
     await page.clock.setFixedTime(new Date('2027-03-01T15:00:00-03:00'));
     await mockTable(page, 'restaurants', [{ ...restaurants[0], menus: [restaurants[0].menus[0]] }]);
-    await page.goto('');
+    await page.goto('guide');
     await expect(page.getByText('Central: Fechado por hoje')).toBeVisible();
   });
 
-  test('próximas datas da Agenda, avisos válidos e atalhos', async ({ page }) => {
+  test('próximas datas da Agenda na área do aluno', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-02-28T12:00:00-03:00'));
+    await page.goto('guide');
+    await expect(page.getByRole('heading', { level: 2, name: 'Próximas datas' })).toBeVisible();
+    // Uma das próximas datas em 28/2/2027, no Calendário Escolar da USP.
+    await expect(page.getByText('Início das aulas do 1º semestre').last()).toBeVisible();
+  });
+
+  test('o Início mostra só os avisos que ainda valem', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-02-28T12:00:00-03:00'));
     await mockTable(page, 'notices', [
       {
@@ -350,14 +347,7 @@ test.describe('início', () => {
       { id: 2, title: 'Aviso vencido', body: null, link_url: null, valid_until: '2027-01-01' },
     ]);
     await page.goto('');
-    await expect(page.getByRole('heading', { level: 2, name: 'Próximas datas' })).toBeVisible();
-    // Uma das três próximas datas em 28/2/2027, no Calendário Escolar da USP.
-    await expect(page.getByText('Início das aulas do 1º semestre')).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Aviso de teste' })).toBeVisible();
     await expect(page.getByText('Aviso vencido')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Ver tudo no Guia' })).toHaveAttribute(
-      'href',
-      /\/guide$/,
-    );
   });
 });

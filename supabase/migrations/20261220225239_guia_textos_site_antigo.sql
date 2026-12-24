@@ -18,9 +18,9 @@ insert into public.pages (slug, parent_slug, position, title, description, body)
 
 ('ingressante', null, 1, 'Guia do ingressante',
  'O que todo bixo precisa saber para começar na Poli: matrícula, documentos, bolsas, bandejões, salas e semana de recepção.',
- $md$Acabou de entrar na Poli? Comece por aqui. As páginas abaixo estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda), veja o [Manual do bixo](/guide/first-steps).
+ $md$Acabou de entrar na Poli? Comece por aqui. As páginas deste guia estão mais ou menos na ordem em que você vai precisar delas. Para um passo a passo pelas ferramentas do site (Cardápio, Circulares, Agenda), veja o [Manual do bixo](/guide/first-steps).
 
-Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes). Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/guide/contato).$md$),
+Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes). Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em [Contato](/union/contato).$md$),
 
 ('cursos', null, 2, 'Cursos e CAs',
  'Os centros acadêmicos da Poli, os cursos de cada um e onde fica o prédio de cada curso.',
@@ -86,13 +86,13 @@ Centro Moraes Rêgo. Reúne os estudantes de Engenharia de Materiais, Metalúrgi
 
 ## A página de cada curso
 
-Cada curso tem uma página, listada abaixo, com as matérias do primeiro semestre e o prédio. Os CAs vão completá-las com dicas de quem já passou por elas. O mapa com o prédio de cada curso e os minutos a pé desde o Biênio está em [Onde fica cada engenharia](/guide/buildings).$md$),
+Cada curso tem uma página, com as matérias do primeiro semestre e o prédio. Os CAs vão completá-las com dicas de quem já passou por elas. O mapa com o prédio de cada curso e os minutos a pé desde o Biênio está em [Onde fica cada engenharia](/guide/buildings).$md$),
 
 ('tradicoes', null, 3, 'Tradições',
  'As tradições da Poli e do Grêmio, e a história por trás de cada uma.',
- $md$BichUSP, InterUSP e IntegraPoli são tradições de décadas. Algumas perderam força nos últimos anos, com turmas que se conheceram por uma tela, e muita gente só conhece pelas fotos e pelas histórias dos veteranos. Cada página abaixo conta como a tradição era e como participar.
+ $md$BichUSP, InterUSP e IntegraPoli são tradições de décadas. Algumas perderam força nos últimos anos, com turmas que se conheceram por uma tela, e muita gente só conhece pelas fotos e pelas histórias dos veteranos. Cada uma tem uma página, que conta como a tradição era e como participar.
 
-Tem foto de alguma delas, ou da sua Recepção? Mande para o Grêmio pelo [Contato](/guide/contato).
+Tem foto de alguma delas, ou da sua Recepção? Mande para o Grêmio pelo [Contato](/union/contato).
 
 Os textos das tradições partem dos do [Politécnicos](https://www.politecnicos.com.br), site que conta a vida na Poli desde 2016, e são usados com autorização dos donos. [A CONFERIR: a autorização do Politécnicos foi dada ao site antigo; confirmar que vale para este site]$md$),
 
@@ -118,12 +118,7 @@ Duas vezes por ano, o Grêmio reúne os grupos de extensão e os coletivos da Po
 
 ## Aulas Magnas
 
-A proposta é fazer três Aulas Magnas por semestre, no início, no meio e no fim, num auditório grande da Poli, como o do prédio da Administração, com convidados da engenharia, do mercado e da política. O calendário de referência:
-
-- **1º semestre**: março, maio e junho.
-- **2º semestre**: agosto, outubro e dezembro.
-
-[A PREENCHER: data, local e convidado de cada Aula Magna.]
+A proposta é fazer três Aulas Magnas por semestre, no início, no meio e no fim, num auditório grande da Poli, como o do prédio da Administração, com convidados da engenharia, do mercado e da política.
 
 Dois projetos vão montar as Aulas Magnas, cada um com um tipo de convidado:
 
@@ -177,7 +172,7 @@ A Senha Única abre os sistemas da USP:
 
 Retificação de matrícula, trancamento e requerimentos têm datas fixas no calendário da graduação. Perdeu o prazo, perdeu a vez: anote tudo.
 
-Para achar a sala de cada aula, veja [Como achar sua sala](/guide/salas). Quem cuida da sua vida acadêmica é o Serviço de Graduação da Poli. Se não souber a quem perguntar, fale com o Grêmio pelo [Contato](/guide/contato).$md$),
+Para achar a sala de cada aula, veja [Como achar sua sala](/guide/salas). Quem cuida da sua vida acadêmica é o Serviço de Graduação da Poli. Se não souber a quem perguntar, fale com o Grêmio pelo [Contato](/union/contato).$md$),
 
 ('semana-de-recepcao', 'ingressante', 1, 'Semana de recepção',
  'A programação da semana de recepção dos ingressantes da Poli e como participar.',
@@ -315,7 +310,7 @@ O PUB dá bolsas para projetos de pesquisa, cultura e extensão. Para se candida
 
 [A CONFERIR: auxílios do PAPFE, caminho no JupiterWeb e regras do PUB, do site antigo]
 
-Não sabe se tem direito? Escreva para o Grêmio pelo [Contato](/guide/contato), contando a sua situação, e ele ajuda a achar o caminho.$md$),
+Não sabe se tem direito? Escreva para o Grêmio pelo [Contato](/union/contato), contando a sua situação, e ele ajuda a achar o caminho.$md$),
 
 -- Tradições -------------------------------------------------------------------------------------
 

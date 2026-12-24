@@ -5,7 +5,6 @@ import { CampusMap, type MapLine, type MapMarker } from '@/components/campus-map
 import { Chip, ChipGroup } from '@/components/chip';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
@@ -118,7 +117,7 @@ export default function BusesScreen() {
   }
 
   return (
-    <Screen title="Circulares" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Circulares" back={{ href: '/guide', label: 'Aluno' }} cover="bus">
       <PageHead title={page.title} />
       <Section tone="ice">
         <ThemedText type="lead" style={styles.intro}>
@@ -185,7 +184,7 @@ export default function BusesScreen() {
 
       {selected && <LineDetails line={selected} />}
 
-      <Section tone="yellow" title="Como pedir o BUSP" split aside={<Scene name="bus" />}>
+      <Section tone="yellow" title="Como pedir o BUSP" split>
         <ThemedText type="lead">
           O BUSP é o cartão que libera os circulares de graça [A CONFERIR: quem tem direito]. Peça
           no <TextLink href={jupiterUrl}>JupiterWeb</TextLink>, em Cartões USP {'>'} Solicitação

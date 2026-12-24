@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
@@ -51,9 +50,12 @@ export default function ProjectsScreen() {
   const today = todayInSaoPaulo();
 
   return (
-    <Screen title="Projetos com grupos e empresas" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen
+      title="Projetos com grupos e empresas"
+      back={{ href: '/union', label: 'O Grêmio' }}
+      cover="gears">
       <PageHead title={page.title} />
-      <Section split aside={<Scene name="workshop" />}>
+      <Section>
         <ThemedText type="lead">
           Cada projeto do Grêmio com um grupo de extensão ou com uma empresa aparece aqui, com
           início, término previsto, o que busca atingir e as atualizações do andamento.

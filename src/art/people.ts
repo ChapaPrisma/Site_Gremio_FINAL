@@ -136,9 +136,11 @@ export type PersonOptions = Partial<Look> & {
 export function person(who: keyof typeof cast, x: number, y: number, options: PersonOptions = {}) {
   const { pose = 'idle', flip, scale = 1, holding = '', ...changes } = options;
   const look: Look = { ...cast[who], ...changes };
-  const [left, right] = poses[pose].map(
+  const [left, rightArm] = poses[pose].map(
     ([d, handX, handY]) => tube(d, look.shirt) + disc(handX, handY, 3.6, look.skin),
   );
+  // As classes só têm efeito na web (src/motion.css): a pessoa entra em cena e o braço acena.
+  const right = `<g class="arm arm-${pose}">${rightArm}</g>`;
   const body =
     left +
     shape('M-11-40h22l-1 38h-9l-1-26-2 26h-9Z', look.pants) +
@@ -148,7 +150,8 @@ export function person(who: keyof typeof cast, x: number, y: number, options: Pe
     head(look, 1, -86) +
     holding +
     right;
-  return place(x, y, body, flip ? -scale : scale);
+  const order = Math.max(0, Math.round(x / 60));
+  return place(x, y, `<g class="person" style="--i:${order}">${body}</g>`, flip ? -scale : scale);
 }
 
 // Pessoa sentada de lado, com o assento em (x, y).

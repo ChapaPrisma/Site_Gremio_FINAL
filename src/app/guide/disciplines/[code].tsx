@@ -94,7 +94,7 @@ function DisciplineContent({ code }: { code: string }) {
   if (!discipline) {
     const notFound = state.status === 'ready';
     return (
-      <Screen title={notFound ? 'Disciplina não encontrada' : code} back={back}>
+      <Screen title={notFound ? 'Disciplina não encontrada' : code} back={back} cover="library">
         <PageHead title="Disciplinas" />
         <Section reading>
           <DataStatus state={state} error="Não foi possível carregar esta disciplina." />
@@ -110,7 +110,7 @@ function DisciplineContent({ code }: { code: string }) {
   }
 
   return (
-    <Screen title={discipline.name} back={back}>
+    <Screen title={discipline.name} back={back} cover="library">
       <PageHead title={discipline.name} />
       <Section tone="yellow">
         <ThemedText type="heading">{[code, credits].filter(Boolean).join(' · ')}</ThemedText>

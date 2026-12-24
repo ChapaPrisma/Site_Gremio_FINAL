@@ -95,9 +95,12 @@ test('disciplinas: a matéria do Fuja leva à ficha pelo código', async ({ page
   ).toBeVisible();
 });
 
-test('disciplinas: o início tem o link para a busca', async ({ page }) => {
-  await page.goto('');
-  await page.getByRole('link', { name: 'Disciplinas', exact: true }).click();
+test('disciplinas: a área do aluno tem o link para a busca', async ({ page }) => {
+  await page.goto('guide');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Disciplinas/ })
+    .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Disciplinas' })).toBeVisible();
 });
 

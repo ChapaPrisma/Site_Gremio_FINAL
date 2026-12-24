@@ -1,318 +1,166 @@
-import type { Href } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { cook, queue } from '@/art/people';
-import { Art } from '@/components/art';
-import { DataStatus } from '@/components/data-status';
-import { MealTimeline } from '@/components/meal-timeline';
+import { ButtonLink } from '@/components/button-link';
+import { ClassTileMaker } from '@/components/class-tile-maker';
+import { Commitments } from '@/components/commitments';
+import { Deeds } from '@/components/deeds';
+import { Doors } from '@/components/doors';
+import { HistoryTeaser } from '@/components/history-teaser';
+import { LedSign } from '@/components/led-sign';
+import { Mosaic } from '@/components/mosaic';
+import { Notices } from '@/components/notices';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { PageList } from '@/components/page-list';
+import { PartnerWall } from '@/components/partner-wall';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Spacing } from '@/constants/theme';
-import { useCachedData, type CachedData } from '@/hooks/use-cached-data';
-import { fetchEvents, readCachedEvents } from '@/lib/agenda';
-import { fetchBusFrequencies, readCachedBusFrequencies } from '@/lib/buses';
-import { longDay, rangeLabel, upcoming } from '@/lib/calendar';
-import { fetchWeekMenus, mealNames, nextMeal, openMeal, readCachedWeekMenus } from '@/lib/menus';
-import { activeNotices, fetchNotices, readCachedNotices, type Notice } from '@/lib/notices';
-import {
-  fetchRestaurantHours,
-  headline,
-  joinNames,
-  mealSlots,
-  nowInSaoPaulo,
-  readCachedRestaurantHours,
-  type RestaurantHours,
-  type SaoPauloNow,
-} from '@/lib/restaurants-now';
-import { homeTools } from '@/lib/tools';
-import { mainDish } from '@/lib/tray';
+import { Fonts, PageMargin, Spacing } from '@/constants/theme';
+import { ToneContext } from '@/hooks/tone-context';
+import { useNowMessages } from '@/hooks/use-now-messages';
+import { useTheme } from '@/hooks/use-theme';
 import { webClass } from '@/lib/web-class';
 
-// O Início responde "o que serve agora": os bandejões abertos, os ônibus, as próximas datas e os
-// avisos. Depois, as ferramentas do dia a dia (src/lib/tools.ts); o resto está no Guia. A lógica está
-// em src/lib/ (restaurants-now.ts, menus.ts, calendar.ts, notices.ts, buses.ts).
+// O Início apresenta o Grêmio: quem é, o que faz, o que quer fazer e por qual porta cada pessoa entra.
+// O dia a dia do aluno está em /guide; aqui ele aparece no letreiro. Os fatos sobre o Grêmio ficam em
+// src/lib/union.ts.
 
 const page: PageInfo = {
   description:
-    'O Grêmio Politécnico representa os alunos da Escola Politécnica da USP. Bandejões abertos agora, próximas datas, circulares e guia do aluno.',
+    'O Grêmio Politécnico representa os alunos da Escola Politécnica da USP desde 1903. Área do aluno, projetos, parcerias e ex-alunos.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
 
 export default function HomeScreen() {
-  // Atualiza a cada minuto: o bandejão que fecha às 14h deixa de aparecer como aberto às 14h.
-  const [now, setNow] = useState(() => nowInSaoPaulo());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(nowInSaoPaulo()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-  // A chave é o dia: na virada da meia-noite a tela recomeça e busca o cardápio do dia novo.
-  return <Home key={now.date} now={now} />;
-}
-
-function Home({ now }: { now: SaoPauloNow }) {
-  const restaurants = useCachedData(fetchRestaurantHours, readCachedRestaurantHours);
-
+  const messages = useNowMessages();
   return (
     <Screen
       hero={
-        <>
-          <ThemedText
-            type="title"
-            role="heading"
-            aria-level={1}
-            style={[styles.title, webClass('hero-title')]}>
-            {'Grêmio\nPolitécnico'}
-          </ThemedText>
-          <ThemedText type="lead" style={[styles.headline, webClass('hero-text')]}>
-            {restaurants.status === 'ready'
-              ? headline(restaurants.data, now)
-              : 'Bandejões, circulares, datas, salas e disciplinas da Poli.'}
-          </ThemedText>
-        </>
+        <ToneContext value="brand">
+          <Hero />
+        </ToneContext>
       }>
       <PageHead />
+      <LedSign messages={messages} />
       <Notices />
-      <Restaurants state={restaurants} now={now} />
-      <NextDates today={now.date} />
+      <Doors />
+      <Section title="O que o Grêmio já faz">
+        <Deeds />
+        <View style={styles.after}>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
+            [A CONFERIR: os números são do site antigo; confirmar cada um com a diretoria]
+          </ThemedText>
+          <TextLink href="/union/projetos" type="strong">
+            Todos os projetos e o apoio ao aluno
+          </TextLink>
+        </View>
+      </Section>
+      <Section tone="yellow" title="O que a gente quer fazer">
+        <Commitments />
+        <ThemedText type="small" themeColor="textSecondary">
+          [A CONFERIR: compromissos do site antigo; confirmar com a diretoria]
+        </ThemedText>
+      </Section>
+      <HistoryTeaser />
       <Section
-        title="O que dá para fazer aqui"
+        title="Quem constrói com a gente"
         split
         aside={
-          <TextLink href="/guide" type="strong">
-            Ver tudo no Guia
-          </TextLink>
+          <>
+            <ThemedText>
+              Cada azulejo é um grupo de extensão ou coletivo da Poli. O espaço vazio é de quem
+              quiser entrar: uma empresa, uma instituição, um grupo novo.
+            </ThemedText>
+            <ButtonLink href="/union/partners">Fazer uma parceria</ButtonLink>
+            <TextLink href="/guide/extension-groups" type="strong">
+              Conhecer os grupos
+            </TextLink>
+          </>
         }>
-        <PageList items={homeTools} />
+        <PartnerWall />
+      </Section>
+      <Section tone="night" title="Toda turma tem um azulejo">
+        <ThemedText type="lead" style={styles.lead}>
+          Escolha o curso e o ano de formatura. O desenho é sempre o mesmo para a mesma turma, e só
+          dela.
+        </ThemedText>
+        <ClassTileMaker />
+        <TextLink href="/union/alumni" type="strong">
+          Para quem já se formou
+        </TextLink>
       </Section>
     </Screen>
   );
 }
 
-// Avisos do Grêmio que ainda valem. Sem nenhum, a seção não aparece.
-function Notices() {
-  const state = useCachedData(fetchNotices, readCachedNotices);
-  const notices = state.status === 'ready' ? activeNotices(state.data) : [];
-  if (!notices.length) return null;
-
+function Hero() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <Section tone="ice" title="Avisos" split>
-      {notices.map((notice) => (
-        <NoticeItem key={notice.id} notice={notice} />
-      ))}
-    </Section>
-  );
-}
-
-function NoticeItem({ notice }: { notice: Notice }) {
-  return (
-    <View style={styles.notice}>
-      <ThemedText type="heading" role="heading" aria-level={3}>
-        {notice.title}
-      </ThemedText>
-      {notice.body && <ThemedText>{notice.body}</ThemedText>}
-      {notice.linkUrl && (
-        <TextLink href={notice.linkUrl as Href} type="strong">
-          Mais informações
-        </TextLink>
-      )}
-    </View>
-  );
-}
-
-function Restaurants({ state, now }: { state: CachedData<RestaurantHours[]>; now: SaoPauloNow }) {
-  const restaurants = state.status === 'ready' ? state.data : [];
-  const slots = restaurants.flatMap((restaurant) => mealSlots(restaurant, now));
-  const serving = slots.length > 0;
-  const over = state.status === 'ready' && slots.every((slot) => slot.closes <= now.minutes);
-
-  return (
-    <Section title="Bandejões agora">
-      <DataStatus
-        state={state}
-        error="Não foi possível carregar os bandejões."
-        offline="Sem conexão: mostrando os horários salvos neste aparelho."
-      />
-      {restaurants.length > 0 && <MealTimeline restaurants={restaurants} now={now} />}
-      {over && <NextMeal today={now.date} />}
-      {/* Só depois dos bandejões: antes, este bloco subiria na tela quando eles chegassem. */}
-      {state.status !== 'loading' && (
-        <View style={[styles.below, webClass('home-below')]}>
-          <View style={styles.notes}>
-            <Buses />
-            <ThemedText type="small" themeColor="textSecondary">
-              Horários de dias letivos [A CONFERIR: horários do site antigo]. Em feriados e férias,
-              vale o que a USP publica. A semana inteira está no{' '}
-              <TextLink href="/menu">Cardápio</TextLink>.
-            </ThemedText>
-          </View>
-          {/* A fila anda em cima da faixa amarela de baixo. Num dia sem bandejão, só a cozinheira. */}
-          {state.status === 'ready' && (
-            <Art
-              svg={serving ? line : cook}
-              style={[serving ? styles.queue : styles.cook, webClass('figure')]}
-            />
-          )}
+    <View
+      style={[
+        styles.hero,
+        { backgroundColor: theme.background },
+        Platform.OS !== 'web' && { paddingTop: insets.top + 40, minHeight: 520 },
+        webClass('tone-brand', 'hero'),
+      ]}>
+      <View style={[styles.heroText, webClass('hero-text')]}>
+        <ThemedText
+          type="title"
+          role="heading"
+          aria-level={1}
+          style={[styles.title, webClass('hero-title')]}>
+          {'Grêmio\nPolitécnico'}
+        </ThemedText>
+        <ThemedText type="lead" style={styles.tagline}>
+          A casa dos alunos da Escola Politécnica da USP desde 1903.
+        </ThemedText>
+        <View style={styles.actions}>
+          <ButtonLink href="/guide">Sou aluno</ButtonLink>
+          <ButtonLink href="/union" outline>
+            Conhecer o Grêmio
+          </ButtonLink>
         </View>
-      )}
-    </Section>
-  );
-}
-
-// Quando não há mais nada para hoje: onde e quando é a próxima refeição.
-function NextMeal({ today }: { today: string }) {
-  const state = useCachedData(fetchWeekMenus, readCachedWeekMenus);
-  const next = state.status === 'ready' ? nextMeal(state.data.days, today) : undefined;
-  if (!next) return null;
-  const [first] = next.restaurants;
-  return (
-    <ThemedText type="lead">
-      Próximo {mealNames[next.meal].toLowerCase()}: {longDay(next.date, today)} (
-      {joinNames(next.restaurants.map((restaurant) => restaurant.name))}).{' '}
-      <TextLink
-        href={{
-          pathname: '/menu',
-          params: { day: next.date, meal: next.meal, restaurant: String(first.restaurantId) },
-        }}>
-        {mainDish(openMeal(first, next.meal)?.items ?? [])}
-      </TextLink>
-    </ThemedText>
-  );
-}
-
-const line = queue();
-
-// De quanto em quanto tempo passam os circulares dos dias úteis.
-function Buses() {
-  const state = useCachedData(fetchBusFrequencies, readCachedBusFrequencies);
-  const lines = state.status === 'ready' ? state.data.filter((bus) => bus.frequency) : [];
-  if (!lines.length) return null;
-  return (
-    <View style={styles.buses}>
-      <ThemedText type="heading" role="heading" aria-level={3}>
-        Circulares de segunda a sexta
-      </ThemedText>
-      <View role="list" style={styles.busList}>
-        {lines.map((bus) => (
-          <ThemedText key={bus.id} role="listitem">
-            <ThemedText type="bold" themeColor="heading">
-              {bus.id.split('-')[0]}
-            </ThemedText>{' '}
-            {interval(bus.frequency!)}
-          </ThemedText>
-        ))}
       </View>
-      <TextLink href="/guide/buses" type="strong">
-        Ver os ônibus no mapa
-      </TextLink>
+      <Mosaic />
     </View>
-  );
-}
-
-// "A cada 8 a 12 min, das 7h às 20h" -> "a cada 8 a 12 min"
-const interval = (frequency: string) => {
-  const short = frequency.split(',')[0];
-  return short[0].toLowerCase() + short.slice(1);
-};
-
-function NextDates({ today }: { today: string }) {
-  const state = useCachedData(fetchEvents, readCachedEvents);
-  const events = state.status === 'ready' ? upcoming(state.data, today).slice(0, 5) : [];
-
-  return (
-    <Section
-      tone="yellow"
-      title="Próximas datas"
-      split
-      aside={
-        <TextLink href="/agenda" type="strong">
-          Abrir a agenda
-        </TextLink>
-      }>
-      <DataStatus state={state} error="Não foi possível carregar as datas." />
-      {state.status === 'ready' && events.length === 0 && (
-        <ThemedText>Nenhuma data cadastrada daqui para a frente.</ThemedText>
-      )}
-      {events.length > 0 && (
-        <View role="list" style={styles.dates}>
-          {events.map((event) => (
-            <View key={event.id} role="listitem" style={styles.date}>
-              <ThemedText type="heading" style={styles.when}>
-                {rangeLabel(event)}
-              </ThemedText>
-              <ThemedText style={styles.what}>{event.title}</ThemedText>
-            </View>
-          ))}
-        </View>
-      )}
-    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  title: process.env.EXPO_OS === 'web' ? {} : { fontSize: 50, lineHeight: 50 },
-  headline: {
+  hero: {
+    overflow: 'hidden',
+  },
+  heroText: {
+    paddingHorizontal: PageMargin,
+    gap: Spacing.four,
+    zIndex: 1,
+  },
+  title: Platform.OS === 'web' ? {} : { fontSize: 50, lineHeight: 50 },
+  tagline: {
     fontFamily: Fonts.semibold,
-    minHeight: 78,
+    fontSize: 23,
+    lineHeight: 31,
+    maxWidth: 420,
   },
-  notice: {
-    gap: Spacing.one,
-  },
-  below: {
+  actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'flex-end',
+    gap: 12,
+  },
+  after: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     columnGap: Spacing.five,
-    rowGap: Spacing.four,
-    marginTop: Spacing.three,
-    marginBottom: -44,
+    rowGap: Spacing.three,
   },
-  notes: {
-    flexGrow: 1,
+  note: {
     flexShrink: 1,
-    flexBasis: 420,
-    maxWidth: 620,
-    gap: Spacing.four,
-    paddingBottom: 38,
   },
-  buses: {
-    gap: Spacing.one,
-  },
-  busList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: 28,
-  },
-  queue: {
-    width: '100%',
-    maxWidth: 440,
-    aspectRatio: 440 / 124,
-  },
-  cook: {
-    width: 140,
-    height: 180,
-  },
-  dates: {
-    gap: Spacing.three,
-  },
-  date: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: Spacing.four,
-  },
-  when: {
-    flexBasis: 300,
-  },
-  what: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 260,
-    fontSize: 19,
+  lead: {
+    maxWidth: 680,
   },
 });

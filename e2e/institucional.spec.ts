@@ -8,6 +8,6 @@ test('início: diz o que é o Grêmio, também sem internet', async ({ page, con
   await context.route('**/rest/v1/**', (route) => route.abort());
   await page.goto('');
   await expect(
-    page.getByText('O Grêmio Politécnico representa os alunos da Escola Politécnica da USP.'),
+    page.getByText('A casa dos alunos da Escola Politécnica da USP desde 1903.'),
   ).toBeVisible();
 });

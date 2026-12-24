@@ -871,7 +871,7 @@ test('minha grade: a impressão leva só a grade', async ({ page }) => {
   ).toBeVisible();
   for (const hidden of [
     page.getByRole('heading', { level: 1, name: 'Salas e grade' }),
-    page.getByRole('link', { name: '← Guia' }),
+    page.getByRole('link', { name: '← Aluno' }),
     page.getByRole('tab', { name: /Minha grade/ }),
     page.getByRole('button', { name: 'Imprimir ou salvar em PDF' }),
     page.getByRole('button', { name: 'Tirar AAA0001 da grade' }),

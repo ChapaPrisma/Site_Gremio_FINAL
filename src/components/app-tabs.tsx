@@ -4,7 +4,8 @@ import { SHOW_FUJAS } from '@/constants/flags';
 import { useTheme } from '@/hooks/use-theme';
 
 // Celular: abas nativas embaixo, com os ícones de cada sistema (SF Symbols no iOS, Material no Android).
-// No máximo cinco abas: é o limite do Android. Funcionalidades e Sobre ficam dentro do Guia.
+// No máximo cinco abas: é o limite do Android. Ex-alunos, Parcerias e Loja ficam dentro de O Grêmio.
+// Quando a aba Fujas voltar, ela precisa entrar no lugar de outra: ver docs/fujas.md.
 // A web usa app-tabs.web.tsx.
 export default function AppTabs() {
   const colors = useTheme();
@@ -17,6 +18,14 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="guide">
+        <NativeTabs.Trigger.Label>Aluno</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'graduationcap', selected: 'graduationcap.fill' }}
+          md="school"
+        />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="menu">
@@ -37,9 +46,12 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="guide">
-        <NativeTabs.Trigger.Label>Guia</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
+      <NativeTabs.Trigger name="union">
+        <NativeTabs.Trigger.Label>O Grêmio</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'building.columns', selected: 'building.columns.fill' }}
+          md="account_balance"
+        />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

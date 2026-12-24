@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import type { ContentPage } from '@/lib/pages';
+import { pageHref } from '@/lib/tools';
 import { webClass } from '@/lib/web-class';
 
 import { TextLink } from './text-link';
@@ -31,7 +32,7 @@ export function PageList({ items }: { items: PageListItem[] }) {
 export function guideItems(pages: ContentPage[]): PageListItem[] {
   return pages.map((page) => ({
     key: page.slug,
-    href: { pathname: '/guide/[slug]', params: { slug: page.slug } },
+    href: pageHref(page.slug),
     title: page.title,
     description: page.description,
   }));

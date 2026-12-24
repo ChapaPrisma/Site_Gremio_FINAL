@@ -24,6 +24,8 @@ Uma decisão registrada não se apaga. Se ela mudar, crie uma nota nova e marque
 | [0010](0010-fujas-pdf-e-markdown.md) | Todo material do Fuja tem PDF e Markdown | 2026-12-19 | Em vigor |
 | [0011](0011-identidade-minerva.md) | A Minerva rege o site; azulejos, personagens e jogos entram onde têm uso | 2026-12-24 | Em vigor |
 | [0012](0012-campus-em-3d.md) | Three.js só na página do campus em 3D | 2026-12-24 | Em vigor |
+| [0013](0013-areas-por-publico.md) | O site por público: Início do Grêmio, área do aluno e área do Grêmio | 2026-12-24 | Em vigor |
+| [0014](0014-movimento-com-gsap.md) | Movimento: CSS nas cenas e GSAP na rolagem, só na web | 2026-12-24 | Em vigor |
 
 ## Modelo
 

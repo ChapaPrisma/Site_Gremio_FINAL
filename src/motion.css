@@ -1,0 +1,315 @@
+/*
+ * O movimento do site. Tudo aqui é CSS puro, então funciona antes do JavaScript chegar, e nada roda
+ * para quem pede menos movimento no aparelho. As animações que dependem da rolagem estão em
+ * src/lib/motion.web.ts. Toda repetição tem fim (menos de 5 s ou número de voltas contado); passar o
+ * mouse ou focar a peça faz a cena se mexer de novo.
+ */
+@keyframes title-in {
+  from {
+    transform: translateY(0.9em);
+    clip-path: inset(0 -1em 100% -1em);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-0.3em -1em -0.3em -1em);
+  }
+}
+@keyframes scene-in {
+  from {
+    transform: translateY(18%);
+    opacity: 0;
+  }
+}
+@keyframes person-in {
+  from {
+    transform: translateY(70px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes wave {
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sway {
+  50% {
+    transform: rotate(3deg) skewX(3deg);
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translateX(26px);
+  }
+}
+@keyframes steam {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-9px) scaleY(1.2);
+    opacity: 0.4;
+  }
+}
+@keyframes drip {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(18px);
+  }
+}
+@keyframes drive {
+  from {
+    transform: translateX(-420px);
+  }
+}
+@keyframes throw {
+  45% {
+    transform: translate(46px, -46px) rotate(160deg);
+  }
+  75%,
+  82% {
+    transform: translate(82px, -4px) rotate(300deg);
+  }
+  100% {
+    transform: translate(82px, 88px) rotate(420deg);
+    opacity: 0;
+  }
+}
+@keyframes curtain {
+  from {
+    transform: scaleX(2.35);
+  }
+}
+@keyframes confetti {
+  from {
+    transform: translateY(-150px) rotate(-200deg);
+  }
+}
+@keyframes coin {
+  0% {
+    transform: translateY(-40px);
+  }
+  70% {
+    transform: translateY(118px);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateY(128px);
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes rock {
+  25% {
+    transform: rotate(-2.4deg);
+  }
+  75% {
+    transform: rotate(2.4deg);
+  }
+}
+@keyframes flow {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes belt {
+  from {
+    transform: translateX(-80px);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes reach {
+  50% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes print {
+  from {
+    transform: translateY(-20px);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #root .cover-title,
+  #root .hero-title {
+    animation: title-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  #root .cover-art {
+    animation: scene-in 0.6s 0.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  #root .cover-art .person {
+    animation: person-in 0.55s calc(0.2s + var(--i) * 70ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+
+  /* Cada peça gira em torno do próprio centro ou da base */
+  #root .art-svg g[class] {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  #root .art-svg .arm,
+  #root .art-svg .sway {
+    transform-origin: 0 100%;
+  }
+  #root .art-svg .curtain-left,
+  #root .art-svg .curtain-right {
+    transform-origin: 0 0;
+  }
+  #root .art-svg .swing,
+  #root .art-svg .print {
+    transform-origin: 50% 0;
+  }
+  #root .art-svg .reach {
+    transform-origin: 30% 100%;
+  }
+  /* O giro é em torno do ponto (0, 0) da peça, que é o eixo dela */
+  #root .art-svg .spin,
+  #root .art-svg .spin-back,
+  #root .art-svg .nod {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  /* As cenas se mexem ao entrar e quando alguém passa por elas */
+  #root .cover-art .arm-wave,
+  #root .live:hover .arm-wave,
+  #root .live:focus-visible .arm-wave,
+  #root .scene:hover .arm-wave {
+    animation: wave 0.55s calc(0.7s + var(--i, 0) * 0.1s) ease-in-out 5;
+  }
+  #root .live:hover .arm-point,
+  #root .live:focus-visible .arm-point,
+  #root .scene:hover .arm-point {
+    animation: wave 0.7s ease-in-out 2;
+  }
+  #root .cover-art .spin,
+  #root .live:hover .spin,
+  #root .scene:hover .spin {
+    animation: spin 7s linear 3;
+  }
+  #root .cover-art .spin-back,
+  #root .live:hover .spin-back,
+  #root .scene:hover .spin-back {
+    animation: spin 5.2s linear 4 reverse;
+  }
+  #root .cover-art .sway,
+  #root .live:hover .sway,
+  #root .scene:hover .sway {
+    animation: sway 2.2s calc(var(--i) * 90ms) ease-in-out 5;
+  }
+  #root .cover-art .swing,
+  #root .live:hover .swing,
+  #root .scene:hover .swing {
+    animation: rock 1.6s calc(var(--i) * 120ms) ease-in-out 4;
+  }
+  #root .cover-art .drift {
+    animation: drift 9s calc(var(--i) * -2s) ease-in-out 3;
+  }
+  #root .cover-art .steam,
+  #root .live .steam,
+  #root .scene:hover .steam {
+    animation: steam 2.4s calc(var(--i) * 0.3s) ease-in-out 8;
+  }
+  #root .cover-art .drip,
+  #root .live .drip,
+  #root .scene:hover .drip {
+    animation: drip 1.1s calc(var(--i) * 0.25s) ease-in 9;
+  }
+  #root .cover-art .drive,
+  #root .live:hover .drive,
+  #root .scene:hover .drive {
+    animation: drive 1.5s 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  #root .cover-art .ball,
+  #root .live:hover .ball,
+  #root .scene:hover .ball {
+    animation: throw 1.7s 0.9s cubic-bezier(0.4, 0, 0.6, 1) 3;
+  }
+  #root .cover-art .curtain-left,
+  #root .cover-art .curtain-right,
+  #root .live:hover .curtain-left,
+  #root .live:hover .curtain-right {
+    animation: curtain 1.4s 0.2s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+  #root .cover-art .confetti,
+  #root .live:hover .confetti {
+    animation: confetti 1.6s calc(var(--i) * 0.14s) cubic-bezier(0.2, 0.6, 0.4, 1) backwards;
+  }
+  #root .cover-art .coin,
+  #root .live:hover .coin {
+    animation: coin 1.5s 0.5s ease-in 5;
+  }
+  #root .cover-art .blink,
+  #root .live:hover .blink {
+    animation: blink 1s steps(2) 12;
+  }
+  #root .cover-art .float,
+  #root .live:hover .float {
+    animation: bob 3s calc(var(--i) * 0.2s) ease-in-out 5;
+  }
+  #root .cover-art .flutter,
+  #root .live:hover .flutter {
+    animation: rock 2s calc(var(--i) * 0.2s) ease-in-out 5;
+    transform-origin: 50% 0;
+  }
+  #root .cover-art .rock,
+  #root .live:hover .rock {
+    animation: rock 3.6s ease-in-out 6;
+  }
+  #root .cover-art .waves,
+  #root .live:hover .waves {
+    animation: flow 2.4s linear 9;
+  }
+  #root .cover-art .belt,
+  #root .live:hover .belt {
+    animation: belt 2s linear 6;
+  }
+  #root .cover-art .bubble,
+  #root .live:hover .bubble {
+    animation: steam 1.3s calc(var(--i) * 0.3s) ease-in-out 12;
+  }
+  #root .cover-art .nod,
+  #root .live:hover .nod {
+    animation: nod 2.6s ease-in-out 7;
+  }
+  #root .cover-art .reach,
+  #root .live:hover .reach {
+    animation: reach 2.6s ease-in-out 6;
+  }
+  #root .cover-art .print,
+  #root .live:hover .print {
+    animation: print 1.1s ease-out 4;
+  }
+}

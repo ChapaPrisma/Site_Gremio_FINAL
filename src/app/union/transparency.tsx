@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { ButtonLink } from '@/components/button-link';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
@@ -36,7 +37,7 @@ export default function TransparencyScreen() {
   const summary = state.status === 'ready' ? summarize(state.data) : null;
 
   return (
-    <Screen title="Transparência" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Transparência" back={{ href: '/union', label: 'O Grêmio' }} cover="jar">
       <PageHead title={page.title} />
       <Section reading>
         <ThemedText type="lead">
@@ -101,7 +102,17 @@ export default function TransparencyScreen() {
         </>
       )}
 
-      <Section tight={!summary?.lines.length}>
+      <Section tone="yellow" title="Quem vota por você" split>
+        <ThemedText type="lead">
+          Transparência também é saber quem representa os alunos nos colegiados da Escola e o que
+          leva para lá.
+        </ThemedText>
+        <ButtonLink href={{ pathname: '/union/[slug]', params: { slug: 'representacao' } }} outline>
+          Representação discente
+        </ButtonLink>
+      </Section>
+
+      <Section>
         <ThemedText>
           Viu algo estranho nas contas? Pergunte pelo{' '}
           <TextLink href="/guide/demands">formulário de demandas</TextLink>.

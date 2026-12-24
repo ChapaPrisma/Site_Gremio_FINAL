@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { CampusMap, type MapMarker } from '@/components/campus-map';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
@@ -62,9 +61,9 @@ export default function ProblemsScreen() {
   const tappedLabel = markers.find((marker) => marker.id === tapped)?.label;
 
   return (
-    <Screen title="Mapa de problemas" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Mapa de problemas" back={{ href: '/guide', label: 'Aluno' }} cover="leak">
       <PageHead title={page.title} />
-      <Section split aside={<Scene name="leak" />}>
+      <Section>
         <ThemedText type="lead">
           Bebedouro quebrado, banheiro sem papel, poste apagado, sala sem ar: cada problema
           registrado aparece no mapa do campus, com a situação e quantas pessoas também o viram.
@@ -74,7 +73,7 @@ export default function ProblemsScreen() {
           {demandsEmail ? (
             <TextLink href="/guide/demands">mande uma demanda</TextLink>
           ) : (
-            <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+            <TextLink href={{ pathname: '/union/[slug]', params: { slug: 'contato' } }}>
               fale com o Grêmio
             </TextLink>
           )}

@@ -53,6 +53,8 @@ Funcionalidade que depende de alguém escrever (aluno ou entidade) chega agora c
 | Grupos de extensão com links, mapa de serviços, projetos e parcerias (leitura), Transparência (leitura), formulário de demandas, mapa de problemas (leitura), destaques e novidades do Início (`extensoes`, `mapa-servicos`, `guia-parcerias`, `guia-transparencia`, `demanda`, `mapa-problemas`, `destaques`, `novidades`, `portal-abas`, `agora`) | Grêmio e Início | Feito (#34) |
 | Ementas: histórico e análise semestral (`ementas.mjs`, `analise-ementas.mjs`, aba do portal interno) | Contas | Depois do login (era só da gestão) |
 | Registrar problema, reclamar de disciplina, mural de memórias, rede de ex-alunos, portal interno | Contas | Depois do login |
-| Colaboradores, edição de relançamento do jornal, dívida na Transparência, loja "em breve", rede de ex-alunos | — | Perguntar ao usuário (campanha ou dados pessoais) |
+| Página inicial: o que o Grêmio faz, compromissos, parcerias, jogo do mascote (`index.html`) | Início e O Grêmio | Feito: números e compromissos em `src/lib/union.ts`, com `[A CONFERIR]`; sem os textos de campanha |
+| Atlética, vagas, loja "em breve", ex-alunos | Áreas por público ([decisão 0013](decisoes/0013-areas-por-publico.md)) | Feito na parte de leitura |
+| Colaboradores, edição de relançamento do jornal, dívida na Transparência | — | Perguntar ao usuário (campanha ou dados pessoais) |
 
 O app antigo planejado (`ferramentas/app-sbb-poli/`, PWA e depois Capacitor) não migra: o site novo já é o app ([decisão 0005](decisoes/0005-site-vira-app.md)). As ideias de notificação e de uso sem internet de lá entram nas funcionalidades acima.

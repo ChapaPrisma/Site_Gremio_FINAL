@@ -1,4 +1,7 @@
+import type { Tone } from '@/constants/theme';
+
 import { box, disc, ink, paint, person, place, repeat, seated, shape, tube } from './people';
+import { areaScenes } from './scenes-areas';
 
 // Cenas do campus, uma por assunto do Guia. O chão fica em y = 200.
 // Cada cena traz a cor da parede, que <Scene> usa de fundo.
@@ -168,7 +171,11 @@ function leak() {
     box(2, 5, 9, 30, '#aeb8d6', 2) +
     box(219, 5, 9, 30, '#aeb8d6', 2) +
     box(96, 7, 32, 26, '#aeb8d6', 3) +
-    repeat(4, (i) => shape(`M112 ${42 + i * 32}q-5 9 0 11 5-2 0-11Z`, paint.blue)) +
+    repeat(
+      4,
+      (i) =>
+        `<g class="drip" style="--i:${i}">${shape(`M112 ${42 + i * 32}q-5 9 0 11 5-2 0-11Z`, paint.blue)}</g>`,
+    ) +
     shape('M96 170h34l-5 30h-24Z', paint.gray) +
     shape('M96 170q17-24 34 0') +
     shape('M34 200l12-46h8l12 46ZM30 200h40', paint.red) +
@@ -206,6 +213,8 @@ function hallway() {
 function bus() {
   const wheel = (x: number) => disc(x, 176, 15, '#39406b') + disc(x, 176, 6, paint.white);
   return (
+    shape('M24 191h300') +
+    '<g class="drive">' +
     box(38, 104, 250, 70, paint.white, 9) +
     `<path d="M39 150h248v15H39Z" fill="${paint.blue}"/>` +
     box(38, 104, 250, 70, 'none', 9) +
@@ -216,22 +225,23 @@ function bus() {
     wheel(92) +
     wheel(200) +
     disc(281, 160, 4, paint.yellow) +
+    '</g>' +
     shape('M330 200V70M318 70h24v26h-24Z', paint.red) +
-    person('ana', 366, 200, { flip: true, pose: 'wave' }) +
-    shape('M24 191h300')
+    person('ana', 366, 200, { flip: true, pose: 'wave' })
   );
 }
 
 export const scenes = {
-  agenda: { width: 300, wall: '#ffd96b', draw: agenda },
-  classroom: { width: 430, wall: '#a9d8f0', draw: classroom },
-  library: { width: 300, wall: '#f6b79b', draw: library },
-  counter: { width: 340, wall: '#c4d1fb', draw: counter },
-  workshop: { width: 480, wall: '#dfe7f7', draw: workshop },
-  leak: { width: 230, wall: '#c3e4d1', draw: leak },
-  hallway: { width: 246, wall: '#ffd96b', draw: hallway },
-  bus: { width: 400, wall: '#c3e4d1', draw: bus },
-};
+  agenda: { width: 300, wall: 'lilac', draw: agenda },
+  classroom: { width: 430, wall: 'sky', draw: classroom },
+  library: { width: 300, wall: 'peach', draw: library },
+  counter: { width: 340, wall: 'lilac', draw: counter },
+  workshop: { width: 480, wall: 'lilac', draw: workshop },
+  leak: { width: 230, wall: 'mint', draw: leak },
+  hallway: { width: 246, wall: 'sun', draw: hallway },
+  bus: { width: 400, wall: 'mint', draw: bus },
+  ...areaScenes,
+} satisfies Record<string, { width: number; wall: Tone; draw: () => string }>;
 
 export type SceneName = keyof typeof scenes;
 

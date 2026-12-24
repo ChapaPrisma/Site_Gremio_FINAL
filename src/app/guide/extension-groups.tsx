@@ -75,7 +75,8 @@ export default function ExtensionGroupsScreen() {
     <Screen
       title="Grupos de extensão e coletivos"
       scrollRef={scroll}
-      back={{ href: '/guide', label: 'Guia' }}>
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover="workshop">
       <PageHead title={page.title} />
       <Section tone="ice">
         <DataStatus
@@ -181,7 +182,7 @@ export default function ExtensionGroupsScreen() {
       <Section title="Seu grupo não está aqui?" split>
         <ThemedText>
           Fale com o Grêmio pelo{' '}
-          <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+          <TextLink href={{ pathname: '/union/[slug]', params: { slug: 'contato' } }}>
             Contato
           </TextLink>{' '}
           para incluir o grupo ou corrigir uma informação. Quando o site tiver login, cada grupo vai

@@ -7,7 +7,6 @@ import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { PageList, type PageListItem } from '@/components/page-list';
 import { RuledRow } from '@/components/ruled-row';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
@@ -79,9 +78,9 @@ export default function DisciplinesScreen() {
   };
 
   return (
-    <Screen title="Disciplinas" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Disciplinas" back={{ href: '/guide', label: 'Aluno' }} cover="library">
       <PageHead title={page.title} />
-      <Section tone="yellow" split aside={<Scene name="library" />}>
+      <Section tone="yellow">
         <TextField
           label="Código ou nome da disciplina"
           hint="Apelidos como “calc 2”, “algelin” e “mecflu” também funcionam."

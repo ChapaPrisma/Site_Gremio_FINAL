@@ -2,6 +2,8 @@
 
 As funcionalidades pensadas para o site. É uma lista para ter em mente, não um compromisso: itens marcados como **em avaliação** ainda podem sair, e outros podem entrar.
 
+A situação de cada item aparece no próprio site, em `/guide/features`.
+
 Os itens estão agrupados pelo que exigem para funcionar, porque isso define a tecnologia e a ordem em que fazem sentido. Como o site deve virar um app, cada item também tem uma linha no [tracker do app](app.md#tracker).
 
 ## Usos principais
@@ -25,10 +27,10 @@ O backend vem primeiro, e as funcionalidades entram **das que têm menos depend�
 | 1 | Cardápio | Página pública de cardápio da USP | Feito (#20) |
 | 2 | Páginas de conteúdo e apoio ao ingressante | Textos do Grêmio | Estrutura feita (#23); textos a preencher |
 | 3 | Fujas (comum e agêntico) | Armazenamento de arquivos; o agêntico, de um servidor MCP | Comum em andamento (#24); o agêntico fica para depois ([lista](fujas.md#para-depois-o-fuja-agêntico)) |
-| 4 | Atlética | Login e papéis por entidade, para a atlética publicar | |
+| 4 | Atlética | Login e papéis por entidade, para a atlética publicar | Página e placar feitos; publicar espera o login |
 | 5 | Login com Google | Credenciais do Google Cloud | Aguardando as credenciais |
 | 6 | Salas | USPolis confiável e uma forma de acessá-lo | Depende da diretoria |
-| 7 | Loja | Login, pagamento e regras de desconto | |
+| 7 | Loja | Login, pagamento e regras de desconto | Vitrine feita; a venda espera |
 | 8 | Notificações | App publicado nas lojas | |
 
 ## 1. Conteúdo

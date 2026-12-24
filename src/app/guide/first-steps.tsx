@@ -5,7 +5,6 @@ import { icon } from '@/art/icons';
 import { Art } from '@/components/art';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
@@ -68,9 +67,9 @@ export default function FirstStepsScreen() {
   }
 
   return (
-    <Screen title="Manual do bixo" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Manual do bixo" back={{ href: '/guide', label: 'Aluno' }} cover="hallway">
       <PageHead title={page.title} />
-      <Section tone="yellow" split aside={<Scene name="hallway" />}>
+      <Section tone="yellow">
         <ThemedText type="lead">
           Acabou de entrar na Poli? Cada passo leva a uma ferramenta do site, mais ou menos na ordem
           em que você vai precisar delas. Abrir um link marca o passo como visto.
@@ -93,7 +92,7 @@ export default function FirstStepsScreen() {
         ))}
         <ThemedText>
           Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em{' '}
-          <TextLink href="/guide/contato">Contato</TextLink>.
+          <TextLink href="/union/contato">Contato</TextLink>.
         </ThemedText>
       </Section>
     </Screen>

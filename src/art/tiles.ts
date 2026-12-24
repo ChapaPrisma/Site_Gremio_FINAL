@@ -1,6 +1,7 @@
 // Azulejos: poucas formas (quarto de círculo, folha, círculo, triângulo), giradas dentro de um
 // quadrado de 100 por 100. Cada grupo de extensão tem o seu, e cada data da Agenda usa o do tipo
-// dela. Só esses dois lugares usam azulejo, para ele continuar querendo dizer alguma coisa.
+// dela. O mesmo vale para a parede de parcerias (cada azulejo é um grupo), o azulejo de cada turma e a
+// linha do tempo do Grêmio. Só como mosaico da capa do Início e estampa da Loja ele é só bonito.
 
 export type TileShape =
   | 'quarter'
@@ -126,4 +127,75 @@ export function groupTile(name: string, areaIndex: number, indexInArea: number):
   // Meio azulejo branco sumiria no fundo da página: nesse desenho, as cores trocam de lugar.
   const colors = shape === 'half' && main === tileColors.white ? [accent, main] : [main, accent];
   return tile({ shape, turn: hash(name) % 4, background, main: colors[0], accent: colors[1] });
+}
+
+// ---------- Painéis: azulejos sem dono, para a abertura do Início e as paredes ----------
+
+const panelColors: [background: string, main: string, accent: string][] = [
+  [tileColors.yellow, tileColors.blue, tileColors.white],
+  [tileColors.sky, tileColors.blue, tileColors.white],
+  [tileColors.white, tileColors.blue, tileColors.yellow],
+  [tileColors.brick, tileColors.white, tileColors.yellow],
+  [tileColors.navy, tileColors.sky, tileColors.yellow],
+  [tileColors.green, tileColors.white, tileColors.yellow],
+  [tileColors.yellow, tileColors.brick, tileColors.white],
+];
+
+// O mesmo número dá sempre o mesmo azulejo.
+export function panelTile(index: number): string {
+  const [background, main, accent] = panelColors[(index * 3) % panelColors.length];
+  return tile({
+    shape: groupShapes[(index * 5) % groupShapes.length],
+    turn: (index * 7) % 4,
+    background,
+    main,
+    accent,
+  });
+}
+
+// ---------- Turmas: um padrão para cada curso e ano de formatura ----------
+
+const classColors: [background: string, main: string, accent: string][] = [
+  [tileColors.blue, tileColors.yellow, tileColors.white],
+  [tileColors.green, tileColors.white, tileColors.yellow],
+  [tileColors.yellow, tileColors.blue, tileColors.brick],
+  [tileColors.navy, tileColors.sky, tileColors.yellow],
+  [tileColors.brick, tileColors.white, tileColors.yellow],
+  [tileColors.sky, tileColors.blue, tileColors.white],
+  [tileColors.white, tileColors.blue, tileColors.brick],
+  [tileColors.blue, tileColors.sky, tileColors.brick],
+  [tileColors.yellow, tileColors.green, tileColors.white],
+  [tileColors.navy, tileColors.yellow, tileColors.brick],
+  [tileColors.white, tileColors.brick, tileColors.blue],
+];
+const classShapes: TileShape[] = [
+  'rings',
+  'leaf',
+  'flower',
+  'corners',
+  'moons',
+  'half',
+  'checker',
+  'waves',
+  'quarter',
+  'dot',
+];
+
+// O curso dá as cores; o ano dá os dois desenhos e os giros. São 16 peças espelhadas, como num painel
+// de azulejo de verdade. De 1903 a 2031, as 1.419 combinações dos 11 cursos são todas diferentes.
+export function classTile(courseIndex: number, year: number): string {
+  const [background, main, accent] = classColors[courseIndex % classColors.length];
+  const outer = classShapes[year % 10];
+  const inner = classShapes[(Math.floor(year / 10) + year * 3 + courseIndex) % 10];
+  const turn = Math.floor(year / 100) + (Math.floor(year / 10) % 4);
+  const piece = (x: number, y: number) => {
+    const middle = x > 0 && x < 3 && y > 0 && y < 3;
+    // Cada quarto do painel é o espelho do outro.
+    const quadrant = x < 2 ? (y < 2 ? 0 : 3) : y < 2 ? 1 : 2;
+    const [ground, front] = (x + y) % 2 === 0 || middle ? [background, main] : [main, background];
+    return `<g transform="translate(${x * 100} ${y * 100}) rotate(${((quadrant + turn) % 4) * 90} 50 50)"><rect width="100" height="100" fill="${ground}"/>${shapes[middle ? inner : outer](front, accent, ground)}</g>`;
+  };
+  let content = '';
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) content += piece(x, y);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${content}</svg>`;
 }

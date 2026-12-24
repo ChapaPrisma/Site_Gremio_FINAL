@@ -1,9 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { SHOW_FUJAS } from '../src/constants/flags';
+import { mockTable } from './mocks';
 
 // Confere o site exportado (dist/) num navegador de verdade: o que o CLAUDE.md
 // pede antes de dar uma página como pronta e o checklist de entrega do PR.
+
+// Cada teste abre a sua página: podem rodar ao mesmo tempo.
+test.describe.configure({ mode: 'parallel' });
 
 const pages = [
   { path: '', name: 'inicio', h1: 'Grêmio Politécnico', title: 'Grêmio Politécnico' },
@@ -42,7 +46,33 @@ const pages = [
     h1: 'Sobre',
     title: 'Sobre · Grêmio Politécnico',
   },
-  { path: 'guide', name: 'guia', h1: 'Guia', title: 'Guia · Grêmio Politécnico' },
+  {
+    path: 'guide',
+    name: 'aluno',
+    h1: 'Área do aluno',
+    title: 'Área do aluno · Grêmio Politécnico',
+  },
+  {
+    path: 'guide/sports',
+    name: 'atletica',
+    h1: 'Atlética',
+    title: 'Atlética · Grêmio Politécnico',
+  },
+  { path: 'guide/search', name: 'busca', h1: 'Busca', title: 'Busca · Grêmio Politécnico' },
+  { path: 'union', name: 'o-gremio', h1: 'O Grêmio', title: 'O Grêmio · Grêmio Politécnico' },
+  {
+    path: 'union/alumni',
+    name: 'ex-alunos',
+    h1: 'Ex-alunos',
+    title: 'Ex-alunos · Grêmio Politécnico',
+  },
+  {
+    path: 'union/partners',
+    name: 'parcerias',
+    h1: 'Parcerias',
+    title: 'Parcerias · Grêmio Politécnico',
+  },
+  { path: 'union/shop', name: 'loja', h1: 'Loja', title: 'Loja · Grêmio Politécnico' },
   {
     path: 'guide/disciplines',
     name: 'disciplinas',
@@ -75,13 +105,13 @@ const pages = [
     title: 'Grupos de extensão e coletivos · Grêmio Politécnico',
   },
   {
-    path: 'guide/projects',
+    path: 'union/projects',
     name: 'projetos',
     h1: 'Projetos com grupos e empresas',
     title: 'Projetos com grupos e empresas · Grêmio Politécnico',
   },
   {
-    path: 'guide/transparency',
+    path: 'union/transparency',
     name: 'transparencia',
     h1: 'Transparência',
     title: 'Transparência · Grêmio Politécnico',
@@ -123,7 +153,7 @@ const pages = [
     title: 'Futebol de botão · Grêmio Politécnico',
   },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
-  // título e descrição, e "Guia" no h1.
+  // título e descrição, e o h1 provisório.
   {
     path: 'guide/bandejoes',
     name: 'guia-bandejoes',
@@ -150,12 +180,13 @@ function collectErrors(page: Page, expectedNotFound?: RegExp) {
 }
 
 // Elementos que passam da borda direita da tela: rolagem horizontal ou conteúdo cortado.
-// O desenho dentro de um <svg> (como as ruas do mapa aproximado) é cortado pelo próprio svg, que
-// continua sendo conferido; por isso os elementos de dentro dele não contam.
+// Não contam o que está dentro de um <svg> (cortado por ele), do mosaico da capa (enfeite que sai da
+// tela de propósito) e do letreiro (que rola dentro da própria faixa).
 function elementsPastRightEdge(page: Page) {
   return page.evaluate(() =>
     Array.from(document.querySelectorAll('#root *'))
-      .filter((element) => !element.parentElement?.closest('svg'))
+      .filter((element) => !element.parentElement?.closest('svg, .sign-window'))
+      .filter((element) => !element.closest('.mosaic'))
       .filter((element) => {
         const box = element.getBoundingClientRect();
         return box.width > 0 && box.right > window.innerWidth + 1;
@@ -187,6 +218,12 @@ function wordsSplitAcrossLines(page: Page) {
   });
 }
 
+// Jogos e vagas começam vazios, e as tabelas só chegam ao banco junto com esta parte do site.
+test.beforeEach(async ({ page }) => {
+  await mockTable(page, 'matches', []);
+  await mockTable(page, 'internships', []);
+});
+
 for (const info of pages) {
   test.describe(`página ${info.name}`, () => {
     test('HTML estático tem idioma, título, descrição e o h1 esperado', async ({ request }) => {
@@ -205,6 +242,8 @@ for (const info of pages) {
       }) => {
         const errors = collectErrors(page);
         await page.setViewportSize({ width, height: 900 });
+        // As posições finais: com movimento, uma peça pode estar no meio do caminho.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(info.path);
         await expect(page.getByRole('heading', { level: 1, name: info.h1 })).toBeVisible();
         await expect(page).toHaveTitle(info.title);
@@ -219,11 +258,40 @@ for (const info of pages) {
   });
 }
 
-test('funcionalidades: a lista vem do banco', async ({ page }) => {
+for (const path of ['', 'guide', 'union', 'union/alumni', 'union/partners', 'guide/sports']) {
+  for (const width of [375, 1440]) {
+    test(`com movimento, /${path} em ${width} px: rola até o fim sem erro nem rolagem de lado`, async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const screen = page.locator('.screen').last();
+      for (let step = 0; step < 14; step += 1) {
+        await screen.evaluate((element) => element.scrollBy(0, 700));
+        await page.waitForTimeout(60);
+      }
+      const sideways = await screen.evaluate((element) => {
+        element.scrollLeft = 50;
+        return element.scrollLeft;
+      });
+      expect(sideways).toBe(0);
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('funcionalidades: a lista vem do banco, com a situação e o link de cada uma', async ({
+  page,
+}) => {
   await page.goto('guide/features');
   // Cada grupo é um h2; o estado de erro não tem nenhum.
   await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
   await expect(page.getByText('Não foi possível carregar a lista')).toHaveCount(0);
+  const menu = page.getByRole('listitem').filter({ hasText: 'Cardápio dos bandejões' });
+  await expect(menu.getByText('Pronta')).toBeVisible();
+  await expect(menu.getByRole('link')).toHaveAttribute('href', /\/menu$/);
 });
 
 test('cardápio: os quatro bandejões, com dias para escolher', async ({ page }) => {
@@ -281,28 +349,32 @@ test('guia: do primeiro nível até uma página, com links e volta', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('guia: lista todas as ferramentas, e cada uma volta para ele', async ({ page }) => {
-  await page.goto('guide');
-  for (const path of [
-    'rooms',
-    'buses',
-    'disciplines',
-    'extension-groups',
-    'buildings',
-    'campus',
-    'first-steps',
-    'demands',
-    'problems',
-    'transparency',
-    'projects',
-    'about',
-    'button-football',
-  ]) {
-    await page.goto('guide');
-    await page.getByRole('main').locator(`a[href$="/guide/${path}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`/guide/${path}$`));
-    await page.getByRole('link', { name: '← Guia' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Guia', exact: true })).toBeVisible();
+test('cada ferramenta se alcança pela Busca e volta para a sua área', async ({ page }) => {
+  test.setTimeout(60_000);
+  const student = { back: '← Aluno', h1: 'Área do aluno' };
+  const union = { back: '← O Grêmio', h1: 'O Grêmio' };
+  for (const [path, area] of [
+    ['guide/rooms', student],
+    ['guide/buses', student],
+    ['guide/disciplines', student],
+    ['guide/extension-groups', student],
+    ['guide/sports', student],
+    ['guide/buildings', student],
+    ['guide/campus', student],
+    ['guide/first-steps', student],
+    ['guide/demands', student],
+    ['guide/problems', student],
+    ['union/transparency', union],
+    ['union/projects', union],
+    ['union/shop', union],
+    ['union/alumni', union],
+    ['union/partners', union],
+  ] as const) {
+    await page.goto('guide/search');
+    await page.getByRole('main').locator(`a[href$="/${path}"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    await page.getByRole('link', { name: area.back }).click();
+    await expect(page.getByRole('heading', { level: 1, name: area.h1, exact: true })).toBeVisible();
   }
 });
 
@@ -317,24 +389,24 @@ test('sem internet e sem cópia, dá para tentar de novo', async ({ page, contex
   await expect(page.getByRole('heading', { name: 'Central', exact: true })).toBeVisible();
 });
 
-test('guia: página que não existe avisa e leva ao guia', async ({ page }) => {
+test('página de texto que não existe avisa e leva à área do aluno', async ({ page }) => {
   await page.goto('guide/pagina-que-nao-existe');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ver o guia' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver a área do aluno' })).toBeVisible();
 });
 
 test('navegação pelo cabeçalho troca a página e o título da aba', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('');
-  await page.getByRole('navigation').getByRole('link', { name: 'Guia' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Aluno', exact: true }).click();
   await expect(page).toHaveURL(/\/guide$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Guia' })).toBeVisible();
-  await expect(page).toHaveTitle('Guia · Grêmio Politécnico');
+  await expect(page.getByRole('heading', { level: 1, name: 'Área do aluno' })).toBeVisible();
+  await expect(page).toHaveTitle('Área do aluno · Grêmio Politécnico');
 
-  // Sobre saiu do cabeçalho e fica no fim do guia; Funcionalidades, dentro dele.
-  await page.getByRole('link', { name: 'Sobre', exact: true }).click();
+  // Sobre fica no rodapé; Funcionalidades, dentro dele.
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Sobre o site' }).click();
   await expect(page).toHaveURL(/\/guide\/about$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible();
   await expect(page).toHaveTitle('Sobre · Grêmio Politécnico');

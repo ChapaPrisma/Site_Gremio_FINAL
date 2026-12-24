@@ -9,7 +9,6 @@ import { Builder } from '@/components/rooms/builder';
 import { ClassSearch } from '@/components/rooms/class-search';
 import { FreeRooms } from '@/components/rooms/free-rooms';
 import { MyTimetable } from '@/components/rooms/my-timetable';
-import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
@@ -131,7 +130,7 @@ export default function RoomsScreen() {
   const currentPeriod = periods.find((item) => item.key === activePeriod);
 
   return (
-    <Screen title="Salas e grade" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Salas e grade" back={{ href: '/guide', label: 'Aluno' }} cover="classroom">
       <PageHead title={page.title} />
       <Section tone="yellow">
         <ThemedText type="lead" style={styles.intro}>
@@ -236,7 +235,7 @@ export default function RoomsScreen() {
             </View>
           </Section>
 
-          <Section tone="ice" title="De onde vêm os dados" split aside={<Scene name="classroom" />}>
+          <Section tone="ice" title="De onde vêm os dados" split>
             <ThemedText>
               Salas, ocupação e a sala de cada aula:{' '}
               <TextLink href="https://www.uspolis.com.br/public/allocations">USPolis</TextLink>, o

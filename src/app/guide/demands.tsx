@@ -63,7 +63,7 @@ export default function DemandsScreen() {
   }
 
   return (
-    <Screen title="Demandas" back={{ href: '/guide', label: 'Guia' }}>
+    <Screen title="Demandas" back={{ href: '/guide', label: 'Aluno' }} cover="counter">
       <PageHead title={page.title} />
       <Section>
         <View style={styles.columns}>
@@ -78,7 +78,7 @@ export default function DemandsScreen() {
                 <ThemedText type="bold">
                   O envio ainda não funciona: falta definir para onde a mensagem vai. Por enquanto,
                   fale com o Grêmio pelo{' '}
-                  <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+                  <TextLink href={{ pathname: '/union/[slug]', params: { slug: 'contato' } }}>
                     Contato
                   </TextLink>
                   .
