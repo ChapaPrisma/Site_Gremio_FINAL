@@ -2,6 +2,10 @@
 
 O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
 
+## 2026-12-23
+
+- A página Sobre deixa de citar a chapa (#41)
+
 ## 2026-12-18
 
 - Aba Guia, com o guia do ingressante (semana de recepção, documentos, bandejões e salas), cursos e CAs, tradições, extensão, Minerva, parcerias e contato. Os textos ainda estão a preencher e podem ser editados sem atualizar o app (#23)

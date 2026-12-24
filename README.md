@@ -8,7 +8,7 @@ Site do Grêmio Politécnico da USP.
 
 | Gestão | Responsáveis | Contato |
 |---|---|---|
-| *Prisma* | *Diretoria de TECH* | *chapa.poli.prisma@gmail.com* |
+| *a preencher* | *Diretoria de TECH* | *a preencher: e-mail institucional do Grêmio* |
 
 ### Serviços e acessos
 
