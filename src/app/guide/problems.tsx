@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { LineColors, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
+import { demandsEmail } from '@/lib/demands';
 import { poliFrame } from '@/lib/poli-buildings';
 import {
   categoryLabel,
@@ -69,8 +70,15 @@ export default function ProblemsScreen() {
           registrado aparece no mapa do campus, com a situação e quantas pessoas também o viram.
         </ThemedText>
         <ThemedText>
-          O registro de problemas ainda não está aberto. Para falar de um problema agora, use o{' '}
-          <TextLink href="/guide/demands">formulário de demandas</TextLink>.
+          O registro de problemas ainda não está aberto. Para falar de um problema agora,{' '}
+          {demandsEmail ? (
+            <TextLink href="/guide/demands">mande uma demanda</TextLink>
+          ) : (
+            <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+              fale com o Grêmio
+            </TextLink>
+          )}
+          .
         </ThemedText>
       </Section>
 

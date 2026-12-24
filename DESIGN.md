@@ -88,6 +88,8 @@ Duas cores de bandeira, uma de destaque e um azul quase preto para o texto.
 - **Tinta** (#161c47): texto. **Tinta suave** (#545c86): texto de apoio.
 - **Gelo** (#eceffa): faixa de apoio e fundo de mapa. **Noite** (#0d1136): fundo do tema escuro.
 
+No escuro, o título e o contorno clareiam (#cdd4f7), a faixa de apoio vira #181e52 e a amarela, #232d7d.
+
 Tijolo e gramado só existem dentro dos desenhos (azulejos, campo, refresco da bandeja).
 
 ### Named Rules
@@ -102,8 +104,8 @@ Tijolo e gramado só existem dentro dos desenhos (azulejos, campo, refresco da b
 
 ### Hierarchy
 
-- **Display** (`title`): nome da página e a contagem da Agenda.
-- **Headline** (`subtitle`): título de cada faixa.
+- **Display** (`title`, de 37 a 78 px conforme a tela): nome da página e a contagem da Agenda.
+- **Headline** (`subtitle`, de 28 a 42 px): título de cada faixa.
 - **Title** (`heading`): nome de um item.
 - **Body** (`default`, 17/26 px; `lead` um pouco maior; `small` para fonte e observação). Linha de texto com 680 px no máximo.
 
@@ -111,7 +113,9 @@ Tijolo e gramado só existem dentro dos desenhos (azulejos, campo, refresco da b
 
 ## Layout
 
-Faixas de ponta a ponta (`Section`), conteúdo com 1200 px no máximo e 20 px de margem. Na tela larga, `split` põe o título à esquerda e o conteúdo à direita; no celular, um embaixo do outro. Listas usam `RuledRow` (fio de 4 px, nome, conteúdo) no lugar de grades de cartões. O corte entre celular e tela larga é 760 px.
+Faixas de ponta a ponta (`Section`), conteúdo com 1200 px no máximo e 20 px de margem. Na tela larga, `split` põe o título à esquerda e o conteúdo à direita; no celular, um embaixo do outro. Listas usam `RuledRow` (fio de 4 px, nome, conteúdo) no lugar de grades de cartões. O corte entre celular e tela larga é 760 px; a bandeja deitada e o painel do ano pedem mais espaço (880 e 900 px).
+
+Todo toque tem 44 px de altura, inclusive o link sozinho na linha. Enquanto os dados não chegam, `DataStatus` reserva a altura da tela, para nada saltar depois.
 
 ## Elevation & Depth
 
@@ -138,6 +142,8 @@ Canto reto em botão, campo, chip e moldura. Redondo só no que é redondo de ve
 - **Do** começar a tela pela resposta: o prato, a data, a sala.
 - **Do** escrever o que o desenho mostra; o desenho é ilustração (`aria-hidden`) ou tem rótulo.
 - **Do** conferir claro e escuro em 375, 1024 e 1440 px.
+- **Do** responder perto do toque: o que muda longe leva a tela e o foco até lá (`scrollToView`, `focusView`).
+- **Do** apontar um caminho no estado vazio: a próxima refeição, a próxima data.
 - **Do** animar só quando algo mudou de estado, e respeitar quem pede menos movimento.
 
 ### Don't:

@@ -169,6 +169,9 @@ function Campus({ now }: { now: SaoPauloNow | null }) {
               <ThemedText type="heading" role="heading" aria-level={2}>
                 Prédios da Poli
               </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                O tempo a pé conta a partir do Biênio.
+              </ThemedText>
               <View role="list">
                 <PlaceRow
                   name={bienio.name}
@@ -180,7 +183,7 @@ function Campus({ now }: { now: SaoPauloNow | null }) {
                   <PlaceRow
                     key={building.id}
                     name={building.name}
-                    detail={`${walkLabel(building)} do Biênio`}
+                    detail={walkLabel(building)}
                     selected={building.id === selected}
                     onPress={() => goTo(building.id)}
                   />

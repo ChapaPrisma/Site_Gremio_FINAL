@@ -38,6 +38,8 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Circulares: "A posição ao vivo dos ônibus não está funcionando agora" o tempo todo | [Posição ao vivo (Olho Vivo)](#posição-ao-vivo-olho-vivo) |
 | Circulares: uma linha some do mapa, uma parada está no lugar errado ou o horário não bate | [Trajetos dos circulares (GTFS)](#trajetos-dos-circulares-gtfs) |
 | O mapa do campus fica em branco, sem prédios, ou não arrasta | [Mapa do campus (OpenStreetMap)](#mapa-do-campus-openstreetmap) |
+| A maquete do campus não abre, ou um bandejão está no lugar errado | [Campus em 3D](#campus-em-3d-threejs) |
+| O site abre sem cabeçalho, com a navegação empilhada ou com a fonte do sistema | [Identidade visual](#identidade-visual) |
 | Disciplinas: a ficha diz que ainda não foi copiada há dias, ou a busca não acha uma disciplina nova | [JupiterWeb (disciplinas)](#jupiterweb-disciplinas) |
 
 ## Por peça
@@ -284,6 +286,32 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Prédios da Poli fora do desenho.** As posições dos prédios de cada curso ("Onde fica cada engenharia") estão em [src/lib/poli-buildings.ts](../src/lib/poli-buildings.ts), separadas do `campus-map.json`. Gerar o mapa de novo não as muda; um prédio novo ou mudado se corrige ali.
 
 **Por onde começar:** `npx playwright test e2e/buses.spec.ts`. Para gerar o mapa de novo: `node scripts/campus-map/build.mjs` e confira a tela das circulares.
+
+### Campus em 3D (three.js)
+
+**Do que depende:** de `three` e de WebGL 2, só na web ([src/components/campus-scene.web.tsx](../src/components/campus-scene.web.tsx) e [src/lib/campus-scene/](../src/lib/campus-scene/)), e do mesmo `campus-map.json` do mapa em 2D. Sem WebGL, no iOS e no Android, a página mostra o mapa em 2D.
+
+**O que pode mudar e quebrar:**
+
+- **Um `import` comum de `three`.** Ele (cerca de 205 kB comprimidos) só pode ser carregado por `import()` em `campus-scene.web.tsx`; de outro jeito, vai para o pacote de todas as páginas. Um teste confere.
+- **Id de restaurante novo ou trocado.** A posição de cada bandejão está em [places.ts](../src/lib/campus-scene/places.ts), ligada ao id de `public.restaurants`. As posições ainda precisam ser conferidas.
+- **Gerar o mapa de novo.** Prédios, ruas e trajetos vêm dos mesmos dados: confira as duas telas.
+- **Computador sem placa de vídeo.** A página reconhece o desenho por software pelo nome (SwiftShader, llvmpipe) e tira sombras e movimento. Um nome fora da lista cai no modo completo, que fica lento.
+- **Celular simples.** Numa simulação de aparelho 4 vezes mais lento, a maquete levou de 3 a 7 s para abrir, com o mapa em 2D na tela enquanto isso. Ainda não foi testada num celular de verdade, nem no Safari ou no Firefox.
+
+**Por onde começar:** `npx playwright test e2e/campus.spec.ts` e abrir `/guide/campus`.
+
+### Identidade visual
+
+**Do que depende:** das cores de [src/constants/theme.ts](../src/constants/theme.ts), que viram variáveis de CSS em [src/lib/theme-css.ts](../src/lib/theme-css.ts); das classes de [src/global.css](../src/global.css), que só existem na web; e das fontes em `assets/fonts` (TTF no app, WOFF2 na web).
+
+**O que pode mudar e quebrar:**
+
+- **Fonte trocada só num formato.** Trocar um TTF pede gerar o WOFF2 de novo: com `fonttools` e `brotli` no Python, abrir com `TTFont`, pôr `flavor = 'woff2'` e salvar.
+- **Atualização do `react-native-web`.** As classes de `global.css` entram pelo truque de [web-class.ts](../src/lib/web-class.ts). Se ele parar de valer, o site abre com o layout do app: navegação e cabeçalho sem forma são o primeiro sinal.
+- **Token novo.** Um token que a faixa clara muda precisa valer também no escuro; `theme-css.ts` faz isso sozinho para os que estão em `Tones`.
+
+**Por onde começar:** os prints de `npm run test:web`, em `screenshots/web/`.
 
 ### USPolis e JupiterWeb
 

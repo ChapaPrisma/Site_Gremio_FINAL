@@ -58,7 +58,7 @@ Situação: **não iniciado**, **no site** (feito no site, sem cuidado específi
 | Grupos de extensão | Pronto para app | Feito: grupos em `public.extension_groups`, lógica em `src/lib/extension-groups.ts`, cópia no aparelho; links abrem fora do app. Pendente: cada grupo editar a própria linha, com login |
 | Projetos e parcerias | Pronto para app só na leitura (tabelas vazias) | Feito: `public.projects` e `public.project_updates`, lógica em `src/lib/projects.ts`, cópia no aparelho. Pendente: publicar pelo site com login (diretoria) |
 | Demandas | Pronto para app (falta o e-mail do Grêmio) | Feito: o formulário monta um `mailto:` em `src/lib/demands.ts` e abre com `Linking`, que no site abre o programa de e-mail e no app entrega ao app de e-mail do aparelho. Nada é guardado. Pendente: conferir no celular sem app de e-mail configurado |
-| Início (resumo) | Pronto para app | Feito: bandejões abertos agora (`public.restaurant_hours` + cardápio de hoje, conta em `src/lib/restaurants-now.ts`), próximas datas da Agenda, avisos (`public.notices`) e atalhos, tudo com cópia no aparelho. A hora é a de São Paulo, não a do aparelho |
+| Início (resumo) | Pronto para app | Feito: bandejões abertos agora (`public.restaurant_hours` + cardápio de hoje, conta em `src/lib/restaurants-now.ts`), próximas datas da Agenda, avisos (`public.notices`) e as ferramentas do dia a dia (`src/lib/tools.ts`, a mesma lista do Guia), tudo com cópia no aparelho. A hora é a de São Paulo, não a do aparelho |
 | Ex-alunos | Não iniciado | Envio de foto pela câmera ou galeria |
 | Vagas de estágio | Não iniciado | |
 | Loja | Não iniciado | Confirmar as regras das lojas de apps para pagamento de produtos físicos |

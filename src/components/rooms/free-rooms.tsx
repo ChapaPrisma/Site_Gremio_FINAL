@@ -77,7 +77,7 @@ export function FreeRooms({
 
   return (
     <View style={styles.section}>
-      <ThemedText type="subtitle" style={styles.intro}>
+      <ThemedText type="heading" style={styles.intro}>
         Às {formatTime(minute)}, {free} de {total} salas estão sem nada registrado no USPolis.
       </ThemedText>
       {minutesLate !== null && minutesLate > 3 * 60 && (
