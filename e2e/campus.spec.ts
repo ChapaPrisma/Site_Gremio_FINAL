@@ -257,10 +257,9 @@ test.describe('campus em 3D: tela', () => {
       'true',
     );
     await expect(page.getByText('Paradas na porta de prédios da Poli: Biênio.')).toBeVisible();
-    await expect(page.getByRole('link', { name: /Paradas e horários de cada linha/ })).toHaveAttribute(
-      'href',
-      /\/guide\/buses$/,
-    );
+    await expect(
+      page.getByRole('link', { name: /Paradas e horários de cada linha/ }),
+    ).toHaveAttribute('href', /\/guide\/buses$/);
   });
 
   test('com movimento reduzido, o ônibus espera parado', async ({ page }) => {
@@ -422,7 +421,10 @@ test.describe('campus em 3D: tela', () => {
     await openCampus(page);
     await slow(scene(page)).toBeVisible();
     await page.getByRole('link', { name: 'Endereços e cursos de cada prédio' }).click();
-    await expect(page.getByRole('heading', { level: 1 }).last()).toBeVisible();
+    // Pelo nome: o h1 desta página também serviria, e o teste voltaria antes de sair dela.
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Onde fica cada engenharia' }),
+    ).toBeVisible();
     await page.goBack();
     await slow(scene(page)).toBeVisible();
     await expect(page.locator('.campus-canvas')).toHaveCount(1);
