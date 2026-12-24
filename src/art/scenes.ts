@@ -1,7 +1,8 @@
 import type { Tone } from '@/constants/theme';
 
-import { box, disc, ink, paint, person, place, repeat, seated, shape, tube } from './people';
+import { box, desk, disc, ink, paint, person, place, repeat, seated, shape, tube } from './people';
 import { areaScenes, group } from './scenes-areas';
+import { projectScenes } from './scenes-projects';
 import { traditionScenes } from './scenes-traditions';
 
 // Cenas do campus, uma por assunto do Guia. O chão fica em y = 200.
@@ -16,16 +17,6 @@ const plant = (x: number, y: number, scale = 1) =>
       paint.green,
     ) + shape('M-13-24h26l-4 24h-18Z', paint.red),
     scale,
-  );
-
-const desk = (x: number, y: number) =>
-  place(
-    x,
-    y,
-    shape('M-14 6h30v5h-30Z', paint.wood) +
-      shape('M-14 8L-20-30h7l4 36', paint.lightWood) +
-      shape('M-10 11l-5 29M12 11l4 29') +
-      shape('M14 6L22-12M12-13h28l-3 5H12Z', paint.wood),
   );
 
 const line = (d: string, color: string, width: number) =>
@@ -261,6 +252,7 @@ export const scenes = {
   bus: { width: 400, wall: 'mint', draw: bus },
   ...areaScenes,
   ...traditionScenes,
+  ...projectScenes,
 } satisfies Record<string, { width: number; wall: Tone; draw: () => string }>;
 
 export type SceneName = keyof typeof scenes;

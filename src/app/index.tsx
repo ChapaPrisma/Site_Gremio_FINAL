@@ -86,12 +86,13 @@ export default function HomeScreen() {
       </Section>
       <Section tone="night" title="Toda turma tem um azulejo">
         <ThemedText type="lead" style={styles.lead}>
-          Escolha o curso e o ano de formatura. O desenho é sempre o mesmo para a mesma turma, e só
-          dela.
+          Cada curso e ano de formatura tem o seu desenho, sempre o mesmo.
         </ThemedText>
-        <ClassTileMaker />
+        <View style={webClass('tile-teaser')}>
+          <ClassTileMaker />
+        </View>
         <TextLink href="/union/alumni" type="strong">
-          Para quem já se formou
+          Achar o azulejo da minha turma
         </TextLink>
       </Section>
     </Screen>

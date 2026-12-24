@@ -317,9 +317,9 @@ function Counter({ restaurant, now }: { restaurant: RestaurantHours; now: SaoPau
           <ThemedText type="bold" numberOfLines={2} style={styles.ink}>
             {dish ?? status?.status ?? 'Cardápio da semana'}
           </ThemedText>
-          {dish && (
+          {status && (
             <ThemedText type="small" style={styles.ink}>
-              {status?.status}
+              {dish ? status.status : 'Ver a semana'}
             </ThemedText>
           )}
         </View>

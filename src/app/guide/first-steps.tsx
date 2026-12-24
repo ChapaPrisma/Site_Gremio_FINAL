@@ -148,7 +148,6 @@ function Step({
             ))}
           </View>
         </View>
-        {/* Só na tela larga: no celular, a lista precisa caber em poucas roladas. */}
         {process.env.EXPO_OS === 'web' && (
           <View style={webClass('step-art')}>
             <SceneArt name={step.scene} />

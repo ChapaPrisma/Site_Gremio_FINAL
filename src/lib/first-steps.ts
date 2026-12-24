@@ -74,7 +74,7 @@ const allSteps: FirstStep[] = [
   },
   {
     id: 'course',
-    scene: 'gears',
+    scene: 'mechanical',
     title: 'Conheça o seu curso',
     text: 'Cada curso tem uma página com as matérias do primeiro semestre e o centro acadêmico. Depois do Biênio, as aulas vão para o prédio do seu curso.',
     links: [

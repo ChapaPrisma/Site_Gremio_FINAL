@@ -17,8 +17,8 @@ import { Toned } from './toned';
 const panels: { deed: Deed; scene: SceneName; wide: boolean }[] = [
   { deed: deeds.school, scene: 'school', wide: true },
   { deed: deeds.languages, scene: 'languages', wide: false },
-  { deed: deeds.classes, scene: 'classroom', wide: false },
-  { deed: deeds.girls, scene: 'chemical', wide: true },
+  { deed: deeds.classes, scene: 'tutoring', wide: false },
+  { deed: deeds.girls, scene: 'lab', wide: true },
 ];
 
 const formatted = (value: number) => value.toLocaleString('pt-BR');

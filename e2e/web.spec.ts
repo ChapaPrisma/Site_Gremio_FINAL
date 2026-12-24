@@ -351,6 +351,7 @@ test('guia: do primeiro nível até uma página, com links e volta', async ({ pa
 
 test('cada ferramenta se alcança pela Busca e volta para a sua área', async ({ page }) => {
   test.setTimeout(60_000);
+  const errors = collectErrors(page);
   const student = { back: '← Aluno', h1: 'Área do aluno' };
   const union = { back: '← O Grêmio', h1: 'O Grêmio' };
   for (const [path, area] of [
@@ -374,8 +375,12 @@ test('cada ferramenta se alcança pela Busca e volta para a sua área', async ({
     await page.getByRole('main').locator(`a[href$="/${path}"]`).first().click();
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
     await page.getByRole('link', { name: area.back }).click();
-    await expect(page.getByRole('heading', { level: 1, name: area.h1, exact: true })).toBeVisible();
+    // Sem placa de vídeo, o Campus em 3D ainda está sendo desenhado e segura a volta por alguns segundos.
+    await expect(page.getByRole('heading', { level: 1, name: area.h1, exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
   }
+  expect(errors).toEqual([]);
 });
 
 test('sem internet e sem cópia, dá para tentar de novo', async ({ page, context }) => {

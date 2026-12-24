@@ -154,6 +154,17 @@ export function person(who: keyof typeof cast, x: number, y: number, options: Pe
   return place(x, y, `<g class="person" style="--i:${order}">${body}</g>`, flip ? -scale : scale);
 }
 
+// Carteira de sala de aula, com o assento em (x, y).
+export const desk = (x: number, y: number) =>
+  place(
+    x,
+    y,
+    shape('M-14 6h30v5h-30Z', paint.wood) +
+      shape('M-14 8L-20-30h7l4 36', paint.lightWood) +
+      shape('M-10 11l-5 29M12 11l4 29') +
+      shape('M14 6L22-12M12-13h28l-3 5H12Z', paint.wood),
+  );
+
 // Pessoa sentada de lado, com o assento em (x, y).
 export function seated(who: keyof typeof cast, x: number, y: number) {
   const look: Look = cast[who];

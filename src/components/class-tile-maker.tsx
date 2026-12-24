@@ -48,7 +48,7 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
             style={[styles.tile, !valid && styles.invalid, webClass('class-tile')]}
           />
         </View>
-        <View style={styles.controls}>
+        <View style={[styles.controls, webClass('class-controls')]}>
           <ThemedText style={styles.name} themeColor="heading" aria-live="polite">
             {valid ? title : courses[course]}
           </ThemedText>

@@ -519,6 +519,11 @@
     width: 74px;
     height: 34px;
     margin: 0;
+    overflow: visible;
+  }
+  /* A porta de enrolar ocupa todo o vão ao lado da placa, que fica por cima dela */
+  #root .room-counter .shutter {
+    left: -400px;
   }
   #root .counter-text {
     flex: 1;
@@ -612,8 +617,17 @@
   align-self: flex-end;
   margin-bottom: -28px;
 }
+/* No celular, a cena fica à direita do "marcar como visto", sem gastar altura */
 @media (max-width: 760px) {
   #root .step-art {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 16px);
+    width: 112px;
+    margin: 0;
+  }
+  /* No Início, o azulejo da turma é só o convite: escolher fica em Ex-alunos */
+  #root .tile-teaser .class-controls > :not(:first-child) {
     display: none;
   }
 }

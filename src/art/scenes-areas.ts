@@ -111,18 +111,19 @@ function sports() {
   );
 }
 
+// Um lado da cortina do palco.
+export const curtain = (x: number, flip: number) =>
+  place(
+    x,
+    0,
+    group(
+      flip > 0 ? 'curtain-left' : 'curtain-right',
+      shape('M0 0h96q-6 60-52 104-16 40-12 78H0Z', paint.red) +
+        shape('M24 0q0 80-14 180M50 0q-2 64-30 124M74 0q-6 50-34 92', 'none'),
+    ),
+    flip,
+  );
 function stage() {
-  const curtain = (x: number, flip: number) =>
-    place(
-      x,
-      0,
-      group(
-        flip > 0 ? 'curtain-left' : 'curtain-right',
-        shape('M0 0h96q-6 60-52 104-16 40-12 78H0Z', paint.red) +
-          shape('M24 0q0 80-14 180M50 0q-2 64-30 124M74 0q-6 50-34 92', 'none'),
-      ),
-      flip,
-    );
   const seat = (x: number, who: 'ana' | 'bia' | 'eva' | 'fabio' | 'duda', scale: number) =>
     person(who, x, 266, { scale });
   return (

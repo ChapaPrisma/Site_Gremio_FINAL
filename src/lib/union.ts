@@ -51,7 +51,7 @@ export const commitments = [
     sign: 'Parceria com prazo',
     text: 'Projetos com grupos e empresas, cada um com objetivo e data para terminar.',
     href: '/union/projects',
-    link: 'Ver os projetos',
+    link: 'Ver as parcerias em andamento',
   },
   {
     sign: 'Voz e voto',

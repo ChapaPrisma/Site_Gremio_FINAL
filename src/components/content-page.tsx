@@ -181,7 +181,7 @@ const pageCovers: Partial<Record<string, SceneName>> = {
   extensao: 'workshop',
   minerva: 'stage',
   'festas-esportes-cultura': 'party',
-  projetos: 'welcome',
+  projetos: 'school',
   servicos: 'stalls',
   representacao: 'assembly',
   jornal: 'newsstand',
@@ -193,7 +193,7 @@ const coverOf = ({ slug, parentSlug }: ContentPage) =>
 
 // Páginas em que cada seção vira uma faixa com cena, na ordem do texto.
 const sectionScenes: Partial<Record<string, SceneName[]>> = {
-  projetos: ['library', 'stage', 'school'],
+  projetos: ['tutoring', 'theatre', 'lab'],
 };
 
 // A ferramenta que faz o que o texto da página explica: aparece antes dele.
