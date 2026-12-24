@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { classTile } from '../src/art/tiles';
+import { classTile } from '../src/art/class-tiles';
 import { courses, firstYear, parseYear } from '../src/lib/class-tiles';
 import { frequencyHolds } from '../src/lib/bus-frequency';
 import { searchEntries } from '../src/lib/search';
@@ -237,6 +237,12 @@ test.describe('azulejo de turma', () => {
     await expect(page.getByRole('img', { name: 'Azulejo da turma de Naval 1985' })).toBeVisible();
     await page.getByRole('button', { name: 'Um ano depois' }).click();
     await expect(page.getByRole('img', { name: 'Azulejo da turma de Naval 1986' })).toBeVisible();
+    await expect(
+      page.getByText('o CEN. Nos cantos, o final 6; nos lados, a década de 1980.'),
+    ).toBeVisible();
+    await page.getByRole('radio', { name: 'Todas as engenharias' }).click();
+    await page.getByRole('button', { name: 'Química 1986' }).click();
+    await expect(page.getByRole('img', { name: 'Azulejo da turma de Química 1986' })).toBeVisible();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar o azulejo' }).click();
     expect((await download).suggestedFilename()).toMatch(/\.png$/);
