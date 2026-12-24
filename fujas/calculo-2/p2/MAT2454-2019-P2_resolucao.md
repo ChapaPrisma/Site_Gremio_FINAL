@@ -13,7 +13,7 @@ questoes: [MAT2454-2019-P2-Q1, MAT2454-2019-P2-Q2, MAT2454-2019-P2-Q3, MAT2454-2
 
 # Cálculo II · MAT2454 · P2 2019 · Resolução
 
-**Segunda Prova — 14/10/2019** — 10 testes de 1,0 ponto. A prova original tinha quatro versões de cada teste; aqui está a primeira versão de cada tipo, transcrita do caderno com soluções. Alternativas reordenadas pela Prisma (no caderno original, o gabarito era sempre A).
+**Segunda Prova — 14/10/2019** — 10 testes de 1,0 ponto. A prova original tinha quatro versões de cada teste; aqui está a primeira versão de cada tipo, transcrita do caderno com soluções. Alternativas reordenadas pelo Grêmio (no caderno original, o gabarito era sempre A).
 
 <!-- página 1 -->
 ## Questão 1

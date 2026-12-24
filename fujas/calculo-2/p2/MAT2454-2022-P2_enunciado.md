@@ -14,7 +14,7 @@ questoes: [MAT2454-2022-P2-Q1, MAT2454-2022-P2-Q2, MAT2454-2022-P2-Q3, MAT2454-2
 
 > Versão para treinar: faça a prova no tempo real e só depois abra a versão com resolução.
 
-**P2 2022 (Versão A)** — 4 questões discursivas. Enunciados transcritos de "MAT-2454: Soluções de exercícios selecionados" (A. Lymberopoulos e V. M. Cortes); resolução da Prisma. A pontuação não consta na fonte (2,5 por questão, como referência).
+**P2 2022 (Versão A)** — 4 questões discursivas. Enunciados transcritos de "MAT-2454: Soluções de exercícios selecionados" (A. Lymberopoulos e V. M. Cortes); resolução do Grêmio. A pontuação não consta na fonte (2,5 por questão, como referência).
 
 <!-- página 1 -->
 ## Questão 1

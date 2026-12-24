@@ -173,6 +173,7 @@ https://pltakuckkespejbqgviw.supabase.co/storage/v1/object/public/fujas/<matéri
 **Quem pode o quê:**
 
 - Qualquer pessoa baixa um PDF pelo endereço dele, sem login.
+- **Fechado desde 2026-12-23** ([migração](../supabase/migrations/20261224001911_close_fujas_bucket.sql)): enquanto o Fuja está oculto, nenhum PDF abre pelo link. Os arquivos continuam lá; como reabrir está em [fujas.md](fujas.md#fuja-oculto).
 - Pela API pública ninguém lista, envia, troca nem apaga arquivos: o bucket não tem política em `storage.objects`. O que existe no bucket, a tela sabe pelo [catálogo](#catálogo-do-fuja), não pelo Storage.
 - O bucket só aceita PDF, até 10 MB por arquivo.
 
