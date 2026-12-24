@@ -116,8 +116,9 @@ export const sitePages: PageListItem[] = [
   page(
     '/guide/about',
     'Sobre o site',
-    'Como o site é mantido, de onde vêm os dados e o que falta.',
+    'Como o site é mantido, o que ele faz com os seus dados e o que falta.',
   ),
+  page('/guide/credits', 'Créditos', 'Quem ajudou a fazer o site e de onde vêm os dados.'),
   page(
     '/guide/button-football',
     'Futebol de botão',

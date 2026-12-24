@@ -1,6 +1,4 @@
-import type { Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-
+import { ButtonLink } from '@/components/button-link';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
@@ -8,40 +6,10 @@ import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 
-const sources: { what: string; name: string; href: string; note?: string }[] = [
-  {
-    what: 'Cardápio',
-    name: 'página dos restaurantes da USP',
-    href: 'https://uspdigital.usp.br/rucard/Jsp/cardapioSAS.jsp',
-  },
-  {
-    what: 'Datas',
-    name: 'Calendário Escolar 2027',
-    href: 'https://prg.usp.br/wp-content/uploads/Calendario-Escolar-2027.pdf',
-  },
-  { what: 'Salas', name: 'USPolis', href: 'https://www.uspolis.com.br/public/allocations' },
-  {
-    what: 'Disciplinas e turmas',
-    name: 'JupiterWeb',
-    href: 'https://uspdigital.usp.br/jupiterweb/',
-  },
-  {
-    what: 'Ônibus',
-    name: 'dados abertos da SPTrans',
-    href: 'https://www.sptrans.com.br/desenvolvedores/',
-  },
-  {
-    what: 'Mapas e maquete',
-    name: 'colaboradores do OpenStreetMap',
-    href: 'https://www.openstreetmap.org/copyright',
-    note: ', licença ODbL',
-  },
-];
-
 const page: PageInfo = {
   title: 'Sobre',
   description:
-    'Quem mantém o site do Grêmio Politécnico, de onde vêm os dados e o que ainda falta.',
+    'Quem mantém o site do Grêmio Politécnico, como ele muda, o que faz com os seus dados e o que ainda falta.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -67,30 +35,14 @@ export default function AboutScreen() {
             já saiu.
           </ThemedText>
         </RuledRow>
-        <RuledRow title="De onde vêm os dados">
-          <View role="list" style={styles.sources}>
-            {sources.map(({ what, name, href, note }) => (
-              <ThemedText key={what} role="listitem">
-                <ThemedText type="bold">{what}: </ThemedText>
-                <TextLink href={href as Href}>{name}</TextLink>
-                {note}
-              </ThemedText>
-            ))}
-          </View>
-        </RuledRow>
-        <RuledRow title="Quem abriu o caminho">
+        <RuledRow title="Quem ajudou a fazer">
           <ThemedText>
-            Dois projetos de alunos ensinaram este site a ler os sistemas da USP: o{' '}
-            <TextLink href="https://github.com/CaioCastro1/mcp-usp">usp-mcp</TextLink>, nas
-            disciplinas, e o <TextLink href="https://github.com/matrusp/matrusp">MatrUSP</TextLink>,
-            no montador de grade.
+            Alunos que abriram o caminho até os sistemas da USP, quem guarda as fotos e as histórias
+            da Poli e quem publica os dados que aparecem aqui.
           </ThemedText>
-          <ThemedText>
-            As fotos vêm do arquivo do{' '}
-            <TextLink href="https://www.politecnicos.com.br/">Politécnicos</TextLink> [A CONFERIR: a
-            autorização para este site]. A gravura do rodapé é da antiga sede do Grêmio [A
-            PREENCHER: autoria e ano].
-          </ThemedText>
+          <ButtonLink href="/guide/credits" outline>
+            Ver os créditos
+          </ButtonLink>
         </RuledRow>
         <RuledRow title="Os seus dados">
           <ThemedText>
@@ -108,9 +60,3 @@ export default function AboutScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  sources: {
-    gap: 6,
-  },
-});
