@@ -344,7 +344,7 @@ test('guia: do primeiro nível até uma página, com links e volta', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Bandejões' })).toBeVisible();
   // O Markdown vira seções, lista e links.
   await expect(page.getByRole('heading', { level: 2, name: 'Onde ficam' })).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Central' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Central' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cardápio', exact: true }).last()).toHaveAttribute(
     'href',
     /\/Site_Gremio_FINAL\/menu$/,

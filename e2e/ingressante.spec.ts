@@ -17,11 +17,11 @@ import { unionSlugs } from '../src/lib/tools';
 import { poliBuildings, walkLabel } from '../src/lib/poli-buildings';
 
 // Ingressante e cursos: o Manual do bixo, "Onde fica cada engenharia" e os textos das páginas de
-// curso e de Bixos e bixetes. Os textos estão numa migração ainda não aplicada, então são
-// conferidos lendo o próprio arquivo, sem banco.
+// curso e de Bixos e bixetes. Os textos são conferidos lendo a própria migração, sem
+// banco.
 
 const migrations = 'supabase/migrations';
-const coursesMigration = `${migrations}/20261221184416_cursos_e_bixos_e_bixetes.sql`;
+const coursesMigration = `${migrations}/20261224231439_cursos_e_bixos_e_bixetes.sql`;
 
 test.describe('textos das migrações', () => {
   // Rotas de src/app/ que os textos podem citar, além das páginas do guia.

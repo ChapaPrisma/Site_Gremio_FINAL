@@ -31,7 +31,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 ## 2026-12-21
 
 - Início mostra os bandejões abertos agora, as próximas datas e os avisos; no Guia, grupos de extensão (33), projetos e parcerias, Transparência, demandas por e-mail e mapa de problemas, por enquanto só para leitura (#34)
-- Manual do bixo em 8 passos, com o que já foi visto guardado só no aparelho, "Onde fica cada engenharia" no mapa do campus e uma página para cada curso; os textos dos cursos ainda não estão publicados (#33)
+- Manual do bixo em 8 passos, com o que já foi visto guardado só no aparelho, "Onde fica cada engenharia" no mapa do campus e uma página para cada curso (#33)
 - Circulares, com as 9 linhas no mapa do campus feito a partir do OpenStreetMap, e a posição dos ônibus ao vivo assim que a chave da SPTrans for cadastrada (#32)
 - Regras de LGPD para o projeto (docs/lgpd.md) e seção Dados pessoais no template de PR
 
@@ -39,8 +39,8 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 - A tela do Fuja, com as 16 matérias, cada prova, bloco e guia, e o PDF só baixado ao tocar; material novo aparece sem atualizar o app (#31)
 - Agenda com as 37 datas do Calendário Escolar 2027 da USP, em lista e em grade do mês, com filtro por trilha e arquivo `.ics` para o calendário do celular (#30)
-- Textos do Guia trazidos do site antigo (ingressante, matrícula, bolsas, documentos, bandejões com horário, preço e caminho, cursos e CAs, tradições, extensão, Minerva), com os fatos marcados para conferir; ainda não publicados (#29)
-- Páginas O Grêmio (projetos, serviços, representação, jornal), Festas, esportes e cultura, Conexão com empresas e Contato, trazidas do site antigo com os fatos marcados para conferir; ainda não publicadas (#28)
+- Textos do Guia trazidos do site antigo (ingressante, matrícula, bolsas, documentos, bandejões com horário, preço e caminho, cursos e CAs, tradições, extensão, Minerva), com os fatos marcados para conferir; publicados em 2026-12-24 (#29)
+- Páginas O Grêmio (projetos, serviços, representação, jornal), Festas, esportes e cultura, Conexão com empresas e Contato, trazidas do site antigo com os fatos marcados para conferir; publicados em 2026-12-24 (#28)
 - Abas Fujas e Agenda; Funcionalidades e Sobre passam para dentro do Guia (#27)
 - Os 336 PDFs do Fuja estão no Supabase Storage, prontos para a tela do Fuja: qualquer pessoa baixa, sem login (#25)
 
