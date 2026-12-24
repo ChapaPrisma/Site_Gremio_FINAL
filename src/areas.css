@@ -506,18 +506,22 @@
   #root .floor {
     gap: 8px;
   }
-  /* Bandejão fechado: no celular fica só a placa e o aviso, para o resto do Prédio subir */
-  #root .room-closed {
-    min-height: 0;
+  /* No celular, o balcão vira uma janela ao lado da placa: a altura é a mesma aberto ou fechado, e o
+   * resto do Prédio sobe */
+  #root .room-counter,
+  #root .room-counter .room-link {
+    min-height: 138px;
   }
-  #root .room-closed .counter-art {
-    display: none;
+  #root .counter-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 74px;
+    height: 34px;
+    margin: 0;
   }
-  #root .room-closed .room-link {
-    min-height: 0;
-  }
-  #root .room-closed .counter-text {
-    min-height: 0;
+  #root .counter-text {
+    flex: 1;
     border-top-width: 0;
   }
   #root .building > * + * {

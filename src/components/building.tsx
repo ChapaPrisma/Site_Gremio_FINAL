@@ -131,7 +131,12 @@ export function Building({
                 <Counter key={restaurant.id} restaurant={restaurant} now={at} />
               ))
             : [0, 1, 2, 3].map((index) => (
-                <Toned key={index} tone="sun" style={styles.counter} classes={['room']} />
+                <Toned
+                  key={index}
+                  tone="sun"
+                  style={styles.counter}
+                  classes={['room', 'room-counter']}
+                />
               ))}
         </View>
         <View role="list" style={[styles.floor, webClass('floor', 'floor-study')]}>
@@ -293,11 +298,7 @@ function Counter({ restaurant, now }: { restaurant: RestaurantHours; now: SaoPau
   const dish = status?.dish.length ? mainDish(status.dish) : null;
   const open = status?.open ?? false;
   return (
-    <Toned
-      tone="sun"
-      role="listitem"
-      style={styles.counter}
-      classes={['room', status !== null && !open && 'room-closed']}>
+    <Toned tone="sun" role="listitem" style={styles.counter} classes={['room', 'room-counter']}>
       <Link
         href={{ pathname: '/menu', params: { restaurant: String(restaurant.id) } }}
         style={[styles.roomLink, styles.counterLink, webClass('room-link', 'live')]}>
