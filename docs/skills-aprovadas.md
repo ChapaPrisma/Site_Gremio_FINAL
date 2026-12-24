@@ -9,6 +9,7 @@ A regra vem do onboarding da Diretoria de Tech, que serve de referência para o 
 | Nome | Para quê | Origem | Situação | Quem leu e quando |
 |---|---|---|---|---|
 | anti-slop | Revisa uma página contra as regras de UI e texto do CLAUDE.md | Escrita para o projeto, em [.claude/skills/anti-slop/](../.claude/skills/anti-slop/SKILL.md) (PR #5, adaptada no #10). [Como instalar](design/anti-slop.md) | **Aprovada** | Escrita por brunescot (PR #5); relida na adaptação do PR #10, em 2026-12-18 |
+| impeccable | Guia e revisa o desenho de uma tela: crítica, auditoria de contraste e acessibilidade, detector de vícios de IA | [pbakaus/impeccable](https://github.com/pbakaus/impeccable), licença Apache-2.0, versão 4.13.20 (commit `d2467a4`). Instalada na conta de quem usa, não no repositório; os hooks dela **não** são instalados | **Aprovada** (uso pedido pelo usuário) | Claude, em 2026-12-24: instruções e scripts. O motor é um programa baixado da release oficial, conferido só pela soma de verificação; o código dele não foi lido |
 | frontend-design | Orienta tipografia, paleta e layout para fugir do visual de template | Anthropic, oficial ([anthropics/skills](https://github.com/anthropics/skills)) | Em avaliação | Falta ler inteira. Ela pede "risco estético"; aqui, a identidade da Comunicação e as regras anti-slop vêm antes |
 | Supabase agent skills | Boas práticas e cuidados de segurança do Supabase | Supabase, oficial ([supabase/agent-skills](https://github.com/supabase/agent-skills)) | Em avaliação | Falta ler |
 

@@ -174,7 +174,7 @@ const tray = (index: number) =>
 // A fila do bandejão, de lado, cada um com a bandeja. O chão fica na base do desenho.
 export function queue(count = 6): string {
   const order = ['bia', 'ana', 'eva', 'caio', 'duda', 'fabio'] as const;
-  return `<svg viewBox="0 0 ${count * 70 + 20} 112">${repeat(count, (i) =>
+  return `<svg viewBox="0 -12 ${count * 70 + 20} 124">${repeat(count, (i) =>
     person(order[i % order.length], 38 + i * 70, 110, {
       pose: 'tray',
       scale: 0.98 + (i % 3) * 0.05,

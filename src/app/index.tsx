@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   queue: {
     width: '100%',
     maxWidth: 440,
-    aspectRatio: 440 / 112,
+    aspectRatio: 440 / 124,
   },
   cook: {
     width: 140,

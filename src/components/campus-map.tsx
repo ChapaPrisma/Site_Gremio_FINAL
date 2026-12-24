@@ -87,11 +87,17 @@ export function CampusMap({
   markers = [],
   onMarkerPress,
   fitTo,
-  height = 380,
+  height: maxHeight = 380,
 }: CampusMapProps) {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const colors = MapColors[scheme];
   const [width, setWidth] = useState(0);
+  // O mapa inteiro é mais largo que alto: no celular a moldura encolhe, sem faixa vazia.
+  const { minX, maxX, minY, maxY } = campusMap.bounds;
+  const height =
+    fitTo?.length || !width
+      ? maxHeight
+      : Math.min(maxHeight, Math.round((width * (maxY - minY)) / (maxX - minX)));
   // A vista que a pessoa ajustou (arrastando ou com zoom), junto com o enquadramento de onde ela
   // partiu. Quando muda o que enquadrar ou o tamanho do mapa, ela é descartada e o mapa volta a
   // enquadrar fitTo.
