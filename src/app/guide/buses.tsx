@@ -1,13 +1,16 @@
-import { Link } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CampusMap, type MapLine, type MapMarker } from '@/components/campus-map';
+import { Chip, ChipGroup } from '@/components/chip';
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { LineColors, Spacing } from '@/constants/theme';
+import { LineColors, MaxTextWidth, Spacing } from '@/constants/theme';
 import { useBusPositions } from '@/hooks/use-bus-positions';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
@@ -24,14 +27,14 @@ import {
   type BusPositions,
 } from '@/lib/buses';
 
-// Tela provisória: as linhas de ônibus que entram na Cidade Universitária, o mapa com a linha
+// As linhas de ônibus que entram na Cidade Universitária, o mapa com a linha
 // escolhida em destaque e, quando a SPTrans responde, os ônibus andando. A lógica está em
 // src/lib/buses.ts; o mapa, em src/components/campus-map.tsx.
 
 const page: PageInfo = {
   title: 'Circulares',
   description:
-    'As linhas de ônibus que entram na Cidade Universitária da USP: trajeto até o Metrô Butantã, paradas, horários e onde cada ônibus está agora.',
+    'As linhas de ônibus que entram na Cidade Universitária da USP: trajeto até o Metrô Butantã, paradas e horários.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -115,93 +118,80 @@ export default function BusesScreen() {
   }
 
   return (
-    <Screen>
+    <Screen title="Circulares" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Circulares
-      </ThemedText>
-      <ThemedText>
-        As linhas de ônibus que entram na Cidade Universitária, com trajeto, paradas e horário. Os
-        circulares ligam o Metrô Butantã ao campus. Escolha uma linha para vê-la no mapa.
-      </ThemedText>
-
-      <LiveStatus positions={positions} selected={selected} />
-
-      <CampusMap
-        accessibilityLabel={
-          selected
-            ? `Mapa da Cidade Universitária com o trajeto e as paradas da linha ${selected.id}`
-            : 'Mapa da Cidade Universitária'
-        }
-        lines={mapLines}
-        markers={markers}
-        fitTo={fitTo}
-        onMarkerPress={setTapped}
-      />
-      <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
-        {tappedLabel ?? 'Toque numa parada ou num ônibus para ver o nome.'}
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar as linhas. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando as linhas salvas neste aparelho.
+      <Section tone="ice">
+        <ThemedText type="lead" style={styles.intro}>
+          Os circulares ligam o Metrô Butantã ao campus. Escolha uma linha para vê-la no mapa.
         </ThemedText>
-      )}
-
-      {state.status === 'ready' && (
-        <>
-          {lineGroups.map((group) => {
-            const groupLines = lines.filter((line) => line.group === group.id);
-            if (!groupLines.length) return null;
-            return (
-              <View key={group.id} style={styles.group}>
-                <ThemedText type="smallBold" role="heading" aria-level={2}>
-                  {group.title}
-                </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {group.note}
-                </ThemedText>
-                <View style={styles.chips} role="radiogroup" aria-label={group.title}>
-                  {groupLines.map((line) => (
-                    <Chip
-                      key={line.id}
-                      selected={line === selected}
-                      color={color(line)}
-                      onPress={() => choose(line.id)}>
-                      {line.id}
-                    </Chip>
-                  ))}
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar as linhas."
+          offline="Sem conexão: mostrando as linhas salvas neste aparelho."
+        />
+        {lines.length > 0 && (
+          <View style={styles.groups}>
+            {lineGroups.map((group) => {
+              const groupLines = lines.filter((line) => line.group === group.id);
+              if (!groupLines.length) return null;
+              return (
+                <View key={group.id} style={styles.group}>
+                  <ThemedText type="heading" role="heading" aria-level={2}>
+                    {group.title}
+                  </ThemedText>
+                  <ChipGroup role="radiogroup" label={group.title}>
+                    {groupLines.map((line) => (
+                      <Chip
+                        key={line.id}
+                        role="radio"
+                        selected={line === selected}
+                        color={color(line)}
+                        onPress={() => choose(line.id)}>
+                        {line.id}
+                      </Chip>
+                    ))}
+                  </ChipGroup>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
+        )}
+        {state.status !== 'loading' && (
+          <>
+            <LiveStatus positions={positions} selected={selected} />
+            <CampusMap
+              accessibilityLabel={
+                selected
+                  ? `Mapa da Cidade Universitária com o trajeto e as paradas da linha ${selected.id}`
+                  : 'Mapa da Cidade Universitária'
+              }
+              lines={mapLines}
+              markers={markers}
+              fitTo={fitTo}
+              height={460}
+              onMarkerPress={setTapped}
+            />
+            <ThemedText aria-live="polite">
+              {tappedLabel ?? 'Toque numa parada ou num ônibus para ver o nome.'}
+            </ThemedText>
+            <TextLink
+              href={{ pathname: '/guide/campus', params: selected && { line: selected.id } }}
+              type="strong">
+              Ver o trajeto no campus em 3D
+            </TextLink>
+          </>
+        )}
+      </Section>
 
-          {selected && (
-            <LineDetails line={selected} color={color(selected)} />
-          )}
+      {selected && <LineDetails line={selected} />}
 
-          <ThemedText type="small" themeColor="textSecondary">
-            Trajetos, paradas e horários de segunda a sexta: dados abertos da SPTrans (GTFS)
-            {selected?.gtfsValidUntil ? `, válidos até ${formatDate(selected.gtfsValidUntil)}` : ''}
-            . Posição ao vivo: API Olho Vivo da SPTrans.
-          </ThemedText>
-        </>
-      )}
-
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Como pedir o BUSP
-      </ThemedText>
-      <ThemedText>
-        O BUSP é o cartão que libera os circulares de graça [A CONFERIR: quem tem direito]. Peça no{' '}
-        <Link href={jupiterUrl} target="_blank">
-          <ThemedText type="linkPrimary">JupiterWeb</ThemedText>
-        </Link>
-        , em Cartões USP {'>'} Solicitação Bilhete USP [A CONFERIR: caminho no menu do JupiterWeb].
-      </ThemedText>
+      <Section tone="yellow" title="Como pedir o BUSP" split aside={<Scene name="bus" />}>
+        <ThemedText type="lead">
+          O BUSP é o cartão que libera os circulares de graça [A CONFERIR: quem tem direito]. Peça
+          no <TextLink href={jupiterUrl}>JupiterWeb</TextLink>, em Cartões USP {'>'} Solicitação
+          Bilhete USP [A CONFERIR: caminho no menu do JupiterWeb].
+        </ThemedText>
+      </Section>
     </Screen>
   );
 }
@@ -230,31 +220,35 @@ function LiveStatus({
         : `Ao vivo, às ${time}: ${count} ônibus da linha ${selected.id} no mapa.`;
   }
   return (
-    <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
+    <ThemedText type="bold" aria-live="polite">
       {text}
     </ThemedText>
   );
 }
 
-function LineDetails({ line, color }: { line: BusLine; color: string }) {
+function LineDetails({ line }: { line: BusLine }) {
   return (
-    <ThemedView type="backgroundElement" style={[styles.details, { borderLeftColor: color }]}>
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        {line.id}: {line.name}
-      </ThemedText>
-      {servesPoli(line) && <ThemedText type="smallBold">Passa na Poli</ThemedText>}
-      <ThemedText>{line.summary}</ThemedText>
-      <Fact label="Quando">{line.days}</Fact>
-      <Fact label="Horário">{line.hours}</Fact>
-      {line.frequency && <Fact label="Intervalo">{line.frequency}</Fact>}
+    <Section
+      title={`${line.id}: ${line.name}`}
+      split
+      aside={servesPoli(line) && <ThemedText type="heading">Passa na Poli</ThemedText>}>
+      <ThemedText type="lead">{line.summary}</ThemedText>
+      <View>
+        <Fact label="Quando">{line.days}</Fact>
+        <Fact label="Horário">{line.hours}</Fact>
+        {line.frequency && <Fact label="Intervalo">{line.frequency}</Fact>}
+        <Fact label="Quanto custa">
+          {lineGroups.find((group) => group.id === line.group)?.note}
+        </Fact>
+      </View>
       {line.directions.map((direction) => (
-        <ThemedText key={direction.headsign} type="small">
-          <ThemedText type="smallBold">
+        <ThemedText key={direction.headsign} style={styles.intro}>
+          <ThemedText type="bold">
             Paradas no mapa{line.directions.length > 1 ? `, sentido ${direction.headsign}` : ''}
             :{' '}
           </ThemedText>
           {direction.stops.map((stop, i) => (
-            <ThemedText key={i} type={isPoliStop(stop.name) ? 'smallBold' : 'small'}>
+            <ThemedText key={i} type={isPoliStop(stop.name) ? 'bold' : 'default'}>
               {i ? ' · ' : ''}
               {stop.name}
             </ThemedText>
@@ -262,46 +256,25 @@ function LineDetails({ line, color }: { line: BusLine; color: string }) {
         </ThemedText>
       ))}
       {line.directions.length === 0 && (
-        <ThemedText type="small">O trajeto desta linha ainda não está no mapa.</ThemedText>
+        <ThemedText>O trajeto desta linha ainda não está no mapa.</ThemedText>
       )}
-    </ThemedView>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.intro}>
+        Trajetos, paradas e horários de segunda a sexta: dados abertos da SPTrans (GTFS)
+        {line.gtfsValidUntil ? `, válidos até ${formatDate(line.gtfsValidUntil)}` : ''}. Posição ao
+        vivo: API Olho Vivo da SPTrans.
+      </ThemedText>
+    </Section>
   );
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <ThemedText>
-      <ThemedText type="smallBold">{label}: </ThemedText>
+      <ThemedText type="bold">{label}: </ThemedText>
       {children}
     </ThemedText>
   );
 }
-
-function Chip({
-  children,
-  selected,
-  color,
-  onPress,
-}: {
-  children: ReactNode;
-  selected: boolean;
-  color: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable role="radio" aria-checked={selected} onPress={onPress}>
-      <ThemedView
-        type={selected ? 'backgroundSelected' : 'backgroundElement'}
-        style={[styles.chip, { borderColor: selected ? color : 'transparent' }]}>
-        <View style={[styles.swatch, { backgroundColor: color }]} />
-        <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
-    </Pressable>
-  );
-}
-
 
 // "2027-07-01" -> "1º/7/2027"
 function formatDate(date: string) {
@@ -310,33 +283,19 @@ function formatDate(date: string) {
 }
 
 const styles = StyleSheet.create({
-  group: {
-    gap: Spacing.one,
+  intro: {
+    maxWidth: MaxTextWidth,
   },
-  chips: {
+  groups: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
-    marginTop: Spacing.one,
+    columnGap: Spacing.five,
+    rowGap: Spacing.four,
   },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  group: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 240,
     gap: Spacing.two,
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-    borderWidth: 2,
-  },
-  swatch: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  details: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Spacing.two,
-    borderLeftWidth: 6,
   },
 });

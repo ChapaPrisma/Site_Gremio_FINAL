@@ -1,11 +1,9 @@
-import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { Fonts, MapColors, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useTheme } from '@/hooks/use-theme';
 import {
   boxAround,
   campusMap,
@@ -19,9 +17,10 @@ import {
   type MapView,
 } from '@/lib/campus-map';
 
+import { IconButton } from './icon-button';
 import { MapGestures } from './map-gestures';
+import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
 /*
  * Mapa da Cidade Universitária, desenhado em SVG a partir do OpenStreetMap, sem fundo de mapa
@@ -38,13 +37,16 @@ import { ThemedView } from './themed-view';
  *   Cada uma: { id, segments: [[lat, lon], ...][], color, width? (px, padrão 3), opacity? }.
  * - markers: pontos por cima das linhas, também na ordem da lista. Cada um:
  *   { id, position: [lat, lon], label, color, size? (raio em px, padrão 5),
- *     hollow? (anel com miolo claro, como uma parada), showLabel? (escreve o label ao lado) }.
+ *     hollow? (anel com miolo claro, como uma parada), showLabel? (escreve o label ao lado),
+ *     shortLabel? (o que escrever no lugar do label),
+ *     labelBelow? (embaixo do ponto, quando ao lado cobriria outro nome) }.
  *   O label é o nome que o leitor de tela lê e o que onMarkerPress recebe junto com o id.
  * - onMarkerPress(id): chamada quando a pessoa toca num ponto. Sem ela, os pontos não reagem.
  * - fitTo: pontos [lat, lon] que a vista enquadra. Quando a lista muda (outro objeto), o mapa
  *   enquadra de novo; memorize a lista para não reenquadrar a cada renderização. Vazia ou
  *   ausente: o mapa inteiro.
  * - height: altura em px (padrão 380). A largura é a do contêiner.
+ * - credit: false quando a própria tela já mostra a atribuição do OpenStreetMap.
  *
  * Coordenadas, projeção e as contas de zoom estão em src/lib/campus-map.ts.
  */
@@ -65,6 +67,8 @@ export type MapMarker = {
   size?: number;
   hollow?: boolean;
   showLabel?: boolean;
+  shortLabel?: string;
+  labelBelow?: boolean;
 };
 
 type CampusMapProps = {
@@ -74,9 +78,10 @@ type CampusMapProps = {
   onMarkerPress?: (id: string) => void;
   fitTo?: readonly LatLon[];
   height?: number;
+  credit?: boolean;
 };
 
-const osmCopyright = 'https://www.openstreetmap.org/copyright';
+export const osmCopyright = 'https://www.openstreetmap.org/copyright';
 
 type Basis = { fitTo?: readonly LatLon[]; width: number; height: number };
 const sameBasis = (a: Basis, b: Basis) =>
@@ -88,12 +93,18 @@ export function CampusMap({
   markers = [],
   onMarkerPress,
   fitTo,
-  height = 380,
+  height: maxHeight = 380,
+  credit = true,
 }: CampusMapProps) {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const colors = MapColors[scheme];
-  const theme = useTheme();
   const [width, setWidth] = useState(0);
+  // O mapa inteiro é mais largo que alto: no celular a moldura encolhe, sem faixa vazia.
+  const { minX, maxX, minY, maxY } = campusMap.bounds;
+  const height =
+    fitTo?.length || !width
+      ? maxHeight
+      : Math.min(maxHeight, Math.round((width * (maxY - minY)) / (maxX - minX)));
   // A vista que a pessoa ajustou (arrastando ou com zoom), junto com o enquadramento de onde ela
   // partiu. Quando muda o que enquadrar ou o tamanho do mapa, ela é descartada e o mapa volta a
   // enquadrar fitTo.
@@ -185,12 +196,11 @@ export function CampusMap({
                   // Na metade direita da tela, o nome vai à esquerda do ponto, para caber.
                   const onRight = x > view.cx;
                   const label = {
-                    x: x + px(size + 4) * (onRight ? -1 : 1),
-                    y: y + px(4),
-                    fontSize: px(12),
-                    fontWeight: 'bold',
-                    fontFamily: Fonts.sans,
-                    textAnchor: onRight ? 'end' : 'start',
+                    x: marker.labelBelow ? x : x + px(size + 4) * (onRight ? -1 : 1),
+                    y: y + px(marker.labelBelow ? size + 15 : 4),
+                    fontSize: px(14),
+                    fontFamily: Fonts.bold,
+                    textAnchor: marker.labelBelow ? 'middle' : onRight ? 'end' : 'start',
                   } as const;
                   return (
                     <G
@@ -215,10 +225,10 @@ export function CampusMap({
                             stroke={colors.background}
                             strokeWidth={3}
                             vectorEffect="non-scaling-stroke">
-                            {marker.label}
+                            {marker.shortLabel ?? marker.label}
                           </SvgText>
                           <SvgText {...label} fill={colors.label}>
-                            {marker.label}
+                            {marker.shortLabel ?? marker.label}
                           </SvgText>
                         </>
                       )}
@@ -231,50 +241,18 @@ export function CampusMap({
         </View>
 
         <View style={styles.controls}>
-          <MapButton label="Aproximar" onPress={() => zoomBy(1.5)}>
-            +
-          </MapButton>
-          <MapButton label="Afastar" onPress={() => zoomBy(1 / 1.5)}>
-            −
-          </MapButton>
+          <IconButton name="plus" label="Aproximar" onPress={() => zoomBy(1.5)} />
+          <IconButton name="minus" label="Afastar" onPress={() => zoomBy(1 / 1.5)} />
         </View>
       </View>
 
-      <ThemedText type="small" themeColor="textSecondary">
-        Mapa: ©{' '}
-        <Link href={osmCopyright} target="_blank">
-          <ThemedText type="small" style={{ color: theme.text, textDecorationLine: 'underline' }}>
-            colaboradores do OpenStreetMap
-          </ThemedText>
-        </Link>
-        , licença ODbL.
-      </ThemedText>
+      {credit && (
+        <ThemedText type="small" themeColor="textSecondary">
+          Mapa: © <TextLink href={osmCopyright}>colaboradores do OpenStreetMap</TextLink>, licença
+          ODbL.
+        </ThemedText>
+      )}
     </View>
-  );
-}
-
-function MapButton({
-  label,
-  onPress,
-  children,
-}: {
-  label: string;
-  onPress: () => void;
-  children: string;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      role="button"
-      aria-label={label}
-      onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type="background"
-        style={[styles.button, { borderColor: theme.backgroundSelected }]}>
-        <ThemedText type="smallBold">{children}</ThemedText>
-      </ThemedView>
-    </Pressable>
   );
 }
 
@@ -285,7 +263,6 @@ const styles = StyleSheet.create({
   frame: {
     width: '100%',
     overflow: 'hidden',
-    borderRadius: Spacing.two,
   },
   fill: {
     flex: 1,
@@ -295,16 +272,5 @@ const styles = StyleSheet.create({
     top: Spacing.two,
     right: Spacing.two,
     gap: Spacing.one,
-  },
-  button: {
-    borderWidth: 1,
-    width: 36,
-    height: 36,
-    borderRadius: Spacing.two,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

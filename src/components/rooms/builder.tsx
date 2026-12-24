@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/chip';
+import { Button } from '@/components/button';
+import { Chip, ChipGroup } from '@/components/chip';
+import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { webClass } from '@/lib/web-class';
 import {
   combine,
   openToPoli,
@@ -56,6 +59,7 @@ export function Builder({
   // Leva para a Minha grade as turmas escolhidas destas disciplinas.
   onUse: (subjectCodes: string[], keys: string[]) => void;
 }) {
+  const theme = useTheme();
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
@@ -134,7 +138,7 @@ export function Builder({
 
   return (
     <View style={styles.section}>
-      <ThemedText>
+      <ThemedText style={styles.intro}>
         Escolha as disciplinas que você quer cursar. O montador mostra todas as grades sem choque de
         horário; leve a que preferir para a Minha grade. A matrícula continua no JupiterWeb.
       </ThemedText>
@@ -158,9 +162,7 @@ export function Builder({
       )}
 
       {chosen.length === 0 ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          Nenhuma disciplina ainda.
-        </ThemedText>
+        <ThemedText themeColor="textSecondary">Nenhuma disciplina ainda.</ThemedText>
       ) : (
         <>
           <View style={styles.chips}>
@@ -194,13 +196,13 @@ export function Builder({
             {result && combos.length === 0 && <NoCombination list={list} />}
             {combo && (
               <>
-                <ThemedText type="smallBold">
+                <ThemedText type="heading">
                   {combos.length}
                   {result?.truncated ? '+' : ''} {combos.length === 1 ? 'grade' : 'grades'} sem
                   choque de horário
                   {result?.truncated ? '. São muitas: desmarque turmas para ver menos.' : ''}
                 </ThemedText>
-                <View style={styles.chips} role="radiogroup" aria-label="Ordenar as grades">
+                <ChipGroup role="radiogroup" label="Ordenar as grades">
                   {(Object.keys(sortOrders) as SortOrder[]).map((key) => (
                     <Chip
                       key={key}
@@ -213,33 +215,29 @@ export function Builder({
                       {sortOrders[key].label}
                     </Chip>
                   ))}
-                </View>
+                </ChipGroup>
                 <View style={styles.nav}>
-                  <Chip
-                    role="button"
+                  <IconButton
+                    name="previous"
                     label="Grade anterior"
                     onPress={() => {
                       setCurrent((index - 1 + combos.length) % combos.length);
                       setUsed(false);
-                    }}>
-                    ←
-                  </Chip>
-                  <ThemedText type="small">
+                    }}
+                  />
+                  <ThemedText type="bold" style={styles.count}>
                     {index + 1} de {combos.length}
                   </ThemedText>
-                  <Chip
-                    role="button"
+                  <IconButton
+                    name="next"
                     label="Próxima grade"
                     onPress={() => {
                       setCurrent((index + 1) % combos.length);
                       setUsed(false);
-                    }}>
-                    →
-                  </Chip>
+                    }}
+                  />
                 </View>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {summary(combo.scores)}
-                </ThemedText>
+                <ThemedText>{summary(combo.scores)}</ThemedText>
                 {combo.choice.map((optionIndex, subjectIndex) => {
                   const option = list[subjectIndex].options[optionIndex];
                   if (option.alternatives.length < 2) return null;
@@ -251,7 +249,7 @@ export function Builder({
                       style={styles.chips}
                       role="radiogroup"
                       aria-label={`Turma de ${code}`}>
-                      <ThemedText type="small">{code}, turmas no mesmo horário:</ThemedText>
+                      <ThemedText>{code}, turmas no mesmo horário:</ThemedText>
                       {option.alternatives.map((alt, altIndex) => (
                         <Chip
                           key={alt.keys.join()}
@@ -272,16 +270,15 @@ export function Builder({
                   rooms={rooms}
                 />
                 <View style={styles.nav}>
-                  <Chip
-                    role="button"
+                  <Button
                     onPress={() => {
                       onUse(chosen, keysOf(combo.choice));
                       setUsed(true);
                     }}>
                     Usar esta grade
-                  </Chip>
+                  </Button>
                   {used && (
-                    <ThemedText type="small" themeColor="textSecondary">
+                    <ThemedText type="bold" aria-live="polite">
                       Está na Minha grade.
                     </ThemedText>
                   )}
@@ -289,7 +286,7 @@ export function Builder({
               </>
             )}
           </View>
-          <ThemedText type="smallBold" role="heading" aria-level={2}>
+          <ThemedText type="subtitle" role="heading" aria-level={2}>
             Turmas de cada disciplina
           </ThemedText>
           {chosen.map((code) => {
@@ -299,7 +296,7 @@ export function Builder({
             return (
               <View key={code} style={styles.subject}>
                 <View style={styles.subjectHead}>
-                  <ThemedText type="smallBold" role="heading" aria-level={3} style={styles.grow}>
+                  <ThemedText type="heading" role="heading" aria-level={3} style={styles.grow}>
                     {code} {subject?.name}
                   </ThemedText>
                   <Chip
@@ -313,7 +310,7 @@ export function Builder({
                   </Chip>
                 </View>
                 {sections.length === 0 ? (
-                  <ThemedText type="small" themeColor="textSecondary">
+                  <ThemedText themeColor="textSecondary">
                     {withSchedule.length > 0
                       ? 'Os filtros acima escondem todas as turmas desta disciplina (vagas reservadas a outras unidades ou turmas lotadas). Desmarque-os para ver todas.'
                       : subject?.sections.length
@@ -322,36 +319,41 @@ export function Builder({
                   </ThemedText>
                 ) : (
                   <>
-                    <ThemedText type="small" themeColor="textSecondary">
+                    <ThemedText themeColor="textSecondary">
                       Desmarque as turmas que você não quer.
                     </ThemedText>
-                    {sections.map((section) => {
-                      const key = timetableKey(code, section.code);
-                      const accepted = !excluded.includes(key);
-                      return (
-                        <Pressable
-                          key={section.code}
-                          role="checkbox"
-                          aria-checked={accepted}
-                          onPress={() => {
-                            setExcluded(
-                              accepted
-                                ? [...excluded, key]
-                                : excluded.filter((item) => item !== key),
-                            );
-                            changed();
-                          }}>
-                          <ThemedView
-                            type={accepted ? 'backgroundSelected' : 'backgroundElement'}
-                            style={styles.option}>
+                    <View style={styles.options}>
+                      {sections.map((section) => {
+                        const key = timetableKey(code, section.code);
+                        const accepted = !excluded.includes(key);
+                        return (
+                          <Pressable
+                            key={section.code}
+                            role="checkbox"
+                            aria-checked={accepted}
+                            onPress={() => {
+                              setExcluded(
+                                accepted
+                                  ? [...excluded, key]
+                                  : excluded.filter((item) => item !== key),
+                              );
+                              changed();
+                            }}
+                            style={[
+                              styles.option,
+                              { borderColor: accepted ? theme.border : theme.backgroundSelected },
+                              webClass('chip'),
+                            ]}>
                             <SectionInfo section={section} rooms={rooms} />
-                            <ThemedText type="small" themeColor="textSecondary">
+                            <ThemedText
+                              type="smallBold"
+                              themeColor={accepted ? 'link' : 'textSecondary'}>
                               {accepted ? 'Entra no montador' : 'Fora do montador'}
                             </ThemedText>
-                          </ThemedView>
-                        </Pressable>
-                      );
-                    })}
+                          </Pressable>
+                        );
+                      })}
+                    </View>
                   </>
                 )}
               </View>
@@ -419,10 +421,24 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  options: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
   option: {
-    padding: Spacing.two,
-    borderRadius: Spacing.two,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 280,
+    borderWidth: 2,
+    padding: Spacing.three,
     gap: Spacing.one,
+  },
+  intro: {
+    maxWidth: MaxTextWidth,
+  },
+  count: {
+    fontVariant: ['tabular-nums'],
   },
   result: {
     gap: Spacing.three,

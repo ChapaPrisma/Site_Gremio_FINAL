@@ -41,6 +41,7 @@ test.describe('demandas: e-mail montado', () => {
 
   test('título e texto são obrigatórios', () => {
     expect(missingFields({ ...demand, title: ' ', text: '' })).toEqual(['title', 'text']);
+    expect(missingFields({ ...demand, topic: null })).toEqual(['topic']);
     expect(missingFields(demand)).toEqual([]);
   });
 });
@@ -60,7 +61,8 @@ test('grupos de extensão: por área, com links, e sem internet mostra a cópia'
   );
   // Áreas na ordem do site antigo.
   const areas = await page.getByRole('heading', { level: 2 }).allTextContents();
-  expect(areas.slice(0, 2)).toEqual(['Equipes de competição', 'Tecnologia e estudo']);
+  const first = areas.indexOf('Equipes de competição');
+  expect(areas[first + 1]).toBe('Tecnologia e estudo');
 
   await context.route('**/rest/v1/**', (route) => route.abort());
   await page.reload();
@@ -212,13 +214,13 @@ test('demandas: avisa que não é anônimo e não envia sem o e-mail do Grêmio'
     'aria-checked',
     'true',
   );
+  await expect(page.getByText('Esta denúncia não é anônima', { exact: false })).toBeVisible();
 });
 
-test('mapa de problemas: vazio, com o mapa e as categorias', async ({ page }) => {
+test('mapa de problemas: vazio, só com o mapa', async ({ page }) => {
   await page.goto('guide/problems');
   await expect(page.getByText('Nenhum problema registrado ainda.')).toBeVisible();
   await expect(page.getByRole('img', { name: /sem problemas registrados/ })).toBeVisible();
-  await expect(page.getByText('Água e bebedouros')).toBeVisible();
   await expect(
     page.getByText('O registro de problemas ainda não está aberto.', { exact: false }),
   ).toBeVisible();
@@ -240,6 +242,7 @@ test('mapa de problemas: um registro vira ponto no mapa e linha na lista', async
   await page.goto('guide/problems');
   await expect(page.getByRole('img', { name: /com 1 problemas registrados/ })).toBeVisible();
   await expect(page.getByText(/Levado à diretoria · 3 pessoas também viram/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Cor de cada categoria' })).toBeVisible();
 });
 
 test.describe('início', () => {
@@ -274,7 +277,13 @@ test.describe('início', () => {
     await page.goto('');
     await expect(page.getByRole('heading', { level: 2, name: 'Bandejões agora' })).toBeVisible();
     await expect(page.getByText('Central: Almoço até 14h')).toBeVisible();
-    await expect(page.getByText('Prato de teste')).toBeVisible();
+    // O prato está na faixa do horário (tela larga) ou embaixo do nome (celular).
+    await expect(page.getByText('Prato de teste').filter({ visible: true })).toHaveCount(1);
+    // Tocar na refeição abre o Cardápio já nela.
+    await expect(page.getByRole('link', { name: /Almoço, Central/ })).toHaveAttribute(
+      'href',
+      /\/menu\?.*restaurant=6/,
+    );
     await expect(page.getByText('Prefeitura: Fechado hoje, segundo a USP')).toBeVisible();
   });
 
@@ -346,9 +355,9 @@ test.describe('início', () => {
     await expect(page.getByText('Início das aulas do 1º semestre')).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Aviso de teste' })).toBeVisible();
     await expect(page.getByText('Aviso vencido')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Transparência' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Ver tudo no Guia' })).toHaveAttribute(
       'href',
-      /\/guide\/transparency$/,
+      /\/guide$/,
     );
   });
 });

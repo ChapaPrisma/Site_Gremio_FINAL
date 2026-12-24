@@ -54,7 +54,47 @@ export function addDays(date: string, days: number): string {
   return toIso(result);
 }
 
+// 0 é domingo.
+export const weekdayOf = (date: string) => toDate(date).getUTCDay();
+
+export const daysBetween = (from: string, to: string) =>
+  Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
+
+// Quanto falta para uma data: "Faltam 18 dias", "É hoje", "Já começou", "Já passou".
+export function countdown(
+  { startsOn, endsOn }: Pick<CalendarEvent, 'startsOn' | 'endsOn'>,
+  today: string,
+): string {
+  const days = daysBetween(today, startsOn);
+  if (days > 0) return days === 1 ? 'Falta 1 dia' : `Faltam ${days} dias`;
+  if (endsOn < today) return 'Já passou';
+  return days === 0 ? 'É hoje' : 'Já começou';
+}
+
+// O ano que a Agenda desenha: o deste ano, enquanto ele tiver datas pela frente.
+export function yearToShow(events: CalendarEvent[], today: string): number {
+  const next = upcoming(events, today)[0];
+  return Number((next && next.startsOn > today ? next.startsOn : today).slice(0, 4));
+}
+
 // Mês como AAAA-MM.
+// "Hoje", "Amanhã" ou o dia da semana.
+export function shortDay(date: string, today: string) {
+  const days = daysBetween(today, date);
+  if (days === 0) return 'Hoje';
+  if (days === 1) return 'Amanhã';
+  const name = weekdays[weekdayOf(date)];
+  return name[0].toUpperCase() + name.slice(1);
+}
+
+// "hoje", "amanhã" ou "segunda, 28/12", no meio de uma frase.
+export function longDay(date: string, today: string) {
+  const day = shortDay(date, today).toLowerCase();
+  return daysBetween(today, date) < 2
+    ? day
+    : `${day}, ${Number(date.slice(8))}/${date.slice(5, 7)}`;
+}
+
 export function addMonths(month: string, count: number): string {
   const [year, monthNumber] = month.split('-').map(Number);
   return toIso(new Date(Date.UTC(year, monthNumber - 1 + count, 1, 12))).slice(0, 7);

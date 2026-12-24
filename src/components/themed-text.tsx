@@ -1,92 +1,75 @@
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  type TextProps,
-  type TextStyle,
-} from 'react-native';
+import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { Fonts, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { webClass } from '@/lib/web-class';
 
-export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
-  themeColor?: ThemeColor;
-};
+export type TextType =
+  'default' | 'title' | 'subtitle' | 'heading' | 'lead' | 'bold' | 'small' | 'smallBold' | 'code';
 
-// Abaixo desta largura, o título fica menor, para palavras longas como "Funcionalidades"
-// caberem inteiras numa linha em celular pequeno.
-const compactWidth = 480;
+export type ThemedTextProps = TextProps & { type?: TextType; themeColor?: ThemeColor };
 
-// Na web, o tamanho do título vem do CSS: o HTML estático é gerado sem saber a largura da
-// tela, então o tamanho acompanha a largura (10vw) entre 36 e 48 px.
-const webTitle = { fontSize: 'clamp(36px, 10vw, 48px)', lineHeight: '1.1' } as unknown as TextStyle;
-
-function titleSize(windowWidth: number) {
-  if (Platform.OS === 'web') return webTitle;
-  return windowWidth < compactWidth ? styles.titleCompact : null;
-}
+const isHeading = (type: TextType) => type === 'title' || type === 'subtitle' || type === 'heading';
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
-
-  return (
-    <Text
-      style={[
-        { color: theme[themeColor ?? 'text'] },
-        styles[type],
-        type === 'title' && titleSize(width),
-        style,
-      ]}
-      {...rest}
-    />
-  );
+  const color = theme[themeColor ?? (isHeading(type) ? 'heading' : 'text')];
+  return <Text style={[{ color }, styles[type], webClass(`t-${type}`), style]} {...rest} />;
 }
 
+// Na web, os títulos crescem com a tela pelo próprio CSS: o HTML é gerado sem saber a largura dela.
+const fluid = (native: TextStyle, web: Record<string, string | number>) =>
+  Platform.OS === 'web' ? (web as unknown as TextStyle) : native;
+
 const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
   title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  titleCompact: {
-    fontSize: 36,
-    lineHeight: 40,
+    fontFamily: Fonts.heading,
+    ...fluid(
+      { fontSize: 38, lineHeight: 40, letterSpacing: -1.1 },
+      { fontSize: 'clamp(37px, 6vw, 78px)', lineHeight: '1', letterSpacing: '-0.03em' },
+    ),
   },
   subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
+    fontFamily: Fonts.heading,
+    ...fluid(
+      { fontSize: 28, lineHeight: 31, letterSpacing: -0.8 },
+      { fontSize: 'clamp(28px, 3.4vw, 42px)', lineHeight: '1.04', letterSpacing: '-0.03em' },
+    ),
   },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
+  heading: {
+    fontFamily: Fonts.bold,
+    fontSize: 21,
+    lineHeight: 26,
+    letterSpacing: -0.2,
   },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
+  lead: {
+    fontFamily: Fonts.text,
+    fontSize: 20,
+    lineHeight: 28,
+  },
+  default: {
+    fontFamily: Fonts.text,
+    fontSize: 17,
+    lineHeight: 26,
+  },
+  bold: {
+    fontFamily: Fonts.bold,
+    fontSize: 17,
+    lineHeight: 26,
+  },
+  small: {
+    fontFamily: Fonts.text,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  smallBold: {
+    fontFamily: Fonts.bold,
+    fontSize: 15,
+    lineHeight: 22,
   },
   code: {
     fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

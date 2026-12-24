@@ -18,7 +18,7 @@ O que se espera que traga mais gente, em ordem. É uma primeira leitura: a lista
 
 ## Ordem de implementação
 
-O backend vem primeiro, e as funcionalidades entram **das que têm menos dependências para as que têm mais**. As que quase não dependem de nada são feitas de modo que a tela possa ser refeita por inteiro quando a identidade visual e o design chegarem: os dados e a lógica ficam no backend e em `src/lib/`, e a tela é provisória. O layout das informações em cada tela também deve mudar.
+O backend vem primeiro, e as funcionalidades entram **das que têm menos dependências para as que têm mais**. As que quase não dependem de nada são feitas de modo que a tela possa ser refeita por inteiro quando a identidade visual e o design chegarem: os dados e a lógica ficam no backend e em `src/lib/`, e a tela é provisória. O layout das informações em cada tela também deve mudar. *(Em 24/12/2026 a identidade chegou e as telas foram refeitas: [decisão 0011](decisoes/0011-identidade-minerva.md).)*
 
 | Ordem | Funcionalidade | Depende de | Situação |
 |---|---|---|---|

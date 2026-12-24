@@ -1,11 +1,15 @@
-import { Link } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Fonts, MaxTextWidth, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
+import { useTheme } from '@/hooks/use-theme';
 import { monthLabel } from '@/lib/calendar';
 import {
   fetchLedgerEntries,
@@ -15,7 +19,7 @@ import {
   type StatementLine,
 } from '@/lib/ledger';
 
-// Tela provisória: saldo, mês a mês e extrato das contas do Grêmio. Os lançamentos vêm de
+// Saldo, mês a mês e extrato das contas do Grêmio. Os lançamentos vêm de
 // public.ledger_entries; as contas são feitas em src/lib/ledger.ts. Só leitura: a diretoria vai
 // lançar depois que o site tiver login.
 
@@ -32,87 +36,60 @@ export default function TransparencyScreen() {
   const summary = state.status === 'ready' ? summarize(state.data) : null;
 
   return (
-    <Screen>
+    <Screen title="Transparência" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <Link href={{ pathname: '/guide/[slug]', params: { slug: 'gremio' } }}>
-        <ThemedText type="linkPrimary">← O Grêmio</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Transparência
-      </ThemedText>
-      <ThemedText>
-        As receitas e despesas do Grêmio, uma por linha. O saldo é a soma do que foi publicado aqui.
-      </ThemedText>
-      <ThemedText themeColor="textSecondary">
-        [A PREENCHER: a partir de que data as contas são publicadas e quanto o Grêmio tinha em caixa
-        nesse dia]
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar as contas. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
+      <Section reading>
+        <ThemedText type="lead">
+          As receitas e despesas do Grêmio, uma por linha. O saldo é a soma do que foi publicado
+          aqui.
+        </ThemedText>
         <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando as contas salvas neste aparelho.
+          [A PREENCHER: a partir de que data as contas são publicadas e quanto o Grêmio tinha em
+          caixa nesse dia]
         </ThemedText>
-      )}
-
-      {summary && summary.lines.length === 0 && (
-        <ThemedText>
-          Nenhum lançamento foi publicado ainda. A diretoria do Grêmio vai lançar pelo próprio site
-          quando ele tiver login.
-        </ThemedText>
-      )}
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar as contas."
+          offline="Sem conexão: mostrando as contas salvas neste aparelho."
+        />
+        {summary && summary.lines.length === 0 && (
+          <ThemedText type="heading">
+            Nenhum lançamento foi publicado ainda. A diretoria do Grêmio vai lançar pelo próprio
+            site quando ele tiver login.
+          </ThemedText>
+        )}
+      </Section>
 
       {summary && summary.lines.length > 0 && (
         <>
-          <View style={styles.section}>
-            <ThemedText type="subtitle" role="heading" aria-level={2}>
-              Saldo
+          <Section tone="yellow">
+            <ThemedText style={styles.balance} themeColor="heading">
+              Saldo: {formatMoney(summary.balance)}
             </ThemedText>
-            <ThemedText>
-              <ThemedText type="smallBold">Saldo: </ThemedText>
-              {formatMoney(summary.balance)}
-            </ThemedText>
-            <ThemedText>
-              <ThemedText type="smallBold">Receitas: </ThemedText>
-              {formatMoney(summary.income)}
-            </ThemedText>
-            <ThemedText>
-              <ThemedText type="smallBold">Despesas: </ThemedText>
-              {formatMoney(summary.expense)}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Somando {summary.lines.length}{' '}
+            <ThemedText type="lead">
+              Receitas de {formatMoney(summary.income)} e despesas de {formatMoney(summary.expense)}
+              , em {summary.lines.length}{' '}
               {summary.lines.length === 1 ? 'lançamento' : 'lançamentos'}, de{' '}
               {formatDate(summary.lines[0].occurredOn)} a{' '}
               {formatDate(summary.lines.at(-1)!.occurredOn)}.
             </ThemedText>
-          </View>
+          </Section>
 
-          <View style={styles.section}>
-            <ThemedText type="subtitle" role="heading" aria-level={2}>
-              Mês a mês
-            </ThemedText>
-            <View role="list" style={styles.list}>
+          <Section title="Mês a mês">
+            <View>
               {summary.months.map((month) => (
-                <View key={month.month} role="listitem" style={styles.item}>
-                  <ThemedText type="smallBold">{monthLabel(month.month)}</ThemedText>
-                  <ThemedText type="small">
+                <RuledRow key={month.month} level={3} title={monthLabel(month.month)}>
+                  <ThemedText style={styles.numbers}>
                     Receitas {formatMoney(month.income)} · Despesas {formatMoney(month.expense)} ·
                     Saldo no fim do mês {formatMoney(month.balance)}
                   </ThemedText>
-                </View>
+                </RuledRow>
               ))}
             </View>
-          </View>
+          </Section>
 
-          <View style={styles.section}>
-            <ThemedText type="subtitle" role="heading" aria-level={2}>
-              Extrato
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+          <Section tone="ice" title="Extrato">
+            <ThemedText themeColor="textSecondary" style={styles.intro}>
               Do lançamento mais novo para o mais antigo, com o saldo logo depois de cada um.
             </ThemedText>
             <View role="list" style={styles.list}>
@@ -120,35 +97,35 @@ export default function TransparencyScreen() {
                 <Line key={line.id} line={line} />
               ))}
             </View>
-          </View>
+          </Section>
         </>
       )}
 
-      <ThemedText>
-        Viu algo estranho nas contas? Pergunte pelo{' '}
-        <Link href="/guide/demands">
-          <ThemedText type="linkPrimary">formulário de demandas</ThemedText>
-        </Link>
-        .
-      </ThemedText>
+      <Section tight={!summary?.lines.length}>
+        <ThemedText>
+          Viu algo estranho nas contas? Pergunte pelo{' '}
+          <TextLink href="/guide/demands">formulário de demandas</TextLink>.
+        </ThemedText>
+      </Section>
     </Screen>
   );
 }
 
 function Line({ line }: { line: StatementLine }) {
+  const theme = useTheme();
   const sign = line.kind === 'income' ? '+' : '−';
   return (
-    <View role="listitem" style={styles.item}>
-      <ThemedText>
-        <ThemedText type="smallBold">
-          {sign} {formatMoney(line.amount)}
-        </ThemedText>{' '}
-        {line.description}
+    <View role="listitem" style={[styles.line, { borderColor: theme.backgroundSelected }]}>
+      <ThemedText type="bold" themeColor="heading" style={styles.amount}>
+        {sign} {formatMoney(line.amount)}
       </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {formatDate(line.occurredOn)} · {line.kind === 'income' ? 'Receita' : 'Despesa'} ·{' '}
-        {line.category} · Saldo depois: {formatMoney(line.balance)}
-      </ThemedText>
+      <View style={styles.lineText}>
+        <ThemedText>{line.description}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.numbers}>
+          {formatDate(line.occurredOn)} · {line.kind === 'income' ? 'Receita' : 'Despesa'} ·{' '}
+          {line.category} · Saldo depois: {formatMoney(line.balance)}
+        </ThemedText>
+      </View>
     </View>
   );
 }
@@ -159,13 +136,36 @@ function formatDate(date: string) {
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: Spacing.two,
+  intro: {
+    maxWidth: MaxTextWidth,
+  },
+  balance: {
+    fontFamily: Fonts.heading,
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.8,
+    fontVariant: ['tabular-nums'],
+  },
+  numbers: {
+    fontVariant: ['tabular-nums'],
   },
   list: {
-    gap: Spacing.three,
+    gap: 0,
   },
-  item: {
-    gap: Spacing.half,
+  line: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: Spacing.four,
+    borderTopWidth: 1,
+    paddingVertical: Spacing.three,
+  },
+  amount: {
+    flexBasis: 150,
+    fontVariant: ['tabular-nums'],
+  },
+  lineText: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 240,
   },
 });

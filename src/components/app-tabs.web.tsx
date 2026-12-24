@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import {
   Tabs,
   TabList,
@@ -9,67 +10,76 @@ import {
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { icon, type IconName } from '@/art/icons';
 import { SHOW_FUJAS } from '@/constants/flags';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, MaxContentWidth, PageMargin, Spacing } from '@/constants/theme';
+import { webClass } from '@/lib/web-class';
 
+import { Art } from './art';
+import { Minerva } from './minerva';
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
-// Web: barra de navegação no topo, como num site. O celular usa app-tabs.tsx.
+// Web: o selo e a navegação no topo; no celular, a navegação desce para o pé da tela, ao alcance do
+// polegar (src/global.css). Os apps usam app-tabs.tsx, com as abas nativas de cada sistema.
 export default function AppTabs() {
   return (
     <Tabs style={styles.root}>
       <TabList asChild>
         <Header>
           <TabTrigger name="index" href="/" asChild>
-            <NavLink>Início</NavLink>
+            <NavLink icon="home">Início</NavLink>
           </TabTrigger>
           <TabTrigger name="menu" href="/menu" asChild>
-            <NavLink>Cardápio</NavLink>
+            <NavLink icon="menu">Cardápio</NavLink>
           </TabTrigger>
           {SHOW_FUJAS && (
             <TabTrigger name="fujas" href="/fujas" asChild>
-              <NavLink>Fujas</NavLink>
+              <NavLink icon="exam">Fujas</NavLink>
             </TabTrigger>
           )}
           <TabTrigger name="agenda" href="/agenda" asChild>
-            <NavLink>Agenda</NavLink>
+            <NavLink icon="agenda">Agenda</NavLink>
           </TabTrigger>
           <TabTrigger name="guide" href="/guide" asChild>
-            <NavLink>Guia</NavLink>
+            <NavLink icon="guide">Guia</NavLink>
           </TabTrigger>
         </Header>
       </TabList>
-      <TabSlot style={styles.slot} />
+      <TabSlot style={[styles.slot, webClass('slot')]} />
     </Tabs>
   );
 }
 
 type NavLinkProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'>;
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName };
 
-function NavLink({ children, isFocused, ...props }: NavLinkProps) {
+function NavLink({ children, isFocused, icon: name, ...props }: NavLinkProps) {
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView type={isFocused ? 'backgroundSelected' : 'backgroundElement'} style={styles.link}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...props}
+      aria-current={isFocused ? 'page' : undefined}
+      style={webClass('nav-link', isFocused === true && 'nav-link-on')}>
+      <Art svg={icon(name)} style={webClass('nav-icon')} />
+      <ThemedText style={[styles.linkText, webClass('nav-text')]}>{children}</ThemedText>
     </Pressable>
   );
 }
 
-function Header(props: TabListProps) {
+function Header({ children, ...props }: TabListProps) {
   return (
-    <ThemedView type="backgroundElement" style={styles.header}>
-      <View {...props} role="navigation" style={styles.headerInner}>
-        <ThemedText type="smallBold" style={styles.brand}>
-          Grêmio Politécnico
-        </ThemedText>
-        {props.children}
+    <View {...props} role="banner" style={[styles.header, webClass('tone-brand', 'topbar')]}>
+      <View style={styles.headerInner}>
+        <Link href="/" aria-label="Grêmio Politécnico, início" style={webClass('brand')}>
+          <Minerva size={46} />
+          <ThemedText style={[styles.brandText, webClass('brand-text')]}>
+            Grêmio Politécnico
+          </ThemedText>
+        </Link>
+        <View role="navigation" aria-label="Principal" style={webClass('nav')}>
+          {children}
+        </View>
       </View>
-    </ThemedView>
+    </View>
   );
 }
 
@@ -81,27 +91,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: PageMargin,
     alignItems: 'center',
+    // A barra de baixo do celular fica por cima do conteúdo.
+    zIndex: 2,
   },
   headerInner: {
     width: '100%',
     maxWidth: MaxContentWidth,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: Spacing.two,
+    justifyContent: 'space-between',
+    gap: Spacing.three,
   },
-  brand: {
-    marginRight: 'auto',
+  brandText: {
+    fontFamily: Fonts.bold,
+    fontSize: 19,
+    lineHeight: 24,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  link: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
+  linkText: {
+    fontFamily: Fonts.semibold,
   },
 });

@@ -2,6 +2,12 @@
 
 O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, escrita para quem usa ou mantém o site, com o número do PR. As regras estão no [CONTRIBUTING.md](CONTRIBUTING.md#changelog).
 
+## 2026-12-24
+
+- Branch de migração: identidade visual da Minerva no site inteiro, em tema claro e escuro, com a bandeja no Cardápio, o ano em azulejos na Agenda e um azulejo por grupo de extensão; o Guia passa a listar tudo o que o site tem (#42)
+- Branch de migração: Campus em 3D, com os prédios da Poli, os bandejões em cada hora do dia e o trajeto dos ônibus; no app e em navegador sem 3D, um mapa com os mesmos dados (#42)
+- Branch de migração: mata-mata para escolher o prato da semana ou um grupo de extensão, e futebol de botão na página de endereço inexistente (#42)
+
 ## 2026-12-23
 
 - Branch de migração: a chapa sai do site e do material do Fuja, e os PDFs do Fuja, que ainda trazem a marca dela, deixam de abrir por link (#40)

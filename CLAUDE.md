@@ -9,7 +9,7 @@ Site do Grêmio Politécnico da USP, começado do zero em dezembro de 2026. Não
 Atualize esta seção quando algo mudar.
 
 - **Stack:** Expo SDK 58 (React Native, Expo Router, TypeScript) e Supabase ([decisão 0006](docs/decisoes/0006-stack.md)). Site em GitHub Pages; apps ainda não publicados.
-- **Identidade visual:** aguardando a referência do usuário. Cores, ícones e favicon ainda são os do template do Expo; falta a imagem de compartilhamento (`og:image`).
+- **Identidade visual:** a Minerva do Grêmio, em azul, branco e amarelo ([decisão 0011](docs/decisoes/0011-identidade-minerva.md)). Leia [DESIGN.md](DESIGN.md) antes de mexer numa tela e [PRODUCT.md](PRODUCT.md) para saber para quem ela é.
 - **Login:** aguardando as credenciais do Google (ver [login-google.md](docs/seguranca/login-google.md)).
 
 ## Comandos

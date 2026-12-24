@@ -1,58 +1,73 @@
-import { Link } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
-
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { guideItems, PageList } from '@/components/page-list';
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
+import { Section } from '@/components/section';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, readCachedPages } from '@/lib/pages';
+import { dailyTools, newcomerTools, unionTools } from '@/lib/tools';
 
-// Tela provisória: a primeira tela do guia, com as páginas de primeiro nível.
-// Os textos vêm de public.pages; a lógica está em src/lib/pages.ts.
+// O índice do site: tudo o que não está nas abas. As ferramentas vêm de src/lib/tools.ts e as
+// páginas de texto, de public.pages (as de primeiro nível; as outras ficam dentro delas).
 
 const page: PageInfo = {
   title: 'Guia',
   description:
-    'Guia do Grêmio Politécnico: apoio ao ingressante, cursos e CAs, tradições, extensão e contato.',
+    'Tudo o que há no site do Grêmio Politécnico: salas, circulares, disciplinas, grupos de extensão, cursos, tradições e contato.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
 
+// Quem procura uma destas acabou de entrar. As outras páginas falam do Grêmio e da Poli.
+const newcomerPages = ['ingressante', 'cursos'];
+
 export default function GuideScreen() {
   const state = useCachedData(fetchPages, readCachedPages);
+  // "extensao" sai daqui: a lista de grupos, logo acima, aponta para ela.
+  const pages = (state.status === 'ready' ? childrenOf(state.data, null) : []).filter(
+    (item) => item.slug !== 'extensao',
+  );
+  const forNewcomers = (slug: string) => newcomerPages.includes(slug);
 
   return (
-    <Screen>
+    <Screen title="Guia">
       <PageHead title={page.title} />
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Guia
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar o guia. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando o guia salvo neste aparelho.
-        </ThemedText>
-      )}
-      {state.status === 'ready' && <PageList items={guideItems(childrenOf(state.data, null))} />}
-
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Sobre o site
-      </ThemedText>
-      <ThemedText>
-        <Link href="/guide/features">
-          <ThemedText type="linkPrimary">Funcionalidades</ThemedText>
-        </Link>
-        : o que o site deve ter.{' '}
-        <Link href="/guide/about">
-          <ThemedText type="linkPrimary">Sobre</ThemedText>
-        </Link>
-        : como o projeto é mantido.
-      </ThemedText>
+      <Section tone="yellow" title="No dia a dia" split>
+        <PageList items={dailyTools} />
+      </Section>
+      <Section title="Quem está chegando" split>
+        <PageList
+          items={[...newcomerTools, ...guideItems(pages.filter((item) => forNewcomers(item.slug)))]}
+        />
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar as páginas de texto do guia."
+          offline="Sem conexão: mostrando o guia salvo neste aparelho."
+        />
+      </Section>
+      <Section tone="ice" title="O Grêmio e a Poli" split>
+        <PageList
+          items={[...guideItems(pages.filter((item) => !forNewcomers(item.slug))), ...unionTools]}
+        />
+      </Section>
+      <Section title="Sobre o site" split>
+        <PageList
+          items={[
+            {
+              key: 'about',
+              href: '/guide/about',
+              title: 'Sobre',
+              description: 'Como o site é mantido e o que ainda falta fazer.',
+            },
+            {
+              key: 'pitch',
+              href: '/guide/button-football',
+              title: 'Futebol de botão',
+              description: 'Um campo em que cada botão abre uma página do site.',
+            },
+          ]}
+        />
+      </Section>
     </Screen>
   );
 }

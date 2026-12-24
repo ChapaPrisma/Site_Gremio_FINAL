@@ -28,8 +28,11 @@ export type DemandTopic = (typeof demandTopics)[number];
 export type Demand = { kind: DemandKind; topic: DemandTopic; title: string; text: string };
 
 // O que falta preencher, na ordem do formulário. Vazio: pode abrir o e-mail.
-export function missingFields(demand: Demand): ('title' | 'text')[] {
-  const missing: ('title' | 'text')[] = [];
+export function missingFields(
+  demand: Omit<Demand, 'topic'> & { topic: DemandTopic | null },
+): ('topic' | 'title' | 'text')[] {
+  const missing: ('topic' | 'title' | 'text')[] = [];
+  if (!demand.topic) missing.push('topic');
   if (!demand.title.trim()) missing.push('title');
   if (!demand.text.trim()) missing.push('text');
   return missing;

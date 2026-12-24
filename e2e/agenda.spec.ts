@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import {
   buildIcs,
+  countdown,
   eventsOn,
   foldIcsLine,
   groupByMonth,
@@ -132,8 +133,10 @@ test.describe('agenda: tela', () => {
   test('lista por mês, a partir de hoje, com as datas do banco', async ({ page }) => {
     await openAgenda(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
-    await expect(page.getByText('2ª e última interação de matrícula (1º semestre)')).toBeVisible();
-    await expect(page.getByText('11 a 18 de janeiro')).toBeVisible();
+    // A próxima data também aparece na contagem do alto da página.
+    const list = page.getByRole('region', { name: 'Lista de datas' });
+    await expect(list.getByText('2ª e última interação de matrícula (1º semestre)')).toBeVisible();
+    await expect(list.getByText('11 a 18 de janeiro')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Dezembro de 2027' })).toBeVisible();
     await expect(
       page.getByRole('link', { name: /Fonte: Calendário Escolar 2027/ }),
@@ -146,7 +149,11 @@ test.describe('agenda: tela', () => {
     const fuvest = page.getByRole('radio', { name: 'Ingressantes pela Fuvest' });
     await fuvest.click();
     await expect(fuvest).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByText('Pré-matrícula virtual: 1ª chamada')).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: 'Lista de datas' })
+        .getByText('Pré-matrícula virtual: 1ª chamada'),
+    ).toBeVisible();
     await expect(page.getByText('Início das aulas do 1º semestre')).toHaveCount(0);
 
     await page.getByRole('radio', { name: 'Todas as trilhas' }).click();
@@ -159,10 +166,12 @@ test.describe('agenda: tela', () => {
     await page.setViewportSize({ width: 375, height: 900 });
     await openAgenda(page);
     await page.getByRole('tab', { name: 'Mês' }).click();
+    // Sem datas em dezembro de 2026: o mês abre na primeira de 2027. "Hoje" volta para dezembro, e o
+    // atalho leva de novo à data.
+    await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
+    await page.getByRole('button', { name: 'Hoje' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Dezembro de 2026' })).toBeVisible();
     await expect(page.getByText('Nenhuma data neste dia.')).toBeVisible();
-
-    // Sem datas em dezembro de 2026: o atalho leva à primeira data de 2027.
     await page.getByRole('button', { name: /^Próxima data: 2ª e última interação/ }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
     await expect(
@@ -193,7 +202,6 @@ test.describe('agenda: tela', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openAgenda(page);
     await page.getByRole('tab', { name: 'Mês' }).click();
-    await page.getByRole('button', { name: 'Próximo mês' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
     await page.screenshot({ path: 'screenshots/web/agenda-mes-1440.png', fullPage: true });
   });
@@ -253,3 +261,27 @@ async function downloadIcs(page: Page) {
   const ics = await page.evaluate(() => (window as unknown as { lastBlob: Blob }).lastBlob.text());
   return { filename: download.suggestedFilename(), ics };
 }
+
+test.describe('agenda: contagem', () => {
+  const event = { startsOn: '2027-03-10', endsOn: '2027-03-12' };
+
+  test('quanto falta, em palavras', () => {
+    expect(countdown(event, '2027-02-28')).toBe('Faltam 10 dias');
+    expect(countdown(event, '2027-03-09')).toBe('Falta 1 dia');
+    expect(countdown(event, '2027-03-10')).toBe('É hoje');
+    expect(countdown(event, '2027-03-12')).toBe('Já começou');
+    expect(countdown(event, '2027-03-13')).toBe('Já passou');
+  });
+});
+
+test('agenda: no celular, tocar num azulejo troca a data em destaque', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await openAgenda(page);
+  await expect(page.getByText('Faltam 22 dias')).toBeVisible();
+  // O calendário de julho: o toque escolhe a data mais próxima dele.
+  const july = page.getByText('Julho', { exact: true }).locator('xpath=following-sibling::*');
+  await july.scrollIntoViewIfNeeded();
+  await july.click();
+  await expect(page.getByText('Faltam 22 dias')).toHaveCount(0);
+  await expect(page.getByText(/^Faltam (19|2\d)\d dias$/)).toHaveCount(1);
+});

@@ -1,7 +1,8 @@
-import { Link } from 'expo-router';
-
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 
 const page: PageInfo = {
@@ -13,31 +14,32 @@ export const generateMetadata = () => pageMetadata(page);
 
 export default function AboutScreen() {
   return (
-    <Screen>
+    <Screen title="Sobre" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <Link href="/guide">
-        <ThemedText type="linkPrimary">← Guia</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Sobre
-      </ThemedText>
-
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Como o site muda
-      </ThemedText>
-      <ThemedText>
-        O código fica no GitHub. Toda mudança entra por pull request, com um resumo, e as que
-        importam para quem usa ou mantém o site ganham uma linha no changelog.
-      </ThemedText>
-
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Como as decisões são registradas
-      </ThemedText>
-      <ThemedText>
-        Escolhas de tecnologia, hospedagem e organização ficam em docs/decisoes, no repositório, com
-        o que foi decidido e por quê. Assim, a próxima gestão entende o estado do projeto sem
-        depender de quem já saiu.
-      </ThemedText>
+      <Section>
+        <RuledRow title="Quem cuida">
+          <ThemedText>
+            O Grêmio Politécnico. Achou um erro ou quer ajudar? Fale pelo{' '}
+            <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+              Contato
+            </TextLink>
+            .
+          </ThemedText>
+        </RuledRow>
+        <RuledRow title="Como o site muda">
+          <ThemedText>
+            Toda mudança entra com um resumo do que mudou e por quê. As escolhas maiores ficam
+            escritas junto com o código, para a próxima gestão entender o site sem depender de quem
+            já saiu.
+          </ThemedText>
+        </RuledRow>
+        <RuledRow title="O que ainda falta">
+          <ThemedText>
+            A lista do que o site e o app devem ter está em{' '}
+            <TextLink href="/guide/features">Funcionalidades</TextLink>.
+          </ThemedText>
+        </RuledRow>
+      </Section>
     </Screen>
   );
 }

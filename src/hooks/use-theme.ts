@@ -1,14 +1,15 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import { useContext } from 'react';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Tones, type Palette } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
+import { ToneContext } from './tone-context';
 
-  return Colors[theme];
+// As cores do tema do aparelho (claro ou escuro), já ajustadas à faixa em que o componente está.
+// A web usa use-theme.web.ts.
+export function useTheme(): Palette {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const tone = useContext(ToneContext);
+
+  return tone ? { ...Colors[scheme], ...Tones[tone][scheme] } : Colors[scheme];
 }

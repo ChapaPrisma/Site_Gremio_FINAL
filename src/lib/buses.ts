@@ -82,6 +82,7 @@ export function uniqueStops(line: BusLine): BusStop[] {
 }
 
 const cacheKey = 'buses:lines';
+const frequenciesKey = 'buses:frequencies';
 
 export async function fetchBusLines(): Promise<BusLine[]> {
   const { data, error } = await supabase
@@ -116,6 +117,30 @@ export async function readCachedBusLines(): Promise<BusLine[] | null> {
   if (!saved) return null;
   try {
     return JSON.parse(saved) as BusLine[];
+  } catch {
+    return null;
+  }
+}
+
+export type BusFrequency = Pick<BusLine, 'id' | 'name' | 'frequency'>;
+
+// Só o nome e o intervalo dos circulares, para o Início: a busca completa traz os trajetos.
+export async function fetchBusFrequencies(): Promise<BusFrequency[]> {
+  const { data, error } = await supabase
+    .from('bus_lines')
+    .select('id, name, frequency')
+    .eq('line_group', 'weekday')
+    .order('position');
+  if (error) throw error;
+  await writeItem(frequenciesKey, JSON.stringify(data));
+  return data;
+}
+
+export async function readCachedBusFrequencies(): Promise<BusFrequency[] | null> {
+  const saved = await readItem(frequenciesKey);
+  if (!saved) return null;
+  try {
+    return JSON.parse(saved) as BusFrequency[];
   } catch {
     return null;
   }

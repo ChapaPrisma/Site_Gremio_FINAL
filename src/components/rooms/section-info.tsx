@@ -1,8 +1,8 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import {
   isFull,
   meetingLabel,
@@ -24,7 +24,7 @@ export function SectionInfo({
   const seats = seatsLabel(section);
   return (
     <View style={styles.section}>
-      <ThemedText type="smallBold">
+      <ThemedText type="bold">
         Turma {section.code}
         {kind ? ` · ${kind}` : ''}
       </ThemedText>
@@ -34,7 +34,7 @@ export function SectionInfo({
         </ThemedText>
       ) : (
         section.meetings.map((meeting) => (
-          <ThemedText key={`${meeting.day}-${meeting.start}`} type="small">
+          <ThemedText key={`${meeting.day}-${meeting.start}`}>
             {meetingLabel(meeting, rooms)}
           </ThemedText>
         ))
@@ -59,43 +59,20 @@ export function SubjectSearchInput({
   value: string;
   onChange: (text: string) => void;
 }) {
-  const theme = useTheme();
   return (
-    <View style={styles.field}>
-      <ThemedText type="smallBold">{label}</ThemedText>
-      <TextInput
-        value={value}
-        onChangeText={onChange}
-        aria-label={label}
-        placeholder="Código ou nome, como PCS3110 ou cálculo"
-        placeholderTextColor={theme.textSecondary}
-        autoCapitalize="none"
-        autoCorrect={false}
-        style={[
-          styles.input,
-          {
-            color: theme.text,
-            borderColor: theme.backgroundSelected,
-            backgroundColor: theme.background,
-          },
-        ]}
-      />
-    </View>
+    <TextField
+      label={label}
+      value={value}
+      onChangeText={onChange}
+      placeholder="PCS3110 ou cálculo"
+      autoCapitalize="none"
+      autoCorrect={false}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   section: {
     gap: Spacing.half,
-  },
-  field: {
-    gap: Spacing.one,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: Spacing.two,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
   },
 });

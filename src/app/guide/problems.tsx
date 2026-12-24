@@ -1,14 +1,19 @@
-import { Link } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CampusMap, type MapMarker } from '@/components/campus-map';
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { LineColors, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
+import { demandsEmail } from '@/lib/demands';
+import { poliFrame } from '@/lib/poli-buildings';
 import {
   categoryLabel,
   fetchProblems,
@@ -19,7 +24,7 @@ import {
   type ProblemCategory,
 } from '@/lib/problems';
 
-// Tela provisória: os problemas do campus registrados no mapa, por categoria. Os dados vêm de
+// Os problemas do campus registrados no mapa, por categoria. Os dados vêm de
 // public.campus_problems (src/lib/problems.ts); o mapa é src/components/campus-map.tsx.
 // Só leitura: registrar e apoiar esperam a decisão entre registro anônimo e com login.
 
@@ -57,77 +62,71 @@ export default function ProblemsScreen() {
   const tappedLabel = markers.find((marker) => marker.id === tapped)?.label;
 
   return (
-    <Screen>
+    <Screen title="Mapa de problemas" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <Link href={{ pathname: '/guide/[slug]', params: { slug: 'gremio' } }}>
-        <ThemedText type="linkPrimary">← O Grêmio</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Mapa de problemas
-      </ThemedText>
-      <ThemedText>
-        Bebedouro quebrado, banheiro sem papel, poste apagado, sala sem ar: cada problema registrado
-        aparece no mapa do campus, com a situação e quantas pessoas também o viram.
-      </ThemedText>
-      <ThemedText themeColor="textSecondary">
-        O registro de problemas ainda não está aberto. Para falar de um problema agora, use o{' '}
-        <Link href="/guide/demands">
-          <ThemedText type="linkPrimary">formulário de demandas</ThemedText>
-        </Link>
-        .
-      </ThemedText>
-
-      <CampusMap
-        accessibilityLabel={
-          problems.length
-            ? `Mapa da Cidade Universitária com ${problems.length} problemas registrados`
-            : 'Mapa da Cidade Universitária, sem problemas registrados'
-        }
-        markers={markers}
-        onMarkerPress={setTapped}
-      />
-      {problems.length > 0 && (
-        <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
-          {tappedLabel ?? 'Toque num ponto para ver o problema.'}
+      <Section split aside={<Scene name="leak" />}>
+        <ThemedText type="lead">
+          Bebedouro quebrado, banheiro sem papel, poste apagado, sala sem ar: cada problema
+          registrado aparece no mapa do campus, com a situação e quantas pessoas também o viram.
         </ThemedText>
-      )}
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar os problemas. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando os problemas salvos neste aparelho.
+        <ThemedText>
+          O registro de problemas ainda não está aberto. Para falar de um problema agora,{' '}
+          {demandsEmail ? (
+            <TextLink href="/guide/demands">mande uma demanda</TextLink>
+          ) : (
+            <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'contato' } }}>
+              fale com o Grêmio
+            </TextLink>
+          )}
+          .
         </ThemedText>
-      )}
-      {state.status === 'ready' && problems.length === 0 && (
-        <ThemedText>Nenhum problema registrado ainda.</ThemedText>
-      )}
+      </Section>
 
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Categorias
-      </ThemedText>
-      <View role="list" style={styles.legend}>
-        {problemCategories.map((item) => (
-          <View key={item.id} role="listitem" style={styles.legendItem}>
-            <View style={[styles.swatch, { backgroundColor: colorOf(item.id) }]} />
-            <ThemedText type="small">{item.label}</ThemedText>
-          </View>
-        ))}
-      </View>
-
-      {problems.length > 0 && (
-        <>
-          <ThemedText type="subtitle" role="heading" aria-level={2}>
-            Registros
+      <Section tone="ice">
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar os problemas."
+          offline="Sem conexão: mostrando os problemas salvos neste aparelho."
+        />
+        {state.status === 'ready' && problems.length === 0 && (
+          <ThemedText type="heading">Nenhum problema registrado ainda.</ThemedText>
+        )}
+        <CampusMap
+          accessibilityLabel={
+            problems.length
+              ? `Mapa da Cidade Universitária com ${problems.length} problemas registrados`
+              : 'Mapa da Cidade Universitária, sem problemas registrados'
+          }
+          markers={markers}
+          fitTo={poliFrame}
+          height={440}
+          onMarkerPress={setTapped}
+        />
+        {problems.length > 0 && (
+          <ThemedText aria-live="polite">
+            {tappedLabel ?? 'Toque num ponto para ver o problema.'}
           </ThemedText>
+        )}
+        {problems.length > 0 && (
+          <View role="list" aria-label="Cor de cada categoria" style={styles.legend}>
+            {problemCategories.map((item) => (
+              <View key={item.id} role="listitem" style={styles.legendItem}>
+                <View style={[styles.swatch, { backgroundColor: colorOf(item.id) }]} />
+                <ThemedText>{item.label}</ThemedText>
+              </View>
+            ))}
+          </View>
+        )}
+      </Section>
+
+      {problems.length > 0 && (
+        <Section title="Registros" split>
           <View role="list" style={styles.list}>
             {problems.map((problem) => (
               <Problem key={problem.id} problem={problem} />
             ))}
           </View>
-        </>
+        </Section>
       )}
     </Screen>
   );
@@ -159,7 +158,7 @@ const styles = StyleSheet.create({
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
+    rowGap: Spacing.two,
     columnGap: Spacing.four,
   },
   legendItem: {
@@ -168,9 +167,9 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   swatch: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
   },
   list: {
     gap: Spacing.three,
