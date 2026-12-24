@@ -1,5 +1,5 @@
 import { useMemo, useRef, type ComponentRef } from 'react';
-import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 
 import { trackTile } from '@/art/tiles';
 import { useTheme } from '@/hooks/use-theme';
@@ -10,56 +10,55 @@ import { Art } from './art';
 import { ThemedText } from './themed-text';
 
 type Marked = { event: CalendarEvent; day: number };
+type Marks = Map<string, Marked>;
 
-// O ano inteiro num painel: uma linha por mês, um quadrado por dia e um azulejo em cada dia que tem
-// data. Tocar (ou arrastar o dedo) escolhe a data mais próxima. É um atalho visual da lista de
-// baixo, que tem tudo escrito: por isso o leitor de tela e o teclado passam direto por ele.
-export function YearTiles({
-  year,
-  events,
-  tracks,
-  selected,
-  onSelect,
-}: {
+type Props = {
   year: number;
   events: CalendarEvent[];
   tracks: string[];
   selected?: CalendarEvent;
   onSelect: (event: CalendarEvent) => void;
-}) {
-  const theme = useTheme();
-  const grid = useRef<ComponentRef<typeof View>>(null);
-  const marks = useMemo(() => marksByDay(events), [events]);
+};
 
-  function pick(event: GestureResponderEvent) {
-    const { pageX, pageY } = event.nativeEvent;
+// O ano inteiro em azulejos: um quadrado por dia, com desenho em cada dia que tem data. Na tela
+// larga é um painel com uma linha por mês; no celular, onde 31 quadrados não cabem lado a lado, são
+// doze calendários pequenos. Tocar (ou arrastar o dedo) escolhe a data mais próxima. É um atalho
+// visual da lista de baixo, que tem tudo escrito: por isso o leitor de tela e o teclado passam
+// direto por ele. Só aparece depois que as datas chegam; a largura já é conhecida.
+export function YearTiles(props: Props) {
+  const { width } = useWindowDimensions();
+  const marks = useMemo(() => marksByDay(props.events), [props.events]);
+  return width < 760 ? (
+    <View aria-hidden style={styles.calendars}>
+      {months.map((month) => (
+        <MonthTiles key={month} {...props} month={month} marks={marks} />
+      ))}
+    </View>
+  ) : (
+    <YearPanel {...props} marks={marks} />
+  );
+}
+
+function YearPanel({ year, tracks, selected, onSelect, marks }: Props & { marks: Marks }) {
+  const grid = useRef<ComponentRef<typeof View>>(null);
+
+  function pick({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) {
     grid.current?.measure((_x, _y, width, height, left, top) => {
-      const month = Math.floor(((pageY - top) / height) * 12);
+      const month = Math.floor(((pageY - top) / height) * 12) + 1;
       const day = ((pageX - left) / width) * 31 + 0.5;
-      const nearest = [...marks]
-        .filter(([date]) => date.startsWith(`${year}-${pad(month + 1)}-`))
-        .map(([date, mark]) => ({ mark, distance: Math.abs(Number(date.slice(8)) - day) }))
-        .sort((a, b) => a.distance - b.distance)[0];
-      if (nearest && nearest.mark.event.id !== selected?.id) onSelect(nearest.mark.event);
+      const nearest = nearestMark(marks, year, month, (other) => Math.abs(other - day));
+      if (nearest && nearest.id !== selected?.id) onSelect(nearest);
     });
   }
 
   return (
     <View aria-hidden style={styles.root}>
       <View style={styles.names}>
-        {months.map((month) => {
-          const name = monthLabel(`${year}-${pad(month)}`).split(' ')[0];
-          return (
-            <View key={month} style={styles.nameCell}>
-              <ThemedText type="smallBold" style={webClass('year-long')}>
-                {name}
-              </ThemedText>
-              <ThemedText type="smallBold" style={[styles.shortName, webClass('year-short')]}>
-                {name.slice(0, 3)}
-              </ThemedText>
-            </View>
-          );
-        })}
+        {months.map((month) => (
+          <View key={month} style={styles.nameCell}>
+            <ThemedText type="smallBold">{monthName(year, month)}</ThemedText>
+          </View>
+        ))}
       </View>
       <View
         ref={grid}
@@ -69,35 +68,14 @@ export function YearTiles({
         onResponderMove={pick}>
         {months.map((month) => (
           <View key={month} style={styles.row} pointerEvents="none">
-            {days.map((day) => {
-              const date = `${year}-${pad(month)}-${pad(day)}`;
-              const mark = marks.get(date);
-              if (mark) {
-                const on = mark.event.id === selected?.id;
-                return (
-                  <View key={day} style={styles.cell}>
-                    <Art
-                      svg={trackTile(tracks.indexOf(mark.event.track), mark.day)}
-                      style={StyleSheet.absoluteFill}
-                    />
-                    {on && <View style={[styles.on, { borderColor: theme.text }]} />}
-                  </View>
-                );
-              }
-              const exists = date.slice(8) <= lastDay(year, month);
-              const weekend = exists && weekdayOf(date) % 6 === 0;
-              return (
-                <View
-                  key={day}
-                  style={[
-                    styles.cell,
-                    exists && {
-                      backgroundColor: weekend ? theme.backgroundSelected : theme.backgroundElement,
-                    },
-                  ]}
-                />
-              );
-            })}
+            {days.map((day) => (
+              <Day
+                key={day}
+                date={dateOf(year, month, day)}
+                exists={day <= lastDay(year, month)}
+                {...{ marks, tracks, selected }}
+              />
+            ))}
           </View>
         ))}
       </View>
@@ -105,15 +83,122 @@ export function YearTiles({
   );
 }
 
+// Um mês do celular, de domingo a sábado.
+function MonthTiles({
+  year,
+  month,
+  tracks,
+  selected,
+  onSelect,
+  marks,
+}: Props & { month: number; marks: Marks }) {
+  const grid = useRef<ComponentRef<typeof View>>(null);
+  // Quantos quadrados vazios antes do dia 1º.
+  const offset = weekdayOf(dateOf(year, month, 1));
+
+  function pick({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) {
+    grid.current?.measure((_x, _y, width, _height, left, top) => {
+      const side = width / 7;
+      const nearest = nearestMark(marks, year, month, (day) => {
+        const square = day - 1 + offset;
+        const x = left + ((square % 7) + 0.5) * side;
+        const y = top + (Math.floor(square / 7) + 0.5) * side;
+        return Math.hypot(pageX - x, pageY - y);
+      });
+      if (nearest && nearest.id !== selected?.id) onSelect(nearest);
+    });
+  }
+
+  return (
+    <View style={styles.calendar}>
+      <ThemedText type="smallBold">{monthName(year, month)}</ThemedText>
+      <View
+        ref={grid}
+        style={[styles.calendarGrid, webClass('year-grid')]}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={pick}
+        onResponderMove={pick}>
+        {Array.from({ length: offset + lastDay(year, month) }, (_, square) => (
+          <View key={square} style={styles.square} pointerEvents="none">
+            {square >= offset && (
+              <Day
+                date={dateOf(year, month, square - offset + 1)}
+                exists
+                {...{ marks, tracks, selected }}
+              />
+            )}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Day({
+  date,
+  exists,
+  marks,
+  tracks,
+  selected,
+}: {
+  date: string;
+  exists: boolean;
+  marks: Marks;
+  tracks: string[];
+  selected?: CalendarEvent;
+}) {
+  const theme = useTheme();
+  const mark = marks.get(date);
+  if (!exists) return <View style={styles.cell} />;
+  if (!mark) {
+    const weekend = weekdayOf(date) % 6 === 0;
+    return (
+      <View
+        style={[
+          styles.cell,
+          { backgroundColor: weekend ? theme.backgroundSelected : theme.backgroundElement },
+        ]}
+      />
+    );
+  }
+  return (
+    <View style={styles.cell}>
+      <Art
+        svg={trackTile(tracks.indexOf(mark.event.track), mark.day)}
+        style={StyleSheet.absoluteFill}
+      />
+      {mark.event.id === selected?.id && <View style={[styles.on, { borderColor: theme.text }]} />}
+    </View>
+  );
+}
+
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const days = Array.from({ length: 31 }, (_, index) => index + 1);
 const pad = (value: number) => String(value).padStart(2, '0');
+const dateOf = (year: number, month: number, day: number) => `${year}-${pad(month)}-${pad(day)}`;
 const lastDay = (year: number, month: number) =>
-  String(new Date(Date.UTC(year, month, 0, 12)).getUTCDate());
+  new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
+const monthName = (year: number, month: number) =>
+  monthLabel(`${year}-${pad(month)}`).split(' ')[0];
+
+// A data do mês mais perto do toque, na distância que cada desenho do ano usa.
+function nearestMark(
+  marks: Marks,
+  year: number,
+  month: number,
+  distance: (day: number) => number,
+): CalendarEvent | undefined {
+  return days
+    .flatMap((day) => {
+      const mark = marks.get(dateOf(year, month, day));
+      return mark ? [{ event: mark.event, distance: distance(day) }] : [];
+    })
+    .sort((a, b) => a.distance - b.distance)[0]?.event;
+}
 
 // Os dias de cada evento. Quando dois caem no mesmo dia, aparece o mais curto: o feriado de um dia
 // não some embaixo da semana de matrícula.
-function marksByDay(events: CalendarEvent[]): Map<string, Marked> {
+function marksByDay(events: CalendarEvent[]): Marks {
   const length = (event: CalendarEvent) => Date.parse(event.endsOn) - Date.parse(event.startsOn);
   const marks = new Map<string, Marked>();
   for (const event of [...events].sort((a, b) => length(b) - length(a))) {
@@ -126,6 +211,25 @@ function marksByDay(events: CalendarEvent[]): Map<string, Marked> {
 }
 
 const styles = StyleSheet.create({
+  calendars: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 16,
+  },
+  calendar: {
+    width: '30%',
+    gap: 4,
+  },
+  calendarGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  square: {
+    width: `${100 / 7}%`,
+    flexDirection: 'row',
+    padding: 0.5,
+  },
   root: {
     flexDirection: 'row',
     gap: 8,
@@ -136,9 +240,6 @@ const styles = StyleSheet.create({
   nameCell: {
     flex: 1,
     justifyContent: 'center',
-  },
-  shortName: {
-    lineHeight: 16,
   },
   grid: {
     flex: 1,

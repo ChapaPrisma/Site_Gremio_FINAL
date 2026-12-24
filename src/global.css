@@ -396,9 +396,6 @@ body {
   cursor: pointer;
   touch-action: pan-y;
 }
-#root .year-short {
-  display: none;
-}
 #root .day {
   cursor: pointer;
 }
@@ -413,15 +410,6 @@ body {
 #root .flip {
   transform-origin: 50% 12%;
   animation: flip 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-@media (max-width: 760px) {
-  #root .year-long {
-    display: none;
-  }
-  #root .year-short {
-    display: block;
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #root .flip {

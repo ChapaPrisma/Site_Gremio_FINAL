@@ -272,3 +272,15 @@ test.describe('agenda: contagem', () => {
     expect(countdown(event, '2027-03-13')).toBe('Já passou');
   });
 });
+
+test('agenda: no celular, tocar num azulejo troca a data em destaque', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await openAgenda(page);
+  await expect(page.getByText('Faltam 22 dias')).toBeVisible();
+  // O calendário de julho: o toque escolhe a data mais próxima dele.
+  const july = page.getByText('Julho', { exact: true }).locator('xpath=following-sibling::*');
+  await july.scrollIntoViewIfNeeded();
+  await july.click();
+  await expect(page.getByText('Faltam 22 dias')).toHaveCount(0);
+  await expect(page.getByText(/^Faltam (19|2\d)\d dias$/)).toHaveCount(1);
+});
