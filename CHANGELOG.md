@@ -4,9 +4,9 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-24
 
-- Branch de migração: identidade visual da Minerva no site inteiro, em tema claro e escuro, com a bandeja no Cardápio, o ano em azulejos na Agenda e um azulejo por grupo de extensão; o Guia passa a listar tudo o que o site tem (#NN)
-- Branch de migração: Campus em 3D, com os prédios da Poli, os bandejões em cada hora do dia e o trajeto dos ônibus; no app e em navegador sem 3D, um mapa com os mesmos dados (#NN)
-- Branch de migração: mata-mata para escolher o prato da semana ou um grupo de extensão, e futebol de botão na página de endereço inexistente (#NN)
+- Branch de migração: identidade visual da Minerva no site inteiro, em tema claro e escuro, com a bandeja no Cardápio, o ano em azulejos na Agenda e um azulejo por grupo de extensão; o Guia passa a listar tudo o que o site tem (#42)
+- Branch de migração: Campus em 3D, com os prédios da Poli, os bandejões em cada hora do dia e o trajeto dos ônibus; no app e em navegador sem 3D, um mapa com os mesmos dados (#42)
+- Branch de migração: mata-mata para escolher o prato da semana ou um grupo de extensão, e futebol de botão na página de endereço inexistente (#42)
 
 ## 2026-12-23
 
