@@ -86,6 +86,8 @@ export function cleanPdfText(pages, { firstPageTitle, codigo } = {}) {
   text = kept.join('\n');
   if (firstPageTitle) text = text.replace(new RegExp(`^${escapeRegExp(firstPageTitle)}$`, 'm'), '');
   for (const re of PDF_BOILERPLATE) text = text.replace(re, '');
+  // Os PDFs atuais dizem "da Prisma"; nos nossos textos é "do Grêmio" (docs/fujas.md).
+  text = text.replace(/\bda\s+Prisma\b/g, 'do Grêmio').replace(/\bpela\s+Prisma\b/g, 'pelo Grêmio');
   // O número grande antes de "Questão N" é decoração.
   text = text.replace(/^(\d+) (Questão \1)\b/gm, '$2');
   return text.replace(/­/g, ''); // hífen opcional de quebra de linha

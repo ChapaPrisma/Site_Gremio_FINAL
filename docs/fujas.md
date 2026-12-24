@@ -145,7 +145,7 @@ Prova original: arquivo compartilhado por alunos no Polishare. ...
 - **Figuras:** `> **Figura.** descrição do que se vê.` Se a figura tem texto impresso no PDF (não dentro de uma imagem), ele vai entre aspas: `Rótulos: "..."` e `Legenda: "..."`. Num enunciado, a descrição não entrega a resposta.
 - **`## Origem`:** o aviso de origem do PDF, quando houver (as P3 têm).
 - **Guias:** seções `## Escopo · ...`, cada uma depois de `<!-- página N -->`; cartões em `###`; armadilhas como `**Armadilha — Título.** texto`.
-- **Fica de fora:** marca, cabeçalho e rodapé de página, QR code, contato (`@prisma.poli`) e créditos com nomes.
+- **Fica de fora:** marca, cabeçalho e rodapé de página, QR code, contato da chapa e créditos com nomes. Onde o PDF credita a chapa por uma resolução, escreva "do Grêmio".
 
 ## Scripts
 
@@ -175,13 +175,15 @@ Desde 2026-12-23, por decisão de quem coordena o projeto, o Fuja está pronto m
 - `/fujas` e tudo abaixo dele mostram "Página não encontrada", e o build não gera as páginas das matérias;
 - os testes do Fuja são pulados e entra no lugar o `e2e/fujas-ocultos.spec.ts`.
 
-**Oculto não é privado.** As tabelas e os PDFs no Storage continuam com leitura pública: quem já tem o link de um PDF abre. Para fechar de verdade, seria preciso mudar as permissões no Supabase.
+**Os PDFs estão fechados.** Os 336 ainda trazem a marca e o contato da chapa, e alguns têm nomes de estudantes. Por isso, desde 2026-12-23 o bucket `fujas` não tem mais leitura pública ([migração](../supabase/migrations/20261224001911_close_fujas_bucket.sql)): nenhum arquivo foi apagado, mas o link não abre. As tabelas do Fuja, que não citam a chapa, continuam com leitura pública.
 
 **Para voltar:**
 
-1. Troque `SHOW_FUJAS` para `true`.
-2. Se quiser, devolva a menção ao Fuja nas descrições de [src/app/index.tsx](../src/app/index.tsx) e [src/app/guide/first-steps.tsx](../src/app/guide/first-steps.tsx), e nos textos de apoio acadêmico (página Projetos do Grêmio) e do guia do ingressante.
-3. Gere o site de novo e rode os testes.
+1. Gere os PDFs de novo sem a marca, o contato e o QR code da chapa e sem nomes de estudantes, e troque os arquivos no bucket.
+2. Reabra o bucket com uma migração (`public = true`).
+3. Troque `SHOW_FUJAS` para `true`.
+4. Se quiser, devolva a menção ao Fuja nas descrições de [src/app/index.tsx](../src/app/index.tsx) e [src/app/guide/first-steps.tsx](../src/app/guide/first-steps.tsx), e nos textos de apoio acadêmico (página Projetos do Grêmio) e do guia do ingressante.
+5. Gere o site de novo e rode os testes.
 
 ## Para depois: o fuja agêntico
 

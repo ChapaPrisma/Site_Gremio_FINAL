@@ -4,12 +4,9 @@ import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 
-const repositoryUrl = 'https://github.com/ChapaPrisma/Site_Gremio_FINAL';
-
 const page: PageInfo = {
   title: 'Sobre',
-  description:
-    'Como o site do Grêmio Politécnico é mantido, onde fica o código e como as decisões são registradas.',
+  description: 'Como o site do Grêmio Politécnico é mantido e como as decisões são registradas.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -26,15 +23,11 @@ export default function AboutScreen() {
       </ThemedText>
 
       <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Onde fica o código
+        Como o site muda
       </ThemedText>
       <ThemedText>
-        No GitHub, em{' '}
-        <Link href={repositoryUrl}>
-          <ThemedText type="linkPrimary">ChapaPrisma/Site_Gremio_FINAL</ThemedText>
-        </Link>
-        . Toda mudança entra por pull request, com um resumo, e as que importam para quem usa ou
-        mantém o site ganham uma linha no changelog.
+        O código fica no GitHub. Toda mudança entra por pull request, com um resumo, e as que
+        importam para quem usa ou mantém o site ganham uma linha no changelog.
       </ThemedText>
 
       <ThemedText type="subtitle" role="heading" aria-level={2}>

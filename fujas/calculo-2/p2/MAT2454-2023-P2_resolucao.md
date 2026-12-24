@@ -13,7 +13,7 @@ questoes: [MAT2454-2023-P2-Q1, MAT2454-2023-P2-Q2, MAT2454-2023-P2-Q3, MAT2454-2
 
 # Cálculo II · MAT2454 · P2 2023 · Resolução
 
-**Segunda Prova 2023** — 4 questões discursivas. Enunciados transcritos de "MAT-2454: Soluções de exercícios selecionados" (A. Lymberopoulos e V. M. Cortes); resolução da Prisma. A pontuação não consta na fonte (2,5 por questão, como referência).
+**Segunda Prova 2023** — 4 questões discursivas. Enunciados transcritos de "MAT-2454: Soluções de exercícios selecionados" (A. Lymberopoulos e V. M. Cortes); resolução do Grêmio. A pontuação não consta na fonte (2,5 por questão, como referência).
 
 <!-- página 1 -->
 ## Questão 1
