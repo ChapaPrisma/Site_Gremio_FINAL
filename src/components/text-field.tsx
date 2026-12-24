@@ -1,6 +1,8 @@
+import { useContext } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Fonts, Spacing, TouchTarget } from '@/constants/theme';
+import { ToneContext } from '@/hooks/tone-context';
 import { useTheme } from '@/hooks/use-theme';
 import { webClass } from '@/lib/web-class';
 
@@ -15,6 +17,7 @@ export function TextField({
   ...input
 }: { label: string; hint?: string; error?: string | null } & Omit<TextInputProps, 'aria-label'>) {
   const theme = useTheme();
+  const tone = useContext(ToneContext);
   return (
     <View style={styles.field}>
       <ThemedText type="bold" themeColor="heading">
@@ -33,7 +36,8 @@ export function TextField({
           {
             color: theme.text,
             borderColor: error ? theme.danger : theme.border,
-            backgroundColor: theme.background,
+            // Dentro de uma faixa colorida, o campo é a superfície clara dela.
+            backgroundColor: tone ? theme.backgroundElement : theme.background,
           },
           webClass('input'),
           input.multiline && styles.multiline,

@@ -38,7 +38,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: 40,
+    // As mesmas colunas de <Section split>, para os títulos e os textos se alinharem.
+    columnGap: 48,
     rowGap: Spacing.three,
     borderTopWidth: 4,
     paddingVertical: 28,
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
   side: {
     flexGrow: 1,
     flexShrink: 1,
-    flexBasis: 220,
+    flexBasis: 260,
     gap: Spacing.two,
     alignItems: 'flex-start',
   },
@@ -57,7 +58,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   main: {
-    flexGrow: 3,
+    flexGrow: 2,
     flexShrink: 1,
     flexBasis: 520,
     minWidth: 0,

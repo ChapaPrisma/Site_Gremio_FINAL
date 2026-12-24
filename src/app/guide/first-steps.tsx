@@ -72,8 +72,8 @@ export default function FirstStepsScreen() {
       <PageHead title={page.title} />
       <Section tone="yellow" split aside={<Scene name="hallway" />}>
         <ThemedText type="lead">
-          Acabou de entrar na Poli? Estes passos passam pelas ferramentas do site, mais ou menos na
-          ordem em que você vai precisar delas. Abrir um link marca o passo como visto.
+          Acabou de entrar na Poli? Cada passo leva a uma ferramenta do site, mais ou menos na ordem
+          em que você vai precisar delas. Abrir um link marca o passo como visto.
         </ThemedText>
         <ThemedText type="heading" aria-live="polite">
           {progressLabel(seen)}

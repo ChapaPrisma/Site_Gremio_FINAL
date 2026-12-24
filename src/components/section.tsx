@@ -41,6 +41,8 @@ function Band({ children, tone, title, split, aside, reading, tight }: SectionPr
       {title}
     </ThemedText>
   );
+  // Sem título, o lado é só um desenho: no celular ele vem depois do que a pessoa procura.
+  const artLast = split && !title;
   return (
     <View
       style={[
@@ -49,7 +51,7 @@ function Band({ children, tone, title, split, aside, reading, tight }: SectionPr
         tight && styles.tight,
         webClass('band', tone ? `tone-${tone}` : false, tight === true && 'band-tight'),
       ]}>
-      <View style={[styles.inner, split ? styles.split : styles.stack]}>
+      <View style={[styles.inner, split ? styles.split : styles.stack, artLast && styles.artLast]}>
         {split ? (
           <>
             <View style={styles.side}>
@@ -91,6 +93,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: 48,
     rowGap: 28,
+  },
+  // Na ordem invertida, "flex-end" é o alto da linha.
+  artLast: {
+    flexWrap: 'wrap-reverse',
+    alignItems: 'flex-end',
   },
   side: {
     flexGrow: 1,
