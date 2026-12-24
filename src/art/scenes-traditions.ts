@@ -146,8 +146,8 @@ function welcome() {
     person(who, x, 200, {
       pose: 'wave',
       flip,
-      // A tinta na bochecha, por cima do rosto.
-      holding: flat('M-6-86h6v3h-6ZM5-82h5v3h-5Z', color),
+      // Dois riscos de tinta na bochecha.
+      holding: flat('M-7-84l5 1v2.4l-5-1ZM-6-80l4 1v2.4l-4-1Z', color),
     });
   return (
     confetti(18, 460) +
@@ -212,7 +212,7 @@ function languages() {
       58,
       1,
       paint.red,
-      stroke('M0-14v5M-13-8h26M-8-8q3 14 19 21M8-8q-3 14-19 21', '#fff'),
+      stroke('M8-7q-3-5-9-5-9 0-9 10t9 10q6 0 9-5M0 8q6 3 0 7', '#fff'),
       2,
     ) +
     balloon(

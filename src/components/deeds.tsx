@@ -69,7 +69,7 @@ function Panel({ deed, scene, wide }: { deed: Deed; scene: SceneName; wide: bool
       role="listitem"
       style={styles.panel}
       classes={['deed', 'live', wide && 'deed-wide']}>
-      <View style={styles.text}>
+      <View style={[styles.text, webClass('deed-text')]}>
         <ThemedText role="heading" aria-level={3} type="heading">
           {deed.name}
         </ThemedText>

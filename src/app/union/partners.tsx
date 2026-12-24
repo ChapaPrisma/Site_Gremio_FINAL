@@ -82,6 +82,9 @@ export default function PartnersScreen() {
               juntar a eles empresas e instituições que topem construir projetos com os alunos.
             </ThemedText>
             <ButtonLink href="/union/contato">Propor uma parceria</ButtonLink>
+            <TextLink href="/guide/extension-groups" type="strong">
+              Conhecer os grupos
+            </TextLink>
           </>
         }>
         <PartnerWall href="/union/contato" />

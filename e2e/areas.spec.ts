@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { classTile } from '../src/art/tiles';
 import { courses, firstYear, parseYear } from '../src/lib/class-tiles';
+import { frequencyHolds } from '../src/lib/bus-frequency';
 import { searchEntries } from '../src/lib/search';
 import { mockTable } from './mocks';
 
@@ -119,6 +120,44 @@ test('parede de grupos: o azulejo diz o nome e leva ao grupo na lista', async ({
     'href',
     /\/union\/contato$/,
   );
+});
+
+test('na tela de toque, as cenas se mexem ao chegar ao meio da tela', async ({ browser }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 812 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion,
+    });
+    const page = await context.newPage();
+    // Meio-dia: de noite, os cômodos ficam quietos.
+    await page.clock.setFixedTime(new Date('2027-03-01T12:00:00-03:00'));
+    await page.goto('guide');
+    const room = page.locator('.room-workshop .live');
+    await room.evaluate((item) => item.scrollIntoView({ block: 'center' }));
+    if (reducedMotion === 'reduce') {
+      await page.waitForTimeout(1500);
+      await expect(page.locator('.live-now')).toHaveCount(0);
+    } else {
+      await expect(room).toHaveClass(/live-now/);
+      expect(
+        await room
+          .locator('.launch')
+          .evaluate((rocket) =>
+            rocket.getAnimations().map((item) => (item as CSSAnimation).animationName),
+          ),
+      ).toEqual(['launch']);
+    }
+    await context.close();
+  }
+});
+
+test('letreiro: o intervalo do circular só vale dentro do horário dele', () => {
+  const text = 'A cada 8 a 12 min, das 7h às 20h';
+  expect(frequencyHolds(text, 7 * 60)).toBe(true);
+  expect(frequencyHolds(text, 20 * 60)).toBe(false);
+  expect(frequencyHolds('De hora em hora', 23 * 60)).toBe(true);
 });
 
 test('o prédio à noite: luz apagada, e só quem fica até tarde aceso', async ({ page }) => {

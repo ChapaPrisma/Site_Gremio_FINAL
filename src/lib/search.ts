@@ -35,7 +35,7 @@ export const synonyms: Partial<Record<string, string>> = {
   '/union/partners': 'empresa patrocínio vaga estágio emprego apoiar',
   '/guide/about': 'privacidade dados créditos quem fez',
   servicos: 'xerox cópia impressão imprimir papelaria lanchonete',
-  salas: 'wifi wi-fi internet eduroam',
+  matricula: 'wifi internet eduroam senha única',
   bolsas: 'dinheiro moradia PAPFE CRUSP permanência',
   documentos: 'carteirinha bilhete único BUSP passe',
   contato: 'sede endereço telefone e-mail falar',

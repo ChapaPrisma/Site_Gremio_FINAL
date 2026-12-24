@@ -226,23 +226,8 @@
     flex-basis: 40%;
   }
 }
-@media (max-width: 599px) {
-  #root .pickets {
-    column-gap: 16px;
-  }
-  #root .picket-words {
-    font-size: 20px;
-    line-height: 22px;
-  }
-  #root .deed {
-    padding-top: 18px;
-  }
-  #root .deed-art {
-    max-width: 300px;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  #root .live:hover .picket {
+  #root :is(.live:hover, .live-now) .picket {
     animation: rock 0.7s ease-in-out 3;
   }
 }
@@ -304,6 +289,35 @@
   #root .deed,
   #root .deed-wide {
     grid-column: span 12;
+  }
+}
+
+@media (max-width: 599px) {
+  #root .pickets {
+    column-gap: 16px;
+  }
+  #root .picket-words {
+    font-size: 20px;
+    line-height: 22px;
+  }
+  /* Dois por fileira, para o Início não ficar comprido demais no celular */
+  #root .deeds {
+    gap: 10px;
+  }
+  #root .deed,
+  #root .deed-wide {
+    grid-column: span 6;
+    padding-top: 14px;
+    gap: 10px;
+  }
+  #root .deed-text {
+    padding: 0 12px;
+  }
+  #root .deed-value {
+    font-size: 40px;
+  }
+  #root .deed-art {
+    padding: 0 6px;
   }
 }
 
@@ -492,6 +506,20 @@
   #root .floor {
     gap: 8px;
   }
+  /* Bandejão fechado: no celular fica só a placa e o aviso, para o resto do Prédio subir */
+  #root .room-closed {
+    min-height: 0;
+  }
+  #root .room-closed .counter-art {
+    display: none;
+  }
+  #root .room-closed .room-link {
+    min-height: 0;
+  }
+  #root .room-closed .counter-text {
+    min-height: 0;
+    border-top-width: 0;
+  }
   #root .building > * + * {
     margin-top: -2px;
   }
@@ -528,6 +556,61 @@
   }
   #root .tradition-picture {
     align-self: end;
+  }
+}
+
+/* ---------- Página de texto com uma faixa por seção ---------- */
+#root .scene-article-title {
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1;
+}
+#root .scene-article-art {
+  order: 1;
+  max-width: 420px;
+  width: 100%;
+}
+@media (min-width: 761px) {
+  #root .scene-article {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 64px;
+    padding-top: 56px;
+  }
+  #root .scene-article-odd .scene-article {
+    grid-template-columns: 6fr 5fr;
+  }
+  #root .scene-article-odd .scene-article-side {
+    order: 1;
+  }
+  #root .scene-article-side {
+    justify-content: space-between;
+  }
+  #root .scene-article-text {
+    padding-top: 6px;
+    padding-bottom: 56px;
+  }
+}
+@media (max-width: 760px) {
+  #root .scene-article {
+    padding-top: 32px;
+  }
+}
+
+/* ---------- Passos do Manual do bixo ---------- */
+#root .step {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 32px;
+}
+#root .step-art {
+  width: 210px;
+  flex: none;
+  align-self: flex-end;
+  margin-bottom: -28px;
+}
+@media (max-width: 760px) {
+  #root .step-art {
+    display: none;
   }
 }
 

@@ -313,7 +313,9 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Trocar quem rola a página.** As animações olham a classe `.screen`, o `ScrollView` de `screen.tsx`. Se ela sumir, nada se mexe e nada some.
 - **Redesenhar uma cena e perder a classe** (`arm-wave`, `spin`, `steam`, ou a ação de um cômodo do Prédio, como `launch` e `tear`): a peça fica parada. Sem a classe `person`, a pessoa não vai embora quando a luz apaga.
 
-**Por onde começar:** os testes "com movimento" em `e2e/web.spec.ts` e o de movimento reduzido em `e2e/areas.spec.ts`.
+- **Tirar a classe `live` de uma peça.** Ela para de se mexer com o mouse e também na tela de toque ([touch-life.web.ts](../src/lib/touch-life.web.ts) procura por essa classe e põe `live-now`).
+
+**Por onde começar:** os testes "com movimento" em `e2e/web.spec.ts` e os de movimento reduzido e de tela de toque em `e2e/areas.spec.ts`.
 
 ### Identidade visual
 

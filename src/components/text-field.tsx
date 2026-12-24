@@ -1,5 +1,11 @@
-import { useContext } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useContext, type Ref } from 'react';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 
 import { Fonts, Spacing, TouchTarget } from '@/constants/theme';
 import { ToneContext } from '@/hooks/tone-context';
@@ -14,8 +20,15 @@ export function TextField({
   hint,
   error,
   style,
+  inputRef,
   ...input
-}: { label: string; hint?: string; error?: string | null } & Omit<TextInputProps, 'aria-label'>) {
+}: {
+  label: string;
+  hint?: string;
+  error?: string | null;
+  // Para levar o cursor até o campo que falta.
+  inputRef?: Ref<TextInputInstance>;
+} & Omit<TextInputProps, 'aria-label'>) {
   const theme = useTheme();
   const tone = useContext(ToneContext);
   return (
@@ -29,6 +42,7 @@ export function TextField({
         </ThemedText>
       )}
       <TextInput
+        ref={inputRef}
         aria-label={label}
         placeholderTextColor={theme.textSecondary}
         style={[

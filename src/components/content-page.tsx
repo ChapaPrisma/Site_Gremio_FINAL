@@ -23,6 +23,7 @@ import { PageHead } from './page-head';
 import type { PageListItem } from './page-list';
 import { Photo, photoCredit } from './photo';
 import { PhotoStrip } from './photo-strip';
+import { SceneArticle } from './scene-article';
 import { SceneLinks } from './scene-links';
 import { Screen } from './screen';
 import { Section } from './section';
@@ -74,6 +75,7 @@ export function ContentPageScreen({ area }: { area: { href: Href; label: string 
 
   const below = childrenOf(pages, page.slug);
   const tool = pageTools[page.slug];
+  const bands = sectionScenes[page.slug];
 
   return (
     <Screen title={page.title} back={back} cover={coverOf(page)}>
@@ -103,6 +105,7 @@ export function ContentPageScreen({ area }: { area: { href: Href; label: string 
           </Section>
         )
       )}
+      {bands && <SceneArticle source={page.body} art={bands} />}
       {/* O jornal abre com a capa de uma edição ao lado do texto. */}
       <Section split={page.slug === 'jornal'} aside={page.slug === 'jornal' && <NewspaperCover />}>
         <DataStatus
@@ -110,7 +113,7 @@ export function ContentPageScreen({ area }: { area: { href: Href; label: string 
           error=""
           offline="Sem conexão: mostrando a versão salva neste aparelho."
         />
-        <Article source={page.body} />
+        {!bands && <Article source={page.body} />}
         <ThemedText type="small" themeColor="textSecondary">
           Atualizado em {formatDate(page.updatedAt)}.
         </ThemedText>
@@ -178,7 +181,7 @@ const pageCovers: Partial<Record<string, SceneName>> = {
   extensao: 'workshop',
   minerva: 'stage',
   'festas-esportes-cultura': 'party',
-  projetos: 'school',
+  projetos: 'welcome',
   servicos: 'stalls',
   representacao: 'assembly',
   jornal: 'newsstand',
@@ -187,6 +190,11 @@ const pageCovers: Partial<Record<string, SceneName>> = {
 
 const coverOf = ({ slug, parentSlug }: ContentPage) =>
   pageCovers[slug] ?? (parentSlug ? pageCovers[parentSlug] : undefined);
+
+// Páginas em que cada seção vira uma faixa com cena, na ordem do texto.
+const sectionScenes: Partial<Record<string, SceneName[]>> = {
+  projetos: ['library', 'stage', 'school'],
+};
 
 // A ferramenta que faz o que o texto da página explica: aparece antes dele.
 const pageTools: Partial<Record<string, { item: PageListItem; scene: SceneName }>> = {

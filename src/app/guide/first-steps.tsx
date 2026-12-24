@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { icon } from '@/art/icons';
 import { Art } from '@/components/art';
-import { ChildPages } from '@/components/content-page';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { guideItems, PageList } from '@/components/page-list';
 import { RuledRow } from '@/components/ruled-row';
+import { SceneArt } from '@/components/scene';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
@@ -22,8 +23,9 @@ import {
   seenStepsKey,
   type FirstStep,
 } from '@/lib/first-steps';
-import { childrenOf, fetchPages, findPage, readCachedPages } from '@/lib/pages';
+import { childrenOf, fetchPages, readCachedPages } from '@/lib/pages';
 import { readItem, writeItem } from '@/lib/storage';
+import { webClass } from '@/lib/web-class';
 
 // Manual do bixo: os passos, com a marca de visto de cada um guardada só no aparelho
 // (src/lib/first-steps.ts), e os guias de cada assunto (public.pages, filhas de "ingressante").
@@ -36,15 +38,19 @@ const page: PageInfo = {
 
 export const generateMetadata = () => pageMetadata(page);
 
+// As páginas de texto que os passos já apontam.
+const linked = new Set(
+  firstSteps.flatMap((step) => step.links.map((link) => String(link.href).split('/').at(-1)!)),
+);
+
 const saveSeen = (ids: string[]) => writeItem(seenStepsKey, JSON.stringify(ids));
 
 export default function FirstStepsScreen() {
   const [seen, setSeen] = useState<string[]>([]);
-  // Os guias de cada assunto, do banco. Sem eles, os passos continuam funcionando.
+  // Um guia novo, criado no banco, que nenhum passo aponta ainda.
   const state = useCachedData(fetchPages, readCachedPages);
   const pages = state.status === 'ready' ? state.data : [];
-  const welcome = findPage(pages, 'bixos-e-bixetes');
-  const guides = [...childrenOf(pages, 'ingressante'), ...(welcome ? [welcome] : [])];
+  const guides = childrenOf(pages, 'ingressante').filter((item) => !linked.has(item.slug));
   // Até a leitura do aparelho terminar, nada é gravado: um toque nesse meio-tempo gravaria por
   // cima dos passos já vistos. Quando a leitura chega, ela se junta ao que foi marcado.
   const loaded = useRef(false);
@@ -90,22 +96,24 @@ export default function FirstStepsScreen() {
         </ThemedText>
       </Section>
       <Section>
-        {firstSteps.map((step) => (
-          <Step
-            key={step.id}
-            step={step}
-            seen={seen.includes(step.id)}
-            onChange={(value) => mark(step.id, value)}
-          />
-        ))}
+        <View>
+          {firstSteps.map((step) => (
+            <Step
+              key={step.id}
+              step={step}
+              seen={seen.includes(step.id)}
+              onChange={(value) => mark(step.id, value)}
+            />
+          ))}
+        </View>
         <ThemedText>
           Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em{' '}
           <TextLink href="/union/contato">Contato</TextLink>.
         </ThemedText>
       </Section>
       {guides.length > 0 && (
-        <Section tone="ice" title="Para ler com calma">
-          <ChildPages parent="ingressante" pages={guides} />
+        <Section tone="ice" title="Para ler também" split>
+          <PageList items={guideItems(guides)} />
         </Section>
       )}
     </Screen>
@@ -125,13 +133,27 @@ function Step({
     <RuledRow
       title={step.title}
       aside={<Checkbox checked={seen} onChange={onChange} label={`Já vi: ${step.title}`} />}>
-      <ThemedText>{step.text}</ThemedText>
-      <View style={styles.links}>
-        {step.links.map((link) => (
-          <TextLink key={link.label} href={link.href} type="strong" onPress={() => onChange(true)}>
-            {link.label}
-          </TextLink>
-        ))}
+      <View style={webClass('step', 'live')}>
+        <View style={styles.what}>
+          <ThemedText>{step.text}</ThemedText>
+          <View style={styles.links}>
+            {step.links.map((link) => (
+              <TextLink
+                key={link.label}
+                href={link.href}
+                type="strong"
+                onPress={() => onChange(true)}>
+                {link.label}
+              </TextLink>
+            ))}
+          </View>
+        </View>
+        {/* Só na tela larga: no celular, a lista precisa caber em poucas roladas. */}
+        {process.env.EXPO_OS === 'web' && (
+          <View style={webClass('step-art')}>
+            <SceneArt name={step.scene} />
+          </View>
+        )}
       </View>
     </RuledRow>
   );
@@ -170,6 +192,10 @@ function Checkbox({
 }
 
 const styles = StyleSheet.create({
+  what: {
+    flexShrink: 1,
+    gap: Spacing.three,
+  },
   links: {
     flexDirection: 'row',
     flexWrap: 'wrap',

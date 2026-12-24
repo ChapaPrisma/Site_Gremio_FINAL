@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { ButtonLink } from '@/components/button-link';
-import { Commitments } from '@/components/commitments';
 import { Doors } from '@/components/doors';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { SceneLinks, type SceneLink } from '@/components/scene-links';
@@ -13,8 +12,8 @@ import { Timeline } from '@/components/timeline';
 import { Spacing } from '@/constants/theme';
 import { pageHref } from '@/lib/tools';
 
-// Quem é o Grêmio: a história, o que ele mantém, o que quer fazer e como participar. Os marcos e os
-// compromissos ficam em src/lib/union.ts; cada assunto tem a própria página.
+// Quem é o Grêmio: o que ele mantém, a história e como entrar. O que ele quer fazer está no Início. Os
+// marcos ficam em src/lib/union.ts; cada assunto tem a própria página.
 
 const page: PageInfo = {
   title: 'O Grêmio',
@@ -95,22 +94,15 @@ export default function UnionScreen() {
           setembro, e se o Grêmio é mesmo a segunda entidade estudantil mais antiga do Brasil]
         </ThemedText>
       </Section>
-      <Section tone="yellow" title="O que a gente quer fazer">
-        <Commitments />
-        <ThemedText type="small" themeColor="textSecondary">
-          [A CONFERIR: compromissos do site antigo; confirmar com a diretoria]
-        </ThemedText>
-      </Section>
-      <Section title="Quer fazer parte?" split>
+      <Section tone="yellow" title="Como entrar" split>
         <ThemedText type="lead">
-          O Grêmio é feito por quem aparece. Dá para ajudar num projeto, escrever no jornal ou
-          trazer uma ideia nova.
+          Dá para ajudar num projeto que já existe ou chegar com uma ideia nova.
         </ThemedText>
         <ThemedText>[A PREENCHER: como um aluno entra para o Grêmio e quando]</ThemedText>
         <View style={styles.actions}>
           <ButtonLink href="/union/contato">Falar com o Grêmio</ButtonLink>
-          <ButtonLink href="/union/partners" outline>
-            Propor uma parceria
+          <ButtonLink href="/union/projetos" outline>
+            Ver os projetos
           </ButtonLink>
         </View>
       </Section>

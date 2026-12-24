@@ -1,18 +1,19 @@
-import { useState, type ReactNode } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Linking, StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { talk } from '@/art/people';
 import { Art } from '@/components/art';
 import { Button } from '@/components/button';
 import { Chip, ChipGroup } from '@/components/chip';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { Screen } from '@/components/screen';
+import { Screen, type ScreenScroll } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { webClass } from '@/lib/web-class';
 import {
   demandKinds,
   demandMailto,
@@ -24,6 +25,7 @@ import {
   type DemandKind,
   type DemandTopic,
 } from '@/lib/demands';
+import { focusView, scrollToView } from '@/lib/scroll-to-view';
 import { shareText } from '@/lib/share-link';
 
 // O formulário monta um e-mail para o Grêmio e abre o app de e-mail de quem
@@ -53,12 +55,27 @@ export default function DemandsScreen() {
   const [missing, setMissing] = useState<'topic' | 'title' | 'text' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const scroll = useRef<ScreenScroll>(null);
+  const topicField = useRef<ComponentRef<typeof View>>(null);
+  const titleField = useRef<TextInputInstance>(null);
+  const textField = useRef<TextInputInstance>(null);
+
+  // O campo que falta pode estar fora da tela: leva a pessoa até ele.
+  function goTo(field: 'topic' | 'title' | 'text') {
+    if (field === 'title') titleField.current?.focus();
+    else if (field === 'text') textField.current?.focus();
+    else if (topicField.current && scroll.current) {
+      scrollToView(scroll.current, topicField.current);
+      focusView(topicField.current);
+    }
+  }
 
   function send() {
     const demand = { kind, topic, title, text };
     const [first] = missingFields(demand);
     setMissing(first ?? null);
     setCopied(false);
+    if (first) goTo(first);
     if (first || !topic) return;
     setError(null);
     if (!demandsEmail) {
@@ -74,7 +91,11 @@ export default function DemandsScreen() {
   }
 
   return (
-    <Screen title="Demandas" back={{ href: '/guide', label: 'Aluno' }} cover="counter">
+    <Screen
+      title="Demandas"
+      scrollRef={scroll}
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover="counter">
       <PageHead title={page.title} />
       <Section>
         <View style={styles.columns}>
@@ -115,7 +136,10 @@ export default function DemandsScreen() {
                 Esta denúncia não é anônima: ela sai do seu e-mail, com o seu endereço.
               </ThemedText>
             )}
-            <Choice label="Sobre o quê?" error={missing === 'topic' ? fieldErrors.topic : null}>
+            <Choice
+              ref={topicField}
+              label="Sobre o quê?"
+              error={missing === 'topic' ? fieldErrors.topic : null}>
               {demandTopics.map((item) => (
                 <Chip
                   key={item}
@@ -129,6 +153,7 @@ export default function DemandsScreen() {
 
             <TextField
               label="Título"
+              inputRef={titleField}
               value={title}
               onChangeText={setTitle}
               maxLength={120}
@@ -137,6 +162,7 @@ export default function DemandsScreen() {
             <View style={styles.message}>
               <TextField
                 label="Conte com detalhes"
+                inputRef={textField}
                 hint="O que está acontecendo, onde e desde quando. Se tiver uma ideia de solução, conte também."
                 value={text}
                 onChangeText={setText}
@@ -158,6 +184,11 @@ export default function DemandsScreen() {
             <Button onPress={send}>
               {demandsEmail ? 'Abrir no meu e-mail' : 'Copiar a mensagem'}
             </Button>
+            {missing && (
+              <ThemedText type="smallBold" themeColor="danger">
+                Falta um campo: {fieldErrors[missing]}
+              </ThemedText>
+            )}
             {copied && (
               <ThemedText type="bold" role="status">
                 Mensagem copiada.
@@ -204,14 +235,16 @@ export default function DemandsScreen() {
 function Choice({
   label,
   error,
+  ref,
   children,
 }: {
   label: string;
+  ref?: Ref<ComponentRef<typeof View>>;
   error?: string | null;
   children: ReactNode;
 }) {
   return (
-    <View style={styles.choice}>
+    <View ref={ref} tabIndex={-1} style={[styles.choice, webClass('focus-target')]}>
       <ThemedText type="bold" themeColor="heading">
         {label}
       </ThemedText>

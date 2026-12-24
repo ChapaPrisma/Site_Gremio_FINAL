@@ -1,8 +1,9 @@
 /*
  * O movimento do site. Tudo aqui é CSS puro, então funciona antes do JavaScript chegar, e nada roda
  * para quem pede menos movimento no aparelho. As animações que dependem da rolagem estão em
- * src/lib/motion.web.ts. Toda repetição tem fim (menos de 5 s ou número de voltas contado); passar o
- * mouse ou focar a peça faz a cena se mexer de novo.
+ * src/lib/scroll-motion.web.ts. Toda repetição tem fim (menos de 5 s ou número de voltas contado); passar o
+ * mouse ou focar a peça faz a cena se mexer de novo; na tela de toque, ela se mexe ao chegar ao meio da
+ * tela (".live-now", em src/lib/touch-life.web.ts).
  */
 @keyframes title-in {
   from {
@@ -101,7 +102,7 @@
 }
 @keyframes coin {
   0% {
-    transform: translateY(-40px);
+    transform: translateY(-12px);
   }
   70% {
     transform: translateY(118px);
@@ -301,33 +302,33 @@
 
   /* As cenas se mexem ao entrar e quando alguém passa por elas */
   #root .cover-art .arm-wave,
-  #root .live:hover .arm-wave,
+  #root :is(.live:hover, .live-now) .arm-wave,
   #root .live:focus-visible .arm-wave,
   #root .scene:hover .arm-wave {
     animation: wave 0.55s calc(0.7s + var(--i, 0) * 0.1s) ease-in-out 5;
   }
-  #root .live:hover .arm-point,
+  #root :is(.live:hover, .live-now) .arm-point,
   #root .live:focus-visible .arm-point,
   #root .scene:hover .arm-point {
     animation: wave 0.7s ease-in-out 2;
   }
   #root .cover-art .spin,
-  #root .live:hover .spin,
+  #root :is(.live:hover, .live-now) .spin,
   #root .scene:hover .spin {
     animation: spin 7s linear 3;
   }
   #root .cover-art .spin-back,
-  #root .live:hover .spin-back,
+  #root :is(.live:hover, .live-now) .spin-back,
   #root .scene:hover .spin-back {
     animation: spin 5.2s linear 4 reverse;
   }
   #root .cover-art .sway,
-  #root .live:hover .sway,
+  #root :is(.live:hover, .live-now) .sway,
   #root .scene:hover .sway {
     animation: sway 2.2s calc(var(--i) * 90ms) ease-in-out 5;
   }
   #root .cover-art .swing,
-  #root .live:hover .swing,
+  #root :is(.live:hover, .live-now) .swing,
   #root .scene:hover .swing {
     animation: rock 1.6s calc(var(--i) * 120ms) ease-in-out 4;
   }
@@ -345,68 +346,68 @@
     animation: drip 1.1s calc(var(--i) * 0.25s) ease-in 9;
   }
   #root .cover-art .drive,
-  #root .live:hover .drive,
+  #root :is(.live:hover, .live-now) .drive,
   #root .scene:hover .drive {
     animation: drive 1.5s 0.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   #root .cover-art .ball,
-  #root .live:hover .ball,
+  #root :is(.live:hover, .live-now) .ball,
   #root .scene:hover .ball {
     animation: throw 1.7s 0.9s cubic-bezier(0.4, 0, 0.6, 1) 3;
   }
   #root .cover-art .curtain-left,
   #root .cover-art .curtain-right,
-  #root .live:hover .curtain-left,
-  #root .live:hover .curtain-right {
+  #root :is(.live:hover, .live-now) .curtain-left,
+  #root :is(.live:hover, .live-now) .curtain-right {
     animation: curtain 1.4s 0.2s cubic-bezier(0.7, 0, 0.2, 1) backwards;
   }
   #root .cover-art .confetti,
-  #root .live:hover .confetti {
+  #root :is(.live:hover, .live-now) .confetti {
     animation: confetti 1.6s calc(var(--i) * 0.14s) cubic-bezier(0.2, 0.6, 0.4, 1) backwards;
   }
   #root .cover-art .coin,
-  #root .live:hover .coin {
+  #root :is(.live:hover, .live-now) .coin {
     animation: coin 1.5s 0.5s ease-in 5;
   }
   #root .cover-art .blink,
-  #root .live:hover .blink {
+  #root :is(.live:hover, .live-now) .blink {
     animation: blink 1s steps(2) 12;
   }
   #root .cover-art .float,
-  #root .live:hover .float {
+  #root :is(.live:hover, .live-now) .float {
     animation: bob 3s calc(var(--i) * 0.2s) ease-in-out 5;
   }
   #root .cover-art .flutter,
-  #root .live:hover .flutter {
+  #root :is(.live:hover, .live-now) .flutter {
     animation: rock 2s calc(var(--i) * 0.2s) ease-in-out 5;
     transform-origin: 50% 0;
   }
   #root .cover-art .rock,
-  #root .live:hover .rock {
+  #root :is(.live:hover, .live-now) .rock {
     animation: rock 3.6s ease-in-out 6;
   }
   #root .cover-art .waves,
-  #root .live:hover .waves {
+  #root :is(.live:hover, .live-now) .waves {
     animation: flow 2.4s linear 9;
   }
   #root .cover-art .belt,
-  #root .live:hover .belt {
+  #root :is(.live:hover, .live-now) .belt {
     animation: belt 2s linear 6;
   }
   #root .cover-art .bubble,
-  #root .live:hover .bubble {
+  #root :is(.live:hover, .live-now) .bubble {
     animation: steam 1.3s calc(var(--i) * 0.3s) ease-in-out 12;
   }
   #root .cover-art .nod,
-  #root .live:hover .nod {
+  #root :is(.live:hover, .live-now) .nod {
     animation: nod 2.6s ease-in-out 7;
   }
   #root .cover-art .reach,
-  #root .live:hover .reach {
+  #root :is(.live:hover, .live-now) .reach {
     animation: reach 2.6s ease-in-out 6;
   }
   #root .cover-art .print,
-  #root .live:hover .print {
+  #root :is(.live:hover, .live-now) .print {
     animation: print 1.1s ease-out 4;
   }
 
@@ -424,43 +425,43 @@
   #root .art-svg .speak {
     transform-origin: 10% 100%;
   }
-  #root .live:hover .tear {
+  #root :is(.live:hover, .live-now) .tear {
     animation: tear 1s 0.1s ease-in;
   }
-  #root .live:hover .chalk {
+  #root :is(.live:hover, .live-now) .chalk {
     animation: write 1.1s linear;
   }
-  #root .live:hover .lift {
+  #root :is(.live:hover, .live-now) .lift {
     animation: lift 1s ease-in-out 2;
   }
   #root .cover-art .speak,
-  #root .live:hover .speak {
+  #root :is(.live:hover, .live-now) .speak {
     animation: speak 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
   }
-  #root .live:hover .launch {
+  #root :is(.live:hover, .live-now) .launch {
     animation: launch 2.6s cubic-bezier(0.5, 0, 0.6, 1);
   }
-  #root .live:hover .flame {
+  #root :is(.live:hover, .live-now) .flame {
     animation: flame 2.6s linear;
   }
-  #root .live:hover .slide-left,
-  #root .live:hover .slide-right {
+  #root :is(.live:hover, .live-now) .slide-left,
+  #root :is(.live:hover, .live-now) .slide-right {
     animation: slide-open 2s ease-in-out;
   }
   #root .cover-art .clock,
-  #root .live:hover .clock {
+  #root :is(.live:hover, .live-now) .clock {
     animation: spin 1.8s cubic-bezier(0.6, 0, 0.3, 1);
   }
   #root .cover-art .tug,
-  #root .live:hover .tug {
+  #root :is(.live:hover, .live-now) .tug {
     animation: tug 2.2s ease-in-out 5;
   }
   #root .cover-art .glint,
-  #root .live:hover .glint {
+  #root :is(.live:hover, .live-now) .glint {
     animation: glint 1.8s calc(var(--i) * 0.4s) ease-in-out 5;
   }
   #root .cover-art .letter,
-  #root .live:hover .letter {
+  #root :is(.live:hover, .live-now) .letter {
     animation: letter 2.4s 0.3s ease-in-out 3 backwards;
   }
 }

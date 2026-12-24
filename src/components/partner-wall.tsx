@@ -55,14 +55,15 @@ export function PartnerWall({ href }: { href: Href }) {
 
   return (
     <View style={styles.root}>
+      <ThemedText type="heading" aria-hidden numberOfLines={1} style={styles.name}>
+        {name ?? 'Cada azulejo abre um grupo'}
+      </ThemedText>
       <View style={[styles.wall, webClass('partner-wall')]}>
         {before.map(tileLink)}
         {tiles.length > 0 && (
           <Link
             href={href}
-            onPointerEnter={() =>
-              setName('O seu lugar: uma empresa, uma instituição, um grupo novo')
-            }
+            onPointerEnter={() => setName('O seu lugar')}
             onPointerLeave={() => setName(null)}
             style={[styles.hole, { borderColor: theme.text }, webClass('partner-hole')]}>
             <ThemedText
@@ -77,9 +78,6 @@ export function PartnerWall({ href }: { href: Href }) {
           <View key={index} style={[styles.tile, styles.vacant, { borderColor: theme.text }]} />
         ))}
       </View>
-      <ThemedText type="heading" aria-hidden numberOfLines={2} style={styles.name}>
-        {name ?? 'De quem é cada azulejo? Escolha um.'}
-      </ThemedText>
     </View>
   );
 }
@@ -91,7 +89,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   name: {
-    minHeight: 52,
+    minHeight: 26,
   },
   art: {
     width: '100%',

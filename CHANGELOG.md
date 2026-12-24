@@ -6,7 +6,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 - Branch de migração: o Início passa a apresentar o Grêmio (o que faz, o que quer fazer, história e parcerias) e abre uma porta para cada público; o antigo Guia vira a área do Aluno, um prédio em que cada cômodo é uma ferramenta e a hora muda o céu e os bandejões (#43)
 - Branch de migração: áreas novas de O Grêmio, Ex-alunos (com um azulejo para cada turma, para baixar), Parcerias (com vagas de estágio), Atlética (placar, modalidades e campeonatos), Loja (monte a sua camiseta) e Busca (#43)
-- Branch de migração: cada página ganha uma capa com a cena do seu assunto, e os desenhos se mexem; quem pede menos movimento vê tudo parado (#43)
+- Branch de migração: cada página ganha uma capa com a cena do seu assunto, e os desenhos se mexem, no computador ao passar o mouse e no celular ao chegar ao meio da tela; quem pede menos movimento vê tudo parado (#43)
 - Funcionalidades mostra em que pé está cada parte do site, e Sobre diz de onde vêm os dados (#43)
 - Branch de migração: identidade visual da Minerva no site inteiro, em tema claro e escuro, com a bandeja no Cardápio, o ano em azulejos na Agenda e um azulejo por grupo de extensão; o Guia passa a listar tudo o que o site tem (#42)
 - Branch de migração: Campus em 3D, com os prédios da Poli, os bandejões em cada hora do dia e o trajeto dos ônibus; no app e em navegador sem 3D, um mapa com os mesmos dados (#42)

@@ -7,6 +7,7 @@ import { scenes, type SceneName } from '@/art/scenes';
 import { MaxContentWidth, PageMargin, Spacing, type Tone } from '@/constants/theme';
 import { ToneContext } from '@/hooks/tone-context';
 import { useTheme } from '@/hooks/use-theme';
+import { useTouchLife } from '@/lib/touch-life';
 import { webClass } from '@/lib/web-class';
 
 import { MinervaCrop } from './minerva';
@@ -40,6 +41,7 @@ export function Screen({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const life = useTouchLife();
   const tone = typeof cover === 'string' ? scenes[cover].wall : (cover?.tone ?? 'brand');
 
   return (
@@ -48,7 +50,7 @@ export function Screen({
       style={[{ backgroundColor: theme.background }, webClass('screen')]}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
       keyboardShouldPersistTaps="handled">
-      <View role="main" style={styles.main}>
+      <View ref={life} role="main" style={styles.main}>
         {hero ?? (
           <ToneContext value={tone}>
             <CoverBand title={title} back={back} cover={cover} tone={tone} />

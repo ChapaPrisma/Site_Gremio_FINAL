@@ -48,7 +48,7 @@ const bodyOf = (demand: Demand) =>
     '',
     demand.text.trim().slice(0, maxTextLength),
     '',
-    'Enviado pelo formulário de demandas do site do Grêmio Politécnico.',
+    'Escrito no formulário de demandas do site do Grêmio Politécnico.',
   ].join('\n');
 
 // A mensagem inteira em texto, para copiar.

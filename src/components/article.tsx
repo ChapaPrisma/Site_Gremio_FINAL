@@ -9,7 +9,7 @@ import { RuledRow } from './ruled-row';
 // O texto de uma página do banco, para ler na tela larga: a abertura maior e, depois, cada seção numa
 // linha, com o título de um lado e o texto do outro.
 export function Article({ source }: { source: string }) {
-  const { opening, sections } = split(parseMarkdown(source));
+  const { opening, sections } = splitSections(parseMarkdown(source));
   return (
     <View style={styles.root}>
       {opening.length > 0 && <Blocks blocks={opening} lead />}
@@ -24,7 +24,8 @@ export function Article({ source }: { source: string }) {
   );
 }
 
-function split(blocks: Block[]) {
+// A abertura e as seções (h2) de um texto.
+export function splitSections(blocks: Block[]) {
   const opening: Block[] = [];
   const sections: { title: string; blocks: Block[] }[] = [];
   for (const block of blocks) {

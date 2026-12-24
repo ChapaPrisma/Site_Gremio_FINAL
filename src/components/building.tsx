@@ -293,7 +293,11 @@ function Counter({ restaurant, now }: { restaurant: RestaurantHours; now: SaoPau
   const dish = status?.dish.length ? mainDish(status.dish) : null;
   const open = status?.open ?? false;
   return (
-    <Toned tone="sun" role="listitem" style={styles.counter} classes={['room']}>
+    <Toned
+      tone="sun"
+      role="listitem"
+      style={styles.counter}
+      classes={['room', status !== null && !open && 'room-closed']}>
       <Link
         href={{ pathname: '/menu', params: { restaurant: String(restaurant.id) } }}
         style={[styles.roomLink, styles.counterLink, webClass('room-link', 'live')]}>
@@ -308,7 +312,7 @@ function Counter({ restaurant, now }: { restaurant: RestaurantHours; now: SaoPau
             pointerEvents="none"
           />
         </View>
-        <View style={styles.counterText}>
+        <View style={[styles.counterText, webClass('counter-text')]}>
           <ThemedText type="bold" numberOfLines={2} style={styles.ink}>
             {dish ?? status?.status ?? 'Cardápio da semana'}
           </ThemedText>

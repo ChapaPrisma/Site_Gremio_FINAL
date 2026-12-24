@@ -1,5 +1,6 @@
 import type { SignMessage } from '@/components/led-sign';
 import { fetchEvents, readCachedEvents } from '@/lib/agenda';
+import { frequencyHolds } from '@/lib/bus-frequency';
 import { fetchBusFrequencies, readCachedBusFrequencies } from '@/lib/buses';
 import { daysBetween, upcoming, type CalendarEvent } from '@/lib/calendar';
 import { fetchRestaurantHours, headline, readCachedRestaurantHours } from '@/lib/restaurants-now';
@@ -16,11 +17,13 @@ export function useNowMessages(): SignMessage[] {
   const buses = useCachedData(fetchBusFrequencies, readCachedBusFrequencies);
 
   const dates = now && events.status === 'ready' ? upcoming(events.data, now.date).slice(0, 3) : [];
-  // O intervalo é o de dia útil: em fim de semana e feriado, o letreiro só diz onde olhar.
+  // O intervalo vale em dia útil, dentro do horário dele: no resto, o letreiro só diz onde olhar.
   const weekday =
     now !== null && now.weekday >= 1 && now.weekday <= 5 && !isHoliday(events, now.date);
   const lines =
-    weekday && buses.status === 'ready' ? buses.data.filter((bus) => bus.frequency) : [];
+    weekday && buses.status === 'ready'
+      ? buses.data.filter((bus) => bus.frequency && frequencyHolds(bus.frequency, now.minutes))
+      : [];
 
   return [
     {

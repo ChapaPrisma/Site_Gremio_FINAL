@@ -61,7 +61,7 @@ function Band() {
             as portas da Escola para quem ainda não chegou e cuida de serviços do dia a dia no
             campus.
           </ThemedText>
-          <ButtonLink href="/union">Conhecer o Grêmio</ButtonLink>
+          <ButtonLink href="/union">Ver a história</ButtonLink>
         </View>
         <View style={[styles.engraving, webClass('engraving')]}>
           <Image

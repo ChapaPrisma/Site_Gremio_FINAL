@@ -65,8 +65,8 @@ export function JoinBand() {
           </ThemedText>
           <View style={styles.actions}>
             <ButtonLink href="/union/contato">Falar com o Grêmio</ButtonLink>
-            <ButtonLink href="/union" outline>
-              Ver o que ele faz
+            <ButtonLink href="/union/projetos" outline>
+              Ver os projetos
             </ButtonLink>
           </View>
           <ThemedText type="small" themeColor="textSecondary">

@@ -190,7 +190,8 @@ test('demandas: sem o e-mail do Grêmio, a mensagem pronta é copiada', async ({
   // Sem preencher, nada é copiado e o campo que falta avisa.
   const copy = page.getByRole('button', { name: 'Copiar a mensagem' });
   await copy.click();
-  await expect(page.getByText('Escolha um assunto.')).toBeVisible();
+  await expect(page.getByText('Escolha um assunto.', { exact: true })).toBeInViewport();
+  await expect(page.getByText('Falta um campo: Escolha um assunto.')).toBeVisible();
   await expect(
     page.getByText('Quem lê a mensagem é a diretoria do Grêmio.', { exact: false }),
   ).toBeVisible();
