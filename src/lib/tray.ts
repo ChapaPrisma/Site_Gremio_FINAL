@@ -38,3 +38,12 @@ export function orLabel(vegetarian: string): string {
   const keep = /^[A-ZÀ-Ý]{2}/.test(vegetarian);
   return `ou ${keep ? vegetarian : vegetarian[0].toLowerCase() + vegetarian.slice(1)}`;
 }
+
+// A USP marca o recado com asteriscos ("**Tragam suas canecas.**") e deixa linhas vazias.
+export function plainNote(note: string | null | undefined): string | null {
+  const lines = (note ?? '')
+    .replaceAll('*', '')
+    .split('\n')
+    .map((line) => line.trim());
+  return lines.filter(Boolean).join('\n') || null;
+}

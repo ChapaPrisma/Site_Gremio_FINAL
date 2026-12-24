@@ -6,7 +6,7 @@ import { SHOW_FUJAS } from '../src/constants/flags';
 // pede antes de dar uma página como pronta e o checklist de entrega do PR.
 
 const pages = [
-  { path: '', name: 'inicio', h1: 'Site do Grêmio Politécnico', title: 'Grêmio Politécnico' },
+  { path: '', name: 'inicio', h1: 'Grêmio Politécnico', title: 'Grêmio Politécnico' },
   { path: 'menu', name: 'cardapio', h1: 'Cardápio', title: 'Cardápio · Grêmio Politécnico' },
   ...(SHOW_FUJAS
     ? [
@@ -111,6 +111,12 @@ const pages = [
     h1: 'Onde fica cada engenharia',
     title: 'Onde fica cada engenharia · Grêmio Politécnico',
   },
+  {
+    path: 'guide/button-football',
+    name: 'futebol-de-botao',
+    h1: 'Futebol de botão',
+    title: 'Futebol de botão · Grêmio Politécnico',
+  },
   // Páginas do guia: o texto vem do banco depois de abrir, então o HTML estático só tem
   // título e descrição, e nenhum h1.
   {
@@ -156,7 +162,8 @@ function elementsPastRightEdge(page: Page) {
 }
 
 // Palavras quebradas no meio, como "Funcionalidade" numa linha e "s" na outra: o navegador
-// quebra a palavra quando ela não cabe na largura, e nada passa da borda.
+// quebra a palavra quando ela não cabe na largura, e nada passa da borda. Quebrar depois do hífen
+// ("crédito-" e "trabalho") é o normal em português.
 function wordsSplitAcrossLines(page: Page) {
   return page.evaluate(() => {
     const split: string[] = [];
@@ -165,7 +172,7 @@ function wordsSplitAcrossLines(page: Page) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+      for (const match of (node.textContent ?? '').matchAll(/[^\s\u200b-]+-*/g)) {
         range.setStart(node, match.index);
         range.setEnd(node, match.index + match[0].length);
         const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
@@ -217,8 +224,9 @@ test('funcionalidades: a lista vem do banco', async ({ page }) => {
 
 test('cardápio: os quatro bandejões, com dias para escolher', async ({ page }) => {
   await page.goto('menu');
+  // O escolhido vem na bandeja (h2); os outros três, embaixo (h3).
   for (const name of ['Central', 'Física', 'Químicas', 'Prefeitura']) {
-    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(page.getByText('Não foi possível carregar o cardápio')).toHaveCount(0);
 
@@ -232,18 +240,18 @@ test('cardápio: os quatro bandejões, com dias para escolher', async ({ page })
 
 test('cardápio: sem internet, mostra a cópia guardada', async ({ page, context }) => {
   await page.goto('menu');
-  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Central', exact: true })).toBeVisible();
 
   // Corta só o acesso ao banco: o site continua carregando, o Supabase não responde.
   await context.route('**/rest/v1/**', (route) => route.abort());
   await page.reload();
   // A cópia aparece na hora; o aviso, só depois que o Supabase desiste de tentar de novo
   // (3 novas tentativas, esperando 1, 2 e 4 s).
-  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Central', exact: true })).toBeVisible();
   await expect(page.getByText('Sem conexão: mostrando o cardápio salvo')).toBeVisible({
     timeout: 15_000,
   });
-  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Central', exact: true })).toBeVisible();
 });
 
 test('guia: do primeiro nível até uma página, com links e volta', async ({ page }) => {
@@ -310,9 +318,7 @@ test('endereço inexistente mostra a página 404 própria', async ({ page }) => 
   await page.screenshot({ path: 'screenshots/web/404-1280.png' });
 
   await page.getByRole('link', { name: 'Voltar para o início' }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Site do Grêmio Politécnico' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Grêmio Politécnico' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

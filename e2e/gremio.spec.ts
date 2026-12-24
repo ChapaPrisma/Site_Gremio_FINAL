@@ -274,7 +274,13 @@ test.describe('início', () => {
     await page.goto('');
     await expect(page.getByRole('heading', { level: 2, name: 'Bandejões agora' })).toBeVisible();
     await expect(page.getByText('Central: Almoço até 14h')).toBeVisible();
-    await expect(page.getByText('Prato de teste')).toBeVisible();
+    // O prato está na faixa do horário (tela larga) ou embaixo do nome (celular).
+    await expect(page.getByText('Prato de teste').filter({ visible: true })).toHaveCount(1);
+    // Tocar na refeição abre o Cardápio já nela.
+    await expect(page.getByRole('link', { name: /Almoço, Central/ })).toHaveAttribute(
+      'href',
+      /\/menu\?.*restaurant=6/,
+    );
     await expect(page.getByText('Prefeitura: Fechado hoje, segundo a USP')).toBeVisible();
   });
 

@@ -8,10 +8,19 @@ const block = (selector: string, colors: Partial<Palette>) =>
     .map(([name, value]) => `--c-${name}:${value}`)
     .join(';')}}`;
 
+// O bloco escuro é lido depois do claro. O que só a faixa clara troca (o botão da faixa amarela)
+// volta aqui para a cor geral do escuro; sem isso, a cor clara continuaria valendo.
+function darkTone({ light, dark }: { light: Partial<Palette>; dark: Partial<Palette> }) {
+  const names = Object.keys(light) as (keyof Palette)[];
+  return { ...Object.fromEntries(names.map((name) => [name, Colors.dark[name]])), ...dark };
+}
+
 const theme = (scheme: 'light' | 'dark') =>
   [
     block(':root', Colors[scheme]),
-    ...Object.entries(Tones).map(([tone, colors]) => block(`.tone-${tone}`, colors[scheme])),
+    ...Object.entries(Tones).map(([tone, colors]) =>
+      block(`.tone-${tone}`, scheme === 'light' ? colors.light : darkTone(colors)),
+    ),
   ].join('');
 
 // Na impressão, sempre o tema claro: papel é branco.

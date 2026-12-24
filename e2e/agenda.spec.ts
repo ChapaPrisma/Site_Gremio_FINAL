@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import {
   buildIcs,
+  countdown,
   eventsOn,
   foldIcsLine,
   groupByMonth,
@@ -132,8 +133,10 @@ test.describe('agenda: tela', () => {
   test('lista por mês, a partir de hoje, com as datas do banco', async ({ page }) => {
     await openAgenda(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
-    await expect(page.getByText('2ª e última interação de matrícula (1º semestre)')).toBeVisible();
-    await expect(page.getByText('11 a 18 de janeiro')).toBeVisible();
+    // A próxima data também aparece na contagem do alto da página.
+    const list = page.getByRole('region', { name: 'Lista de datas' });
+    await expect(list.getByText('2ª e última interação de matrícula (1º semestre)')).toBeVisible();
+    await expect(list.getByText('11 a 18 de janeiro')).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Dezembro de 2027' })).toBeVisible();
     await expect(
       page.getByRole('link', { name: /Fonte: Calendário Escolar 2027/ }),
@@ -146,7 +149,11 @@ test.describe('agenda: tela', () => {
     const fuvest = page.getByRole('radio', { name: 'Ingressantes pela Fuvest' });
     await fuvest.click();
     await expect(fuvest).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByText('Pré-matrícula virtual: 1ª chamada')).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: 'Lista de datas' })
+        .getByText('Pré-matrícula virtual: 1ª chamada'),
+    ).toBeVisible();
     await expect(page.getByText('Início das aulas do 1º semestre')).toHaveCount(0);
 
     await page.getByRole('radio', { name: 'Todas as trilhas' }).click();
@@ -253,3 +260,15 @@ async function downloadIcs(page: Page) {
   const ics = await page.evaluate(() => (window as unknown as { lastBlob: Blob }).lastBlob.text());
   return { filename: download.suggestedFilename(), ics };
 }
+
+test.describe('agenda: contagem', () => {
+  const event = { startsOn: '2027-03-10', endsOn: '2027-03-12' };
+
+  test('quanto falta, em palavras', () => {
+    expect(countdown(event, '2027-02-28')).toBe('Faltam 10 dias');
+    expect(countdown(event, '2027-03-09')).toBe('Falta 1 dia');
+    expect(countdown(event, '2027-03-10')).toBe('É hoje');
+    expect(countdown(event, '2027-03-12')).toBe('Já começou');
+    expect(countdown(event, '2027-03-13')).toBe('Já passou');
+  });
+});

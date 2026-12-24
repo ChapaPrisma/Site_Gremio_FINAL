@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     columnGap: Spacing.four,
   },
   when: {
-    flexBasis: 230,
+    flexBasis: 300,
   },
   what: {
     flexGrow: 1,

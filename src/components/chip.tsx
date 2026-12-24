@@ -104,6 +104,8 @@ const styles = StyleSheet.create({
   group: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    // Dentro de outra linha, o grupo quebra em vez de passar da tela.
+    flexShrink: 1,
     gap: Spacing.two,
   },
   chip: {

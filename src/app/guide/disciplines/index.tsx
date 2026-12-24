@@ -115,7 +115,8 @@ export default function DisciplinesScreen() {
           </ThemedText>
           <View style={styles.courses}>
             {catalog.courses.map((course) => (
-              <RuledRow key={course.id} title={course.name} level={3}>
+              // O espaço invisível deixa "Materiais/Metalúrgica/Nuclear" quebrar nas barras.
+              <RuledRow key={course.id} title={course.name.replaceAll('/', '/\u200b')} level={3}>
                 <PageList items={course.firstSemester.map(({ code, kind }) => item(code, kind))} />
               </RuledRow>
             ))}

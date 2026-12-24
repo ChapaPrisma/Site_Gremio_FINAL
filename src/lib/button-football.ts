@@ -34,7 +34,7 @@ function toPoint(game: Pick<Game, 'width' | 'height' | 'vertical'>, [along, acro
     : { x: along * game.width, y: across * game.height };
 }
 
-const ballSpot: Spot = [0.66, 0.5];
+const ballSpot: Spot = [0.7, 0.5];
 
 export function createGame(width: number, height: number, formation: readonly Spot[]): Game {
   const vertical = height > width;

@@ -1,5 +1,5 @@
 import { Link, type Href } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 
 import { Fonts, PitchColors, Spacing } from '@/constants/theme';
@@ -28,15 +28,15 @@ type Pull = { x: number; y: number; dx: number; dy: number };
 type Player = { href: Href; label: string; spot: Spot };
 
 const team: Player[] = [
-  { href: '/', label: 'Início', spot: [0.08, 0.5] },
-  { href: '/menu', label: 'Cardápio', spot: [0.24, 0.18] },
-  { href: '/agenda', label: 'Agenda', spot: [0.22, 0.5] },
-  { href: '/guide', label: 'Guia', spot: [0.24, 0.82] },
-  { href: '/guide/rooms', label: 'Salas', spot: [0.39, 0.32] },
-  { href: '/guide/buses', label: 'Circulares', spot: [0.39, 0.68] },
-  { href: '/guide/disciplines', label: 'Disciplinas', spot: [0.56, 0.17] },
-  { href: '/guide/extension-groups', label: 'Grupos', spot: [0.54, 0.5] },
-  { href: '/guide/demands', label: 'Demandas', spot: [0.56, 0.83] },
+  { href: '/', label: 'Início', spot: [0.12, 0.5] },
+  { href: '/menu', label: 'Cardápio', spot: [0.27, 0.18] },
+  { href: '/agenda', label: 'Agenda', spot: [0.3, 0.5] },
+  { href: '/guide', label: 'Guia', spot: [0.27, 0.82] },
+  { href: '/guide/rooms', label: 'Salas', spot: [0.44, 0.3] },
+  { href: '/guide/buses', label: 'Circulares', spot: [0.44, 0.7] },
+  { href: '/guide/disciplines', label: 'Disciplinas', spot: [0.61, 0.17] },
+  { href: '/guide/extension-groups', label: 'Grupos', spot: [0.57, 0.5] },
+  { href: '/guide/demands', label: 'Demandas', spot: [0.61, 0.83] },
 ];
 const formation = team.map((player) => player.spot);
 
@@ -47,6 +47,8 @@ export function ButtonFootball() {
       style={styles.root}
       onLayout={({ nativeEvent }) => {
         const width = Math.round(nativeEvent.layout.width);
+        // A primeira medida pode vir zerada, antes de a página ter largura.
+        if (width === 0) return;
         const height =
           width < 700 ? Math.round(width * 1.62) : Math.min(560, Math.round(width * 0.44));
         setSize((current) => (current?.width === width ? current : { width, height }));
@@ -73,11 +75,18 @@ function Pitch({ width, height }: { width: number; height: number }) {
     };
   });
   const frame = useRef(0);
+  const pitch = useRef<ComponentRef<typeof View>>(null);
   const [score, setScore] = useState<[number, number]>([0, 0]);
   const [scorer, setScorer] = useState<'us' | 'them' | null>(null);
   const [aim, setAim] = useState<Pull | null>(null);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  // Na web, puxar um link com o mouse começa o arrastar-e-soltar do navegador, que cancela o chute.
+  useEffect(() => {
+    if (process.env.EXPO_OS !== 'web') return;
+    const element = pitch.current as unknown as HTMLElement;
+    for (const link of element.querySelectorAll('a')) link.draggable = false;
+  }, []);
   useEffect(() => {
     if (!scorer) return;
     const timer = setTimeout(() => setScorer(null), 2200);
@@ -126,7 +135,7 @@ function Pitch({ width, height }: { width: number; height: number }) {
 
   return (
     <>
-      <View style={[styles.pitch, { width, height }, webClass('pitch')]}>
+      <View ref={pitch} style={[styles.pitch, { width, height }, webClass('pitch')]}>
         <Art svg={field} style={StyleSheet.absoluteFill} />
         <Animated.View
           aria-hidden
@@ -203,14 +212,23 @@ function Disc({
   onAim: (dx: number, dy: number) => void;
   onShoot: (dx: number, dy: number) => void;
 }) {
-  // Só toma o gesto quando o dedo anda: um toque parado continua sendo o link.
-  const responder = PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_event, { dx, dy }) => Math.hypot(dx, dy) > 8,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_event, { dx, dy }) => onAim(dx, dy),
-    onPanResponderRelease: (_event, { dx, dy }) => onShoot(dx, dy),
-    onPanResponderTerminate: () => onShoot(0, 0),
+  const actions = useRef({ onAim, onShoot });
+  useEffect(() => {
+    actions.current = { onAim, onShoot };
   });
+  // Um só por botão: ele guarda quanto o dedo andou, e a mira redesenha a tela no meio do gesto.
+  // Só toma o gesto quando o dedo anda: um toque parado continua sendo o link.
+  // As ações só são lidas durante o gesto, nunca ao desenhar.
+  // eslint-disable-next-line react-hooks/refs
+  const [responder] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_event, { dx, dy }) => Math.hypot(dx, dy) > 8,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (_event, { dx, dy }) => actions.current.onAim(dx, dy),
+      onPanResponderRelease: (_event, { dx, dy }) => actions.current.onShoot(dx, dy),
+      onPanResponderTerminate: () => actions.current.onShoot(0, 0),
+    }),
+  );
   return (
     <Animated.View
       {...responder.panHandlers}
@@ -236,7 +254,10 @@ function Disc({
               </View>
             </View>
             <ThemedText type="smallBold" numberOfLines={1} style={styles.label}>
-              {player.label}
+              {/* O fundo tapa a linha do campo que passar por trás do nome. */}
+              <ThemedText type="smallBold" style={styles.labelText}>
+                {player.label}
+              </ThemedText>
             </ThemedText>
           </View>
         </Pressable>
@@ -325,6 +346,10 @@ const styles = StyleSheet.create({
     width: 100,
     alignSelf: 'center',
     marginTop: 2,
+  },
+  labelText: {
+    color: PitchColors.line,
+    backgroundColor: PitchColors.grass,
   },
   keeper: {
     position: 'absolute',

@@ -410,9 +410,7 @@ const styles = StyleSheet.create({
     rowGap: Spacing.three,
   },
   countdown: {
-    flexGrow: 0,
     flexShrink: 1,
-    maxWidth: 420,
   },
   featuredText: {
     flexGrow: 1,

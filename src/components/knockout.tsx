@@ -60,7 +60,21 @@ export function Knockout<T extends Contender>({
 
   return (
     <Section tone={tone} title={title} split aside={<ThemedText>{description}</ThemedText>}>
-      {!game && <Button onPress={start}>Começar</Button>}
+      {!game && (
+        <View style={styles.start}>
+          <Button onPress={start}>Começar</Button>
+          {/* Uma amostra do que entra no sorteio. */}
+          <View aria-hidden style={styles.sample}>
+            {contenders.slice(0, 3).map((contender) => (
+              <Art
+                key={contender.key}
+                svg={contender.art}
+                style={square ? styles.sampleTile : styles.sampleFood}
+              />
+            ))}
+          </View>
+        </View>
+      )}
       {game && !winner && (
         <>
           <ThemedText type="bold" aria-live="polite">
@@ -68,7 +82,7 @@ export function Knockout<T extends Contender>({
             {game.round.length > 2 &&
               `, jogo ${game.winners.length + 1} de ${game.round.length / 2}`}
           </ThemedText>
-          <View style={styles.pair}>
+          <View role="group" aria-label="Escolha uma das duas" style={styles.pair}>
             {pair.map((contender, side) => (
               <Card
                 key={side}
@@ -144,6 +158,28 @@ function draw<T>(items: T[]): T[] {
 }
 
 const styles = StyleSheet.create({
+  start: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.five,
+    rowGap: Spacing.three,
+  },
+  sample: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    gap: Spacing.three,
+  },
+  sampleTile: {
+    width: 72,
+    height: 72,
+  },
+  sampleFood: {
+    flexShrink: 1,
+    width: 150,
+    aspectRatio: 320 / 170,
+  },
   pair: {
     flexDirection: 'row',
     gap: Spacing.three,

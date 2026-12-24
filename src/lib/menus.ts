@@ -1,7 +1,7 @@
 import { todayInSaoPaulo, weekdayOf } from './calendar';
 import { readItem, writeItem } from './storage';
 import { supabase } from './supabase';
-import { isClosedMeal } from './tray';
+import { isClosedMeal, plainNote } from './tray';
 
 // Cardápio dos bandejões. Os dados chegam ao banco por uma busca agendada na USP
 // (supabase/migrations/*_create_menus.sql); aqui só lemos as tabelas.
@@ -25,6 +25,7 @@ export type RestaurantDay = {
   name: string;
   // Almoço antes do jantar. Vazio quando a USP não publicou nada para o dia.
   meals: MealMenu[];
+  // Os recados da USP, um por linha.
   weekNote: string | null;
 };
 
@@ -74,7 +75,7 @@ export function groupByDay(rows: Row[]): WeekMenus {
         return {
           restaurantId: row.id,
           name: row.name,
-          weekNote: meals.find((menu) => menu.week_note)?.week_note ?? null,
+          weekNote: plainNote(meals.find((menu) => menu.week_note)?.week_note),
           meals: meals.map((menu) => {
             const hours = row.restaurant_hours.find(
               (item) => item.weekday === weekday && item.meal === menu.meal,
@@ -84,7 +85,7 @@ export function groupByDay(rows: Row[]): WeekMenus {
               items: menu.items,
               isClosed: isClosedMeal(menu.items, menu.is_closed),
               calories: menu.calories,
-              note: menu.note,
+              note: plainNote(menu.note),
               opens: hours?.opens_at ?? null,
               closes: hours?.closes_at ?? null,
             };
