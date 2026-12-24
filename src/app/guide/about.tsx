@@ -6,8 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 
 const page: PageInfo = {
   title: 'Sobre',
-  description:
-    'Como o site do Grêmio Politécnico é mantido e como as decisões são registradas.',
+  description: 'Como o site do Grêmio Politécnico é mantido e como as decisões são registradas.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
