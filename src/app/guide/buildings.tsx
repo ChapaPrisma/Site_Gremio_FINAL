@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Fonts, LineColors, MaxTextWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { bienio, poliBuildings, walkLabel } from '@/lib/poli-buildings';
+import { webClass } from '@/lib/web-class';
 
 // Os prédios de cada curso no mapa do campus e a lista com os minutos a pé desde
 // o Biênio. Os dados estão em src/lib/poli-buildings.ts; o mapa, em src/components/campus-map.tsx.
@@ -81,7 +82,7 @@ export default function BuildingsScreen() {
       </Section>
 
       <Section title="Os prédios">
-        <View role="list" style={styles.list}>
+        <View role="list" style={[styles.list, webClass('two-columns')]}>
           <View role="listitem" style={styles.item}>
             <ThemedText style={styles.name}>Biênio</ThemedText>
             <ThemedText>Os primeiros anos de todos os cursos.</ThemedText>

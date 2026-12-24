@@ -228,7 +228,7 @@ export const scenes = {
   counter: { width: 340, wall: '#c4d1fb', draw: counter },
   workshop: { width: 480, wall: '#dfe7f7', draw: workshop },
   leak: { width: 230, wall: '#c3e4d1', draw: leak },
-  hallway: { width: 230, wall: '#ffd96b', draw: hallway },
+  hallway: { width: 246, wall: '#ffd96b', draw: hallway },
   bus: { width: 400, wall: '#c3e4d1', draw: bus },
 };
 

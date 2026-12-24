@@ -98,7 +98,7 @@ export default function ExtensionGroupsScreen() {
                   webClass('wall-tile'),
                   pressed && styles.pressed,
                 ]}>
-                <Art svg={group.tile} style={StyleSheet.absoluteFill} />
+                <Art svg={group.tile} style={styles.wallArt} />
               </Pressable>
             ))}
           </View>
@@ -137,7 +137,7 @@ export default function ExtensionGroupsScreen() {
         <View style={styles.areas}>
           {shown.map((item) => (
             <RuledRow key={item.area} title={item.area}>
-              <View role="list" style={styles.list}>
+              <View role="list" style={[styles.list, webClass('two-columns')]}>
                 {item.groups.map((group) => (
                   <Group
                     key={group.slug}
@@ -242,14 +242,18 @@ const styles = StyleSheet.create({
   wall: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 3,
   },
   // Onze por linha: os 33 grupos de hoje fecham três fileiras.
   wallTile: {
-    flexGrow: 0,
-    flexShrink: 1,
-    flexBasis: '8.6%',
+    width: `${100 / 11}%`,
     aspectRatio: 1,
+  },
+  wallArt: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 2,
+    bottom: 2,
   },
   pressed: {
     opacity: 0.6,

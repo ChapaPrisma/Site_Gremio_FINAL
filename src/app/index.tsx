@@ -318,8 +318,8 @@ const styles = StyleSheet.create({
     aspectRatio: 440 / 112,
   },
   cook: {
-    width: 108,
-    height: 139,
+    width: 140,
+    height: 180,
   },
   dates: {
     gap: Spacing.three,

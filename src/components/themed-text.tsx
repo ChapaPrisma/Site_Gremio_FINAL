@@ -26,14 +26,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     ...fluid(
       { fontSize: 38, lineHeight: 40, letterSpacing: -1.1 },
-      { fontSize: 'clamp(37px, 6vw, 78px)', lineHeight: 1, letterSpacing: '-0.03em' },
+      { fontSize: 'clamp(37px, 6vw, 78px)', lineHeight: '1', letterSpacing: '-0.03em' },
     ),
   },
   subtitle: {
     fontFamily: Fonts.heading,
     ...fluid(
       { fontSize: 28, lineHeight: 31, letterSpacing: -0.8 },
-      { fontSize: 'clamp(28px, 3.4vw, 42px)', lineHeight: 1.04, letterSpacing: '-0.03em' },
+      { fontSize: 'clamp(28px, 3.4vw, 42px)', lineHeight: '1.04', letterSpacing: '-0.03em' },
     ),
   },
   heading: {

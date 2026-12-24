@@ -49,7 +49,7 @@ function Band({ children, tone, title, split, aside, reading, tight }: SectionPr
         tight && styles.tight,
         webClass('band', tone ? `tone-${tone}` : false, tight === true && 'band-tight'),
       ]}>
-      <View style={[styles.inner, split && styles.split]}>
+      <View style={[styles.inner, split ? styles.split : styles.stack]}>
         {split ? (
           <>
             <View style={styles.side}>
@@ -84,7 +84,6 @@ const styles = StyleSheet.create({
   inner: {
     width: '100%',
     maxWidth: MaxContentWidth,
-    gap: Spacing.three,
   },
   // Quebra em duas linhas sozinho quando as colunas não cabem, sem depender da largura da tela.
   split: {

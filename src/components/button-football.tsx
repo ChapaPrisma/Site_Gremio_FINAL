@@ -221,22 +221,24 @@ function Disc({
       ]}>
       <Link href={player.href} asChild>
         <Pressable aria-label={player.label} style={webClass('disc')}>
-          <View
-            style={[
-              styles.button,
-              { width: radius * 2, height: radius * 2, borderRadius: radius },
-            ]}>
+          <View style={styles.link}>
             <View
               style={[
-                styles.buttonCenter,
-                { width: radius * 1.24, height: radius * 1.24, borderRadius: radius },
+                styles.button,
+                { width: radius * 2, height: radius * 2, borderRadius: radius },
               ]}>
-              <ThemedText style={styles.number}>{number}</ThemedText>
+              <View
+                style={[
+                  styles.buttonCenter,
+                  { width: radius * 1.24, height: radius * 1.24, borderRadius: radius },
+                ]}>
+                <ThemedText style={styles.number}>{number}</ThemedText>
+              </View>
             </View>
+            <ThemedText type="smallBold" numberOfLines={1} style={styles.label}>
+              {player.label}
+            </ThemedText>
           </View>
-          <ThemedText type="smallBold" numberOfLines={1} style={styles.label}>
-            {player.label}
-          </ThemedText>
         </Pressable>
       </Link>
     </Animated.View>
@@ -295,6 +297,9 @@ const styles = StyleSheet.create({
     top: 0,
     alignItems: 'center',
   },
+  link: {
+    alignItems: 'center',
+  },
   button: {
     backgroundColor: PitchColors.button,
     borderWidth: 2,
@@ -317,7 +322,8 @@ const styles = StyleSheet.create({
   label: {
     color: PitchColors.line,
     textAlign: 'center',
-    marginHorizontal: -26,
+    width: 100,
+    alignSelf: 'center',
     marginTop: 2,
   },
   keeper: {

@@ -7,6 +7,7 @@ import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { MaxTextWidth, Spacing } from '@/constants/theme';
 import type { RoomsData } from '@/lib/rooms';
+import { webClass } from '@/lib/web-class';
 import {
   formatTime,
   roomsByBuilding,
@@ -132,7 +133,7 @@ export function FreeRooms({
                 Nenhuma sala livre neste prédio agora.
               </ThemedText>
             ) : (
-              <View role="list" style={styles.list}>
+              <View role="list" style={[styles.list, webClass('two-columns')]}>
                 {list.map(({ room, status }) => (
                   <ThemedText key={room.id} role="listitem">
                     <ThemedText type="bold">{room.name}</ThemedText>

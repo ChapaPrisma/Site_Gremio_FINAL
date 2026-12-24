@@ -59,6 +59,12 @@ body {
   opacity: 1;
 }
 
+/* Lista em duas colunas, ou uma quando não cabem; o último item não estica */
+#root .two-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(250px, (100% - 44px) / 2), 1fr));
+}
+
 /* Desenhos */
 #root .art {
   display: block;
@@ -71,6 +77,10 @@ body {
 }
 
 /* Cabeçalho: no topo; no celular, a navegação desce para o pé da tela */
+#root .topbar,
+#root .footer {
+  background-color: var(--c-background);
+}
 #root .topbar {
   height: 76px;
   justify-content: center;
@@ -203,11 +213,8 @@ body {
     color: var(--c-text);
   }
   #root .nav-link-on {
+    --c-text: var(--c-brand);
     background: var(--c-onBrand);
-  }
-  #root .nav-link-on .nav-text,
-  #root .nav-link-on .nav-icon {
-    color: var(--c-brand);
   }
   #root .nav-link:focus-visible {
     outline-offset: -4px;

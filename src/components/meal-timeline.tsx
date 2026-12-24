@@ -18,7 +18,8 @@ import { webClass } from '@/lib/web-class';
 import { ThemedText } from './themed-text';
 
 // O dia dos bandejões, das 6h às 21h: uma faixa por restaurante, com cada refeição no seu horário e
-// um traço em "agora". No celular o nome e o prato ficam em cima da faixa.
+// um traço em "agora". No celular o nome e o prato ficam em cima da faixa. Num dia em que ninguém
+// abre, só a situação de cada um.
 
 const start = 6 * 60;
 const end = 21 * 60;
@@ -40,22 +41,39 @@ export function MealTimeline({
 }) {
   const theme = useTheme();
   const showNow = now.minutes >= start && now.minutes <= end;
+  if (!restaurants.some((restaurant) => mealSlots(restaurant, now).length > 0)) {
+    return (
+      <View role="list" style={styles.closed}>
+        {restaurants.map((restaurant) => (
+          <ThemedText key={restaurant.id} role="listitem" type="lead">
+            <ThemedText type="lead" style={styles.closedName}>
+              {restaurant.name}:{' '}
+            </ThemedText>
+            {restaurantNow(restaurant, now).status}
+          </ThemedText>
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={[styles.root, webClass('tl')]}>
       <View aria-hidden pointerEvents="none" style={[styles.scale, webClass('tl-scale')]}>
-        {hours.map((hour) => (
-          <ThemedText
-            key={hour}
-            type="small"
-            themeColor="textSecondary"
-            style={[
-              styles.hour,
-              { left: at(hour * 60) },
-              webClass('tl-hour', hour % 4 === 2 && 'tl-minor'),
-            ]}>
-            {hour}h
-          </ThemedText>
-        ))}
+        {hours
+          // A hora que ficaria embaixo da etiqueta "Agora" não aparece.
+          .filter((hour) => !showNow || Math.abs(hour * 60 - now.minutes) > 85)
+          .map((hour) => (
+            <ThemedText
+              key={hour}
+              type="small"
+              themeColor="textSecondary"
+              style={[
+                styles.hour,
+                { left: at(hour * 60) },
+                webClass('tl-hour', hour % 4 === 2 && 'tl-minor'),
+              ]}>
+              {hour}h
+            </ThemedText>
+          ))}
         {showNow && (
           <View style={[styles.now, { left: at(now.minutes), backgroundColor: theme.accent }]}>
             <View style={[styles.nowLabel, { backgroundColor: theme.accent }]}>
@@ -157,6 +175,12 @@ const mainDish = (items: string[]) => trayOf(items)?.main ?? items.join(' · ');
 const styles = StyleSheet.create({
   root: {
     paddingTop: 42,
+  },
+  closed: {
+    gap: Spacing.one,
+  },
+  closedName: {
+    fontFamily: Fonts.bold,
   },
   scale: {
     position: 'absolute',

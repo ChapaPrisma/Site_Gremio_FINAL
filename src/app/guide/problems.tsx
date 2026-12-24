@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
+    rowGap: Spacing.two,
     columnGap: Spacing.four,
   },
   legendItem: {

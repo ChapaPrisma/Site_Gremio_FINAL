@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { icon } from '@/art/icons';
 import { Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { webClass } from '@/lib/web-class';
@@ -59,6 +60,13 @@ export function Chip({
         webClass('chip', selected && 'chip-on'),
         (pressed || disabled) && styles.dim,
       ]}>
+      {role === 'checkbox' && (
+        <View style={[styles.box, { borderColor: selected ? theme.onSelected : theme.border }]}>
+          {selected && (
+            <Art svg={icon('check')} color={theme.onSelected} style={StyleSheet.absoluteFill} />
+          )}
+        </View>
+      )}
       {color && (
         <View style={[styles.dot, { backgroundColor: color, borderColor: theme.background }]} />
       )}
@@ -113,6 +121,11 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: 0,
+  },
+  box: {
+    width: 20,
+    height: 20,
+    borderWidth: 2,
   },
   art: {
     width: 22,

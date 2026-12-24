@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import type { ContentPage } from '@/lib/pages';
+import { webClass } from '@/lib/web-class';
 
 import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
@@ -13,7 +14,7 @@ export type PageListItem = { key: string; href: Href; title: string; description
 // larga, duas colunas, sem caixa em volta de cada item.
 export function PageList({ items }: { items: PageListItem[] }) {
   return (
-    <View role="list" style={styles.list}>
+    <View role="list" style={[styles.list, webClass('two-columns')]}>
       {items.map((item) => (
         <View key={item.key} role="listitem" style={styles.item}>
           <TextLink href={item.href} type="large">

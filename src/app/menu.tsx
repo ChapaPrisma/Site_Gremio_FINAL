@@ -203,8 +203,8 @@ function Served({
           <View style={styles.closedText}>
             <ThemedText style={styles.closedTitle} themeColor="heading">
               {published
-                ? `${restaurant.name} não serve ${mealNames[meal].toLowerCase()} neste dia.`
-                : `A USP não publicou o ${mealNames[meal].toLowerCase()} de ${restaurant.name} para este dia.`}
+                ? `${restaurant.name}: sem ${mealNames[meal].toLowerCase()} neste dia.`
+                : `${restaurant.name}: a USP não publicou o ${mealNames[meal].toLowerCase()} deste dia.`}
             </ThemedText>
             <ThemedText>Escolha outro bandejão, outro dia ou a outra refeição.</ThemedText>
           </View>
