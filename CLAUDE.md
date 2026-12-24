@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Site do Grêmio Politécnico da USP, começado do zero em dezembro de 2026. Não use o site antigo (repositório `Site_gremio_poli`) como referência de código nem de conteúdo ([decisão 0001](docs/decisoes/0001-comecar-do-zero.md)).
+Site do Grêmio Politécnico da USP. O site antigo (repositório `Site_gremio_poli`) é a base do conteúdo e das funcionalidades, mas código e visual são novos, e fato vindo de lá entra com `[A CONFERIR: ...]` ([decisão 0016](docs/decisoes/0016-site-antigo-vira-base.md)). O que veio e o que falta: [docs/migracao.md](docs/migracao.md).
 
-**Na branch `feat/migracao-site-antigo` vale o contrário:** o site antigo é a base da migração, por decisão do usuário. Siga [docs/migracao.md](docs/migracao.md). Se a branch virar a principal, atualize esta regra e a decisão 0001.
+**Simplicidade primeiro.** Entre dois jeitos que resolvem, use o mais simples: menos peças, menos dependências, menos código. Problema fica mais fácil de rastrear, erro aparece menos e o site fica mais leve. Antes de cada escolha, pergunte se há um jeito tão bom quanto e mais simples.
 
 ## Estado atual
 
