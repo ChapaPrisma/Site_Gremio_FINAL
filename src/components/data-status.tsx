@@ -14,15 +14,18 @@ export function DataStatus({
   state,
   error,
   offline,
+  inline = false,
 }: {
   state: CachedData<unknown>;
   error: string;
   offline?: string;
+  // Só a linha de "Carregando", sem reservar a tela: o que vem depois já está no lugar certo.
+  inline?: boolean;
 }) {
   const theme = useTheme();
   if (state.status === 'loading') {
     return (
-      <View style={[styles.loading, webClass('loading')]}>
+      <View style={[styles.loading, !inline && webClass('loading')]}>
         <ActivityIndicator aria-hidden color={theme.heading} />
         <ThemedText>Carregando</ThemedText>
       </View>

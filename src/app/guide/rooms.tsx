@@ -134,15 +134,15 @@ export default function RoomsScreen() {
     <Screen title="Salas e grade" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
       <Section tone="yellow">
+        <ThemedText type="lead" style={styles.intro}>
+          Salas livres agora, a sala de cada turma e um montador de grade, com dados do USPolis e do
+          JupiterWeb.
+        </ThemedText>
         <DataStatus
           state={state}
           error="Não foi possível carregar as salas."
           offline="Sem conexão: mostrando os dados salvos neste aparelho."
         />
-        <ThemedText type="lead" style={styles.intro}>
-          Salas livres agora, a sala de cada turma e um montador de grade, com dados do USPolis e do
-          JupiterWeb.
-        </ThemedText>
         {data && (
           <View style={styles.controls}>
             <ChipGroup role="tablist" label="Seções">

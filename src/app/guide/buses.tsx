@@ -156,25 +156,31 @@ export default function BusesScreen() {
             })}
           </View>
         )}
-        <LiveStatus positions={positions} selected={selected} />
-        <CampusMap
-          accessibilityLabel={
-            selected
-              ? `Mapa da Cidade Universitária com o trajeto e as paradas da linha ${selected.id}`
-              : 'Mapa da Cidade Universitária'
-          }
-          lines={mapLines}
-          markers={markers}
-          fitTo={fitTo}
-          height={460}
-          onMarkerPress={setTapped}
-        />
-        <ThemedText aria-live="polite">
-          {tappedLabel ?? 'Toque numa parada ou num ônibus para ver o nome.'}
-        </ThemedText>
-        <TextLink href="/guide/campus" type="strong">
-          Ver o trajeto no campus em 3D
-        </TextLink>
+        {state.status !== 'loading' && (
+          <>
+            <LiveStatus positions={positions} selected={selected} />
+            <CampusMap
+              accessibilityLabel={
+                selected
+                  ? `Mapa da Cidade Universitária com o trajeto e as paradas da linha ${selected.id}`
+                  : 'Mapa da Cidade Universitária'
+              }
+              lines={mapLines}
+              markers={markers}
+              fitTo={fitTo}
+              height={460}
+              onMarkerPress={setTapped}
+            />
+            <ThemedText aria-live="polite">
+              {tappedLabel ?? 'Toque numa parada ou num ônibus para ver o nome.'}
+            </ThemedText>
+            <TextLink
+              href={{ pathname: '/guide/campus', params: selected && { line: selected.id } }}
+              type="strong">
+              Ver o trajeto no campus em 3D
+            </TextLink>
+          </>
+        )}
       </Section>
 
       {selected && <LineDetails line={selected} />}

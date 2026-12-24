@@ -102,6 +102,7 @@ export default function DisciplinesScreen() {
           </ThemedText>
         )}
         <DataStatus
+          inline
           state={state}
           error="Não foi possível carregar as disciplinas."
           offline="Sem conexão: buscando na lista salva neste aparelho. As fichas que você ainda não abriu precisam de internet."
