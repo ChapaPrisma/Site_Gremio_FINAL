@@ -451,3 +451,172 @@ body {
 #root .disc:focus-visible {
   outline-color: var(--c-accent);
 }
+
+/* Campus em 3D: a maquete acompanha a rolagem, ao lado do painel (no celular, em cima dele) */
+#root .campus-stage,
+#root .campus-root {
+  display: contents;
+}
+#root .campus-view {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: clamp(280px, 48svh, 480px);
+  margin: 0 -20px;
+  overflow: hidden;
+  background: var(--c-backgroundElement);
+}
+#root .campus-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+#root .campus-canvas:active {
+  cursor: grabbing;
+}
+/* Recebe o foco do teclado no lugar do desenho; o mouse e o toque passam direto */
+#root .campus-keys {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#root .campus-keys:focus-visible {
+  outline-offset: -6px;
+}
+#root .campus-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#root .campus-bar {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#root .campus-bar .chip:not(:hover) {
+  background-color: var(--c-background);
+}
+#root .campus-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#root .campus-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  padding: 2px 7px 3px;
+  border: 2px solid var(--c-border);
+  background: var(--c-backgroundElement);
+  color: var(--c-text);
+  font:
+    14px/1.2 Archivo-Bold,
+    sans-serif;
+  white-space: nowrap;
+}
+#root .campus-label::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(var(--at) - 3px);
+  width: 2px;
+  height: var(--stem);
+  background: var(--c-border);
+}
+#root .campus-label span {
+  display: block;
+  font-family: Archivo-Regular, sans-serif;
+}
+#root .campus-label-selected {
+  background: var(--c-selected);
+  color: var(--c-onSelected);
+}
+#root .campus-label-open {
+  background: var(--c-accent);
+  color: var(--c-onAccent);
+}
+#root .campus-view [hidden],
+#root .campus-help-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  #root .campus-help-touch {
+    display: inline;
+  }
+  #root .campus-help-mouse {
+    display: none;
+  }
+}
+
+/* A hora do dia: o trilho tem a cor do céu em cada hora */
+#root .hour-slider {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#root .hour-slider::-webkit-slider-runnable-track {
+  height: 16px;
+  border: 2px solid var(--c-border);
+  background: var(--track);
+}
+#root .hour-slider::-moz-range-track {
+  height: 12px;
+  border: 2px solid var(--c-border);
+  background: var(--track);
+}
+#root .hour-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 36px;
+  margin-top: -12px;
+  border: 3px solid var(--c-text);
+  border-radius: 0;
+  background: var(--c-accent);
+}
+#root .hour-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 36px;
+  border: 3px solid var(--c-text);
+  border-radius: 0;
+  background: var(--c-accent);
+}
+@media (min-width: 761px) {
+  #root .campus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+    gap: 36px;
+    align-items: start;
+  }
+  #root .campus-stage {
+    display: block;
+    position: sticky;
+    top: 16px;
+  }
+  #root .campus-root {
+    display: flex;
+  }
+  #root .campus-view {
+    position: relative;
+    height: clamp(300px, calc(100vh - 260px), 660px);
+    margin: 0;
+  }
+}

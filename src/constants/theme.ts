@@ -198,3 +198,41 @@ export const PitchColors = {
   keeper: '#b93c17',
   ink: '#141a4d',
 } as const;
+
+// A maquete do campus (src/lib/campus-scene/). Igual nos dois modos: quem muda a luz é a hora
+// escolhida, não o tema do aparelho. O 3D precisa do valor da cor, não da variável de CSS.
+export const SceneColors = {
+  skyDay: '#cfe3fb',
+  skyWarm: '#ffc49a',
+  skyNight: '#161d55',
+  grass: '#a6d195',
+  soil: '#6f9f70',
+  footpath: '#c4e2b6',
+  road: '#ffffff',
+  water: '#5aa7e4',
+  building: '#ffffff',
+  window: '#dfe5f6',
+  poli: '#ffc72c',
+  poliWindow: '#f0b20f',
+  selected: '#3f51c4',
+  selectedWindow: '#8d9bee',
+  restaurantOpen: '#e4572e',
+  restaurantOpenWindow: '#ffb59e',
+  restaurantClosed: '#a3abc8',
+  restaurantClosedWindow: '#8b94b6',
+  outline: '#1c2560',
+  trees: ['#4f9a55', '#3f8a52', '#64ab60', '#76b768'],
+  // Contorno da faixa do trajeto.
+  routeCasing: '#ffffff',
+  busBody: '#ffffff',
+  busWindow: '#1c2560',
+  sticker: '#ffffff',
+  glow: '#ffd98a',
+  sun: '#fff8ea',
+  sunWarm: '#ff9a4d',
+  moon: '#8ea4ff',
+  ambientDay: '#ffffff',
+  ambientNight: '#6676d8',
+  bounceDay: '#b9c4ee',
+  bounceNight: '#20264f',
+} as const;

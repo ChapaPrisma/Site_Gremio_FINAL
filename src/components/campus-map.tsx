@@ -44,6 +44,7 @@ import { ThemedText } from './themed-text';
  *   enquadra de novo; memorize a lista para não reenquadrar a cada renderização. Vazia ou
  *   ausente: o mapa inteiro.
  * - height: altura em px (padrão 380). A largura é a do contêiner.
+ * - credit: false quando a própria tela já mostra a atribuição do OpenStreetMap.
  *
  * Coordenadas, projeção e as contas de zoom estão em src/lib/campus-map.ts.
  */
@@ -73,9 +74,10 @@ type CampusMapProps = {
   onMarkerPress?: (id: string) => void;
   fitTo?: readonly LatLon[];
   height?: number;
+  credit?: boolean;
 };
 
-const osmCopyright = 'https://www.openstreetmap.org/copyright';
+export const osmCopyright = 'https://www.openstreetmap.org/copyright';
 
 type Basis = { fitTo?: readonly LatLon[]; width: number; height: number };
 const sameBasis = (a: Basis, b: Basis) =>
@@ -88,6 +90,7 @@ export function CampusMap({
   onMarkerPress,
   fitTo,
   height = 380,
+  credit = true,
 }: CampusMapProps) {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const colors = MapColors[scheme];
@@ -233,10 +236,12 @@ export function CampusMap({
         </View>
       </View>
 
-      <ThemedText type="small" themeColor="textSecondary">
-        Mapa: © <TextLink href={osmCopyright}>colaboradores do OpenStreetMap</TextLink>, licença
-        ODbL.
-      </ThemedText>
+      {credit && (
+        <ThemedText type="small" themeColor="textSecondary">
+          Mapa: © <TextLink href={osmCopyright}>colaboradores do OpenStreetMap</TextLink>, licença
+          ODbL.
+        </ThemedText>
+      )}
     </View>
   );
 }
