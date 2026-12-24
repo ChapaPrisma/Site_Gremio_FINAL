@@ -27,7 +27,7 @@ Toda dependência nova (biblioteca, serviço, fonte de dados) ganha uma seção 
 | Título ou descrição errados ao compartilhar um link, ou o teste "HTML estático" falha | [Expo e Expo Router](#expo-e-expo-router) (metadados) |
 | O `tsc` diz que uma rota "não é atribuível" | [Expo e Expo Router](#expo-e-expo-router) (rotas tipadas) |
 | O Expo Go no celular se recusa a abrir o projeto | [Expo Go e celular](#expo-go-e-celular) |
-| Um bloco do Início ou do Grêmio não aparece ao rolar | [Movimento](#movimento-gsap) |
+| Um bloco do Início ou do Grêmio não aparece ao rolar | [Movimento](#movimento) |
 | Atlética ou Parcerias dizem que não foi possível carregar | [Plataforma Supabase](#plataforma-supabase). Confira também se as migrações `create_matches` e `create_internships` foram aplicadas ([backend.md](backend.md#atlética)) |
 | O teste de "nada passa da borda" ou de "palavra partida" falha | Mudança de layout ou de fonte. Veja os prints no artefato do CI |
 | A Agenda diz "Nenhuma data pela frente" | [Datas da Agenda](#datas-da-agenda) (o calendário do ano acabou e o do ano seguinte não entrou) |
@@ -303,19 +303,20 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 **Por onde começar:** `npx playwright test e2e/campus.spec.ts` e abrir `/guide/campus`.
 
-### Movimento (GSAP)
+### Movimento
 
-**Do que depende:** de `gsap`, só na web ([scroll-motion.web.ts](../src/lib/scroll-motion.web.ts)), e das classes que os desenhos em `src/art/` levam para [motion.css](../src/motion.css).
+**Do que depende:** só de CSS ([motion.css](../src/motion.css)) e das classes que os desenhos em `src/art/` levam para lá. A rolagem usa `animation-timeline` ([decisão 0015](decisoes/0015-rolagem-em-css.md)).
 
 **O que pode mudar e quebrar:**
 
-- **Um `import` comum de `gsap`** o põe no pacote de todas as páginas. Só por `import()`.
-- **Trocar quem rola a página.** As animações olham a classe `.screen`, o `ScrollView` de `screen.tsx`. Se ela sumir, nada se mexe e nada some.
+- **Navegador antigo** (Safari antes do 26, Firefox antes do 159): não conhece `animation-timeline`. Nada acompanha a rolagem, e tudo aparece no lugar.
+- **Uma peça animada pela rolagem dentro de uma caixa com `overflow: hidden`.** O navegador toma a caixa por quem rola, e a peça trava. Dê o `view-timeline` ao bloco de fora e use o nome dele na peça, como em `.history-band`.
+- **Virada em 3D que fica na página** (`preserve-3d`, `backface-visibility`): cada peça vira uma camada da placa de vídeo o tempo todo. Com 45 azulejos, isso atrasava metade dos quadros no Início. Vire em 2D (`scaleX`).
 - **Redesenhar uma cena e perder a classe** (`arm-wave`, `spin`, `steam`, ou a ação de um cômodo do Prédio, como `launch` e `tear`): a peça fica parada. Sem a classe `person`, a pessoa não vai embora quando a luz apaga.
 
 - **Tirar a classe `live` de uma peça.** Ela para de se mexer com o mouse e também na tela de toque ([touch-life.web.ts](../src/lib/touch-life.web.ts) procura por essa classe e põe `live-now`).
 
-**Por onde começar:** os testes "com movimento" em `e2e/web.spec.ts` e os de movimento reduzido e de tela de toque em `e2e/areas.spec.ts`.
+**Por onde começar:** o teste de rolagem do Início e os de movimento reduzido e de tela de toque em `e2e/areas.spec.ts`, e os "com movimento" em `e2e/web.spec.ts`. Para medir, grave a rolagem na aba Performance do Chrome e procure "Layerize" e "Layout" repetidos.
 
 ### Identidade visual
 

@@ -4,33 +4,13 @@ import { StyleSheet, View } from 'react-native';
 import { MaxContentWidth, PageMargin, Spacing } from '@/constants/theme';
 import { ToneContext } from '@/hooks/tone-context';
 import { useTheme } from '@/hooks/use-theme';
-import { useScrollMotion } from '@/lib/scroll-motion';
-import type { MotionSetup } from '@/lib/scroll-motion.web';
 import { webClass } from '@/lib/web-class';
 
 import { ButtonLink } from './button-link';
 import { ThemedText } from './themed-text';
 
-// Quem somos, no Início: a gravura da antiga sede, que cresce conforme a página passa por ela.
-
-const setup: MotionSetup = ({ gsap, root, scroller }) => {
-  gsap.fromTo(
-    root.querySelector('.engraving'),
-    { yPercent: 12, scale: 0.9 },
-    {
-      yPercent: -4,
-      scale: 1.12,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: root,
-        scroller,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 0.6,
-      },
-    },
-  );
-};
+// Quem somos, no Início: a gravura da antiga sede, que cresce conforme a página passa por ela
+// (src/motion.css).
 
 export function HistoryTeaser() {
   return (
@@ -42,10 +22,8 @@ export function HistoryTeaser() {
 
 function Band() {
   const theme = useTheme();
-  const ref = useScrollMotion(setup);
   return (
     <View
-      ref={ref}
       style={[
         styles.band,
         { backgroundColor: theme.background },

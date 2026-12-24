@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-24
 
+- Branch de migração: a rolagem do Início deixa de engasgar, e as peças passam a acompanhar o dedo, indo e voltando (#44)
 - Branch de migração: o Início passa a apresentar o Grêmio (o que faz, o que quer fazer, história e parcerias) e abre uma porta para cada público; o antigo Guia vira a área do Aluno, um prédio em que cada cômodo é uma ferramenta e a hora muda o céu e os bandejões (#43)
 - Branch de migração: áreas novas de O Grêmio, Ex-alunos (com um azulejo para cada turma, para baixar), Parcerias (com vagas de estágio), Atlética (placar, modalidades e campeonatos), Loja (monte a sua camiseta) e Busca (#43)
 - Branch de migração: cada página ganha uma capa com a cena do seu assunto, e os desenhos se mexem, no computador ao passar o mouse e no celular ao chegar ao meio da tela; quem pede menos movimento vê tudo parado (#43)
