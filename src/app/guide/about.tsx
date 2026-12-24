@@ -1,4 +1,3 @@
-import { ButtonLink } from '@/components/button-link';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
@@ -34,15 +33,6 @@ export default function AboutScreen() {
             escritas junto com o código, para a próxima gestão entender o site sem depender de quem
             já saiu.
           </ThemedText>
-        </RuledRow>
-        <RuledRow title="Quem ajudou a fazer">
-          <ThemedText>
-            Alunos que abriram o caminho até os sistemas da USP, quem guarda as fotos e as histórias
-            da Poli e quem publica os dados que aparecem aqui.
-          </ThemedText>
-          <ButtonLink href="/guide/credits" outline>
-            Ver os créditos
-          </ButtonLink>
         </RuledRow>
         <RuledRow title="Os seus dados">
           <ThemedText>
