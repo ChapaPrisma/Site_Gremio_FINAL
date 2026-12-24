@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { BlankSheet } from '@/components/blank-sheet';
 import { ButtonLink } from '@/components/button-link';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
@@ -39,12 +40,12 @@ export default function TransparencyScreen() {
   return (
     <Screen title="Transparência" back={{ href: '/union', label: 'O Grêmio' }} cover="jar">
       <PageHead title={page.title} />
-      <Section reading>
-        <ThemedText type="lead">
+      <Section>
+        <ThemedText type="lead" style={styles.intro}>
           As receitas e despesas do Grêmio, uma por linha. O saldo é a soma do que foi publicado
           aqui.
         </ThemedText>
-        <ThemedText themeColor="textSecondary">
+        <ThemedText themeColor="textSecondary" style={styles.intro}>
           [A PREENCHER: a partir de que data as contas são publicadas e quanto o Grêmio tinha em
           caixa nesse dia]
         </ThemedText>
@@ -54,10 +55,17 @@ export default function TransparencyScreen() {
           offline="Sem conexão: mostrando as contas salvas neste aparelho."
         />
         {summary && summary.lines.length === 0 && (
-          <ThemedText type="heading">
-            Nenhum lançamento foi publicado ainda. A diretoria do Grêmio vai lançar pelo próprio
-            site quando ele tiver login.
-          </ThemedText>
+          <>
+            <ThemedText type="heading">Nenhum lançamento foi publicado ainda.</ThemedText>
+            <ThemedText style={styles.intro}>
+              Este é o extrato que vai ficar aqui, com o saldo depois de cada linha. A diretoria do
+              Grêmio vai lançar pelo próprio site quando ele tiver login.
+            </ThemedText>
+            <BlankSheet
+              label="Colunas do extrato"
+              columns={['Data', 'O que foi', 'Valor', 'Saldo']}
+            />
+          </>
         )}
       </Section>
 

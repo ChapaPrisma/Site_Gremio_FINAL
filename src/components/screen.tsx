@@ -118,7 +118,7 @@ function CoverBand({ title, back, cover, tone }: CoverProps & { tone: Tone }) {
 
 // Títulos com uma palavra comprida ("Funcionalidades") ficam menores, para a palavra caber
 // inteira.
-const longWord = (title: string) => title.split(' ').some((word) => word.length > 11);
+const longWord = (title: string) => title.split(' ').some((word) => word.length > 13);
 
 const styles = StyleSheet.create({
   content: {

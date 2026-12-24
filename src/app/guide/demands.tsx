@@ -17,12 +17,14 @@ import {
   demandKinds,
   demandMailto,
   demandsEmail,
+  demandText,
   demandTopics,
   maxTextLength,
   missingFields,
   type DemandKind,
   type DemandTopic,
 } from '@/lib/demands';
+import { shareText } from '@/lib/share-link';
 
 // O formulário monta um e-mail para o Grêmio e abre o app de e-mail de quem
 // escreve (mailto:, que funciona igual no site e no app). O site não envia nem guarda nada.
@@ -31,7 +33,7 @@ import {
 const page: PageInfo = {
   title: 'Demandas',
   description:
-    'Mande ao Grêmio Politécnico uma proposta, uma demanda ou uma denúncia: o formulário monta o e-mail e abre o seu app de e-mail.',
+    'Uma proposta, uma demanda ou uma denúncia para o Grêmio Politécnico: o formulário monta a mensagem para você.',
 };
 
 export const generateMetadata = () => pageMetadata(page);
@@ -50,13 +52,22 @@ export default function DemandsScreen() {
   const [text, setText] = useState('');
   const [missing, setMissing] = useState<'topic' | 'title' | 'text' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   function send() {
     const demand = { kind, topic, title, text };
     const [first] = missingFields(demand);
     setMissing(first ?? null);
-    if (first || !topic || !demandsEmail) return;
+    setCopied(false);
+    if (first || !topic) return;
     setError(null);
+    if (!demandsEmail) {
+      shareText(demandText({ ...demand, topic })).then((result) => {
+        setCopied(result === 'copied');
+        if (result === 'failed') setError('Não foi possível copiar a mensagem neste aparelho.');
+      });
+      return;
+    }
     Linking.openURL(demandMailto(demandsEmail, { ...demand, topic })).catch(() =>
       setError('Não foi possível abrir o seu app de e-mail neste aparelho.'),
     );
@@ -69,15 +80,16 @@ export default function DemandsScreen() {
         <View style={styles.columns}>
           <View style={styles.form}>
             <ThemedText type="lead">
-              Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail
-              e abre o seu app de e-mail com a mensagem pronta; é você quem envia.
+              {demandsEmail
+                ? 'Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail e abre o seu app de e-mail com a mensagem pronta; é você quem envia.'
+                : 'Uma proposta, uma demanda ou uma denúncia para o Grêmio. O formulário monta a mensagem e você copia.'}
             </ThemedText>
 
             {!demandsEmail && (
               <View style={[styles.warning, { borderColor: theme.accent }]}>
                 <ThemedText type="bold">
-                  O envio ainda não funciona: falta definir para onde a mensagem vai. Por enquanto,
-                  fale com o Grêmio pelo{' '}
+                  O Grêmio ainda não tem um e-mail para isto. Por enquanto, copie a mensagem pronta
+                  e leve à sede: o endereço está em{' '}
                   <TextLink href={{ pathname: '/union/[slug]', params: { slug: 'contato' } }}>
                     Contato
                   </TextLink>
@@ -98,7 +110,7 @@ export default function DemandsScreen() {
                 </Chip>
               ))}
             </Choice>
-            {kind === 'Denúncia' && (
+            {demandsEmail && kind === 'Denúncia' && (
               <ThemedText type="bold" aria-live="polite">
                 Esta denúncia não é anônima: ela sai do seu e-mail, com o seu endereço.
               </ThemedText>
@@ -143,9 +155,14 @@ export default function DemandsScreen() {
                 {error}
               </ThemedText>
             )}
-            <Button onPress={send} disabled={!demandsEmail}>
-              Abrir no meu e-mail
+            <Button onPress={send}>
+              {demandsEmail ? 'Abrir no meu e-mail' : 'Copiar a mensagem'}
             </Button>
+            {copied && (
+              <ThemedText type="bold" role="status">
+                Mensagem copiada.
+              </ThemedText>
+            )}
             {demandsEmail && (
               <ThemedText type="small" themeColor="textSecondary">
                 Se nada abrir, envie o texto para {demandsEmail}.
@@ -156,8 +173,10 @@ export default function DemandsScreen() {
           <View style={styles.aside}>
             <Speech>{title.trim() || 'O que você quer levar ao Grêmio?'}</Speech>
             <ThemedText>
-              A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. O site não
-              guarda nada do que você escreve.
+              {demandsEmail
+                ? 'A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. '
+                : ''}
+              O site não guarda nada do que você escreve.
             </ThemedText>
             <View>
               <ThemedText>

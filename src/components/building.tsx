@@ -54,6 +54,9 @@ const setup: MotionSetup = ({ gsap, root, scroller }) => {
   );
 };
 
+// Quem fica até tarde: a oficina dos grupos e a quadra.
+const lateRooms = new Set<SceneName>(['workshop', 'sports']);
+
 export function Building({
   restaurants,
   events,
@@ -94,28 +97,31 @@ export function Building({
           ]}>
           Área do aluno
         </ThemedText>
-        {at && (
-          <View style={[styles.hour, webClass('building-hour')]}>
-            <View style={styles.clock}>
-              <ThemedText style={[styles.time, { color: night ? paper : ink }]}>
-                {chosen === null ? 'Agora, ' : 'Hoje, às '}
-                {formatTime(at.minutes)}
-              </ThemedText>
-              {chosen !== null && (
-                <Chip role="button" selected onPress={() => setChosen(null)}>
-                  Voltar para agora
-                </Chip>
-              )}
-            </View>
-            <HourSlider
-              date={at.date}
-              minutes={at.minutes}
-              onChange={setChosen}
-              label="Hora do dia no prédio"
-              valueText={formatTime(at.minutes)}
-            />
-          </View>
-        )}
+        {/* A hora só existe no aparelho: o espaço fica guardado até ela chegar. */}
+        <View style={[styles.hour, webClass('building-hour')]}>
+          {at && (
+            <>
+              <View style={styles.clock}>
+                <ThemedText style={[styles.time, { color: night ? paper : ink }]}>
+                  {chosen === null ? 'Agora, ' : 'Hoje, às '}
+                  {formatTime(at.minutes)}
+                </ThemedText>
+                {chosen !== null && (
+                  <Chip role="button" selected onPress={() => setChosen(null)}>
+                    Voltar para agora
+                  </Chip>
+                )}
+              </View>
+              <HourSlider
+                date={at.date}
+                minutes={at.minutes}
+                onChange={setChosen}
+                label="Hora do dia no prédio"
+                valueText={formatTime(at.minutes)}
+              />
+            </>
+          )}
+        </View>
       </View>
 
       <View style={[styles.building, webClass('building')]}>
@@ -130,6 +136,7 @@ export function Building({
         </View>
         <View role="list" style={[styles.floor, webClass('floor', 'floor-study')]}>
           <Room
+            night={night}
             href="/agenda"
             scene="agenda"
             title="Agenda"
@@ -140,12 +147,14 @@ export function Building({
             }
           />
           <Room
+            night={night}
             href="/guide/rooms"
             scene="classroom"
             title="Salas e grade"
             detail="Ache uma sala livre agora"
           />
           <Room
+            night={night}
             href="/guide/disciplines"
             scene="library"
             title="Disciplinas"
@@ -154,34 +163,51 @@ export function Building({
         </View>
         <View role="list" style={[styles.floor, webClass('floor', 'floor-life')]}>
           <Room
+            night={night}
             href="/guide/extension-groups"
             scene="workshop"
             title="Grupos de extensão"
             detail="Foguete, baja, teatro, consultoria"
           />
           <Room
+            night={night}
             href="/guide/sports"
             scene="sports"
             title="Atlética"
             detail="Modalidades, jogos e resultados"
           />
-          <Room href="/guide/demands" scene="counter" title="Demandas" detail="Fale com o Grêmio" />
+          <Room
+            night={night}
+            href="/guide/demands"
+            scene="counter"
+            title="Demandas"
+            detail="Fale com o Grêmio"
+          />
         </View>
         <View role="list" style={[styles.floor, webClass('floor', 'floor-ground')]}>
           <Room
+            night={night}
             href="/guide/first-steps"
             scene="hallway"
             title="Manual do bixo"
             detail="Acabou de entrar?"
           />
           <Room
+            night={night}
             href="/guide/campus"
             scene="campus"
             title="Campus em 3D"
             detail="Ache o prédio da sua aula"
           />
-          <Room href="/union/shop" scene="shop" title="Loja" detail="Desenhe a sua camiseta" />
           <Room
+            night={night}
+            href="/union/shop"
+            scene="shop"
+            title="Loja"
+            detail="Desenhe a sua camiseta"
+          />
+          <Room
+            night={night}
             href="/guide/problems"
             scene="leak"
             title="Mapa de problemas"
@@ -223,22 +249,25 @@ const sky = (daylight: number, warmth: number) => {
 
 // Um cômodo inteiro é o link. A placa é o nome dele e o que há de novo.
 function Room({
+  night,
   href,
   scene,
   title,
   detail,
 }: {
+  night: boolean;
   href: Href;
   scene: SceneName;
   title: string;
   detail: string;
 }) {
+  const dark = night && !lateRooms.has(scene);
   return (
     <Toned
       tone={scenes[scene].wall}
       role="listitem"
       style={styles.room}
-      classes={['room', `room-${scene}`]}>
+      classes={['room', `room-${scene}`, dark && 'room-dark']}>
       <Link href={href} style={[styles.roomLink, webClass('room-link', 'live')]}>
         <View style={[styles.plate, webClass('plate')]}>
           <ThemedText style={[styles.plateTitle, styles.ink]}>{title}</ThemedText>
@@ -249,6 +278,8 @@ function Room({
         <View style={[styles.scene, webClass('room-scene')]}>
           <SceneArt name={scene} />
         </View>
+        {/* De noite, a luz apagada; na web, as pessoas também saem (src/areas.css). */}
+        {dark && <View aria-hidden style={styles.dark} pointerEvents="none" />}
       </Link>
     </Toned>
   );
@@ -312,6 +343,7 @@ const styles = StyleSheet.create({
     letterSpacing: -1.2,
   },
   hour: {
+    minHeight: 98,
     gap: Spacing.one,
     paddingBottom: Spacing.two,
   },
@@ -351,11 +383,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
+  dark: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: BuildingColors.dark,
+  },
   scene: {
     alignSelf: 'stretch',
     paddingHorizontal: 8,
   },
   plate: {
+    zIndex: 1,
     alignSelf: 'flex-start',
     maxWidth: '100%',
     backgroundColor: paper,

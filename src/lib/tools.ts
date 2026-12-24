@@ -37,7 +37,7 @@ export const buildings = page(
 export const firstSteps = page(
   '/guide/first-steps',
   'Manual do bixo',
-  'Os primeiros passos de quem acabou de entrar na Poli, para ir marcando.',
+  'Os primeiros passos de quem acabou de entrar na Poli, para ir marcando, e os guias de cada um.',
 );
 export const sports = page(
   '/guide/sports',
@@ -79,7 +79,7 @@ export const voiceTools: PageListItem[] = [
     'Demandas',
     demandsEmail
       ? 'Mande ao Grêmio uma proposta, uma demanda ou uma denúncia.'
-      : 'Para mandar ao Grêmio uma proposta, uma demanda ou uma denúncia. O envio ainda não funciona.',
+      : 'Monte uma proposta, uma demanda ou uma denúncia para levar ao Grêmio.',
   ),
   page(
     '/guide/problems',
@@ -126,12 +126,15 @@ export const sitePages: PageListItem[] = [
 ];
 
 // Páginas de texto (public.pages) que ficam na área do Grêmio; as outras ficam na do aluno. "gremio"
-// e "parcerias" viraram telas próprias.
+// e "parcerias" viraram telas próprias, e "ingressante" virou o Manual do bixo.
 export const unionSlugs = ['projetos', 'servicos', 'representacao', 'jornal', 'contato'];
+
+export const screenSlugs = ['gremio', 'parcerias', 'ingressante'];
 
 export function pageHref(slug: string): PageListItem['href'] {
   if (slug === 'gremio') return '/union';
   if (slug === 'parcerias') return '/union/partners';
+  if (slug === 'ingressante') return '/guide/first-steps';
   return unionSlugs.includes(slug)
     ? { pathname: '/union/[slug]', params: { slug } }
     : { pathname: '/guide/[slug]', params: { slug } };

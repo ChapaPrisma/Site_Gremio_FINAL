@@ -2,7 +2,7 @@
 // O site não envia nem guarda nada; a mensagem sai do endereço da pessoa, então não é anônima.
 
 // E-mail do Grêmio para demandas. Enquanto for null, a tela mostra o marcador
-// [A PREENCHER: e-mail do Grêmio para demandas] e o botão fica desligado.
+// [A PREENCHER: e-mail do Grêmio para demandas] e o botão copia a mensagem em vez de abrir o e-mail.
 // Nunca use aqui o e-mail de uma chapa nem o de uma pessoa.
 export const demandsEmail: string | null = null;
 
@@ -38,10 +38,11 @@ export function missingFields(
   return missing;
 }
 
-// Endereço mailto: com assunto e corpo prontos. Assunto: "[Demanda] Esportes: título".
-export function demandMailto(email: string, demand: Demand): string {
-  const subject = `[${demand.kind}] ${demand.topic}: ${demand.title.trim()}`;
-  const body = [
+// Assunto: "[Demanda] Esportes: título".
+const subjectOf = (demand: Demand) => `[${demand.kind}] ${demand.topic}: ${demand.title.trim()}`;
+
+const bodyOf = (demand: Demand) =>
+  [
     `Tipo: ${demand.kind}`,
     `Assunto: ${demand.topic}`,
     '',
@@ -49,5 +50,11 @@ export function demandMailto(email: string, demand: Demand): string {
     '',
     'Enviado pelo formulário de demandas do site do Grêmio Politécnico.',
   ].join('\n');
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+// A mensagem inteira em texto, para copiar.
+export const demandText = (demand: Demand) => `${subjectOf(demand)}\n\n${bodyOf(demand)}`;
+
+// Endereço mailto: com assunto e corpo prontos.
+export function demandMailto(email: string, demand: Demand): string {
+  return `mailto:${email}?subject=${encodeURIComponent(subjectOf(demand))}&body=${encodeURIComponent(bodyOf(demand))}`;
 }

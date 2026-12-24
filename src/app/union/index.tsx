@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ButtonLink } from '@/components/button-link';
 import { Commitments } from '@/components/commitments';
+import { Doors } from '@/components/doors';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { SceneLinks, type SceneLink } from '@/components/scene-links';
 import { Screen } from '@/components/screen';
@@ -51,6 +52,7 @@ const fronts: SceneLink[] = [
   {
     href: pageHref('jornal'),
     scene: 'newsstand',
+    photo: 'newspaper',
     title: 'Jornal O Politécnico',
     text: 'Escrito por alunos desde 1944.',
   },
@@ -82,7 +84,8 @@ export default function UnionScreen() {
           [A PREENCHER: como o Grêmio se organiza (diretorias, eleição da gestão) e quem está nela]
         </ThemedText>
       </Section>
-      <Section title="O que o Grêmio mantém" tight>
+      <Doors title="Já se formou ou quer apoiar?" names={['graduate', 'partner']} />
+      <Section title="O que o Grêmio mantém">
         <SceneLinks items={fronts} />
       </Section>
       <Section tone="brand" title="Mais de um século de Poli" split aside={<Engraving />}>

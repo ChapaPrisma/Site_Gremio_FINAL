@@ -6,6 +6,7 @@ import { ClassTileMaker } from '@/components/class-tile-maker';
 import { Commitments } from '@/components/commitments';
 import { Deeds } from '@/components/deeds';
 import { Doors } from '@/components/doors';
+import { JoinBand } from '@/components/join-band';
 import { HistoryTeaser } from '@/components/history-teaser';
 import { LedSign } from '@/components/led-sign';
 import { Mosaic } from '@/components/mosaic';
@@ -64,7 +65,9 @@ export default function HomeScreen() {
         </ThemedText>
       </Section>
       <HistoryTeaser />
+      <JoinBand />
       <Section
+        tone="ice"
         title="Quem constrói com a gente"
         split
         aside={
@@ -79,7 +82,7 @@ export default function HomeScreen() {
             </TextLink>
           </>
         }>
-        <PartnerWall />
+        <PartnerWall href="/union/partners" />
       </Section>
       <Section tone="night" title="Toda turma tem um azulejo">
         <ThemedText type="lead" style={styles.lead}>

@@ -6,6 +6,7 @@ import { useCachedData, type CachedData } from '@/hooks/use-cached-data';
 import { longDay } from '@/lib/calendar';
 import { fetchWeekMenus, mealNames, nextMeal, openMeal, readCachedWeekMenus } from '@/lib/menus';
 import {
+  headline,
   joinNames,
   mealSlots,
   type RestaurantHours,
@@ -41,8 +42,15 @@ export function RestaurantsToday({
         error="Não foi possível carregar os bandejões."
         offline="Sem conexão: mostrando os horários salvos neste aparelho."
       />
-      {now && restaurants.length > 0 && <MealTimeline restaurants={restaurants} now={now} />}
-      {over && <NextMeal today={now.date} />}
+      {now && restaurants.length > 0 && !over && (
+        <MealTimeline restaurants={restaurants} now={now} />
+      )}
+      {over && (
+        <>
+          <ThemedText type="heading">{headline(restaurants, now)}</ThemedText>
+          <NextMeal today={now.date} />
+        </>
+      )}
       {/* Só depois dos bandejões: antes, este bloco subiria na tela quando eles chegassem. */}
       {now && state.status !== 'loading' && (
         <View style={[styles.below, webClass('home-below')]}>

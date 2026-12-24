@@ -28,17 +28,11 @@ const arriving: SceneLink[] = [
     href: '/guide/first-steps',
     scene: 'hallway',
     title: 'Manual do bixo',
-    text: 'Os primeiros passos, para ir marcando.',
-  },
-  {
-    href: '/guide/ingressante',
-    scene: 'card',
-    title: 'Guia do ingressante',
-    text: 'Matrícula, BUSP, bolsas, bandejão, como achar a sala.',
+    text: 'Os primeiros passos, para ir marcando: matrícula, BUSP, bolsas, bandejão.',
   },
   {
     href: '/guide/semana-de-recepcao',
-    scene: 'party',
+    scene: 'welcome',
     title: 'Semana de Recepção',
     text: 'O que acontece na sua primeira semana.',
   },
@@ -58,7 +52,7 @@ const arriving: SceneLink[] = [
 const beyond: SceneLink[] = [
   {
     href: '/guide/tradicoes',
-    scene: 'party',
+    scene: 'trophies',
     title: 'Tradições',
     text: 'BichUSP, InterUSP, IntegraPoli e a história de cada uma.',
   },
@@ -70,7 +64,7 @@ const beyond: SceneLink[] = [
   },
   {
     href: '/guide/festas-esportes-cultura',
-    scene: 'stalls',
+    scene: 'party',
     title: 'Festas, esportes e cultura',
     text: 'O que acontece na Poli fora da sala.',
   },

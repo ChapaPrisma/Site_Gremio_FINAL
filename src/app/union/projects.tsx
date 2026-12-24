@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { BlankSheet } from '@/components/blank-sheet';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
@@ -62,10 +63,7 @@ export default function ProjectsScreen() {
         </ThemedText>
         <ThemedText>
           O que uma parceria pode apoiar está em{' '}
-          <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'parcerias' } }}>
-            Conexão com empresas
-          </TextLink>
-          .
+          <TextLink href="/union/partners">Parcerias</TextLink>.
         </ThemedText>
         <DataStatus
           state={state}
@@ -81,7 +79,13 @@ export default function ProjectsScreen() {
             return (
               <RuledRow key={section.kind} title={section.title}>
                 {list.length === 0 ? (
-                  <ThemedText>{section.empty}</ThemedText>
+                  <>
+                    <ThemedText>{section.empty}</ThemedText>
+                    <BlankSheet
+                      label="O que cada projeto vai mostrar"
+                      columns={['Projeto', 'O que busca', 'Prazo', 'Etapa']}
+                    />
+                  </>
                 ) : (
                   list.map((project) => (
                     <ProjectItem key={project.id} project={project} today={today} />

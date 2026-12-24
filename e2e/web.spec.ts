@@ -329,12 +329,12 @@ test('cardápio: sem internet, mostra a cópia guardada', async ({ page, context
 test('guia: do primeiro nível até uma página, com links e volta', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('guide');
-  await page.getByRole('link', { name: 'Guia do ingressante' }).click();
-  await expect(page).toHaveURL(/\/guide\/ingressante$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Guia do ingressante' })).toBeVisible();
-  await expect(page).toHaveTitle('Guia do ingressante · Grêmio Politécnico');
+  await page.getByRole('main').getByRole('link', { name: 'Manual do bixo' }).first().click();
+  await expect(page).toHaveURL(/\/guide\/first-steps$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Manual do bixo' })).toBeVisible();
+  await expect(page).toHaveTitle('Manual do bixo · Grêmio Politécnico');
 
-  await page.getByRole('link', { name: 'Bandejões' }).click();
+  await page.getByRole('link', { name: 'Bandejões' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Bandejões' })).toBeVisible();
   // O Markdown vira seções, lista e links.
   await expect(page.getByRole('heading', { level: 2, name: 'Onde ficam' })).toBeVisible();
@@ -344,8 +344,8 @@ test('guia: do primeiro nível até uma página, com links e volta', async ({ pa
     /\/Site_Gremio_FINAL\/menu$/,
   );
 
-  await page.getByRole('link', { name: '← Guia do ingressante' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Guia do ingressante' })).toBeVisible();
+  await page.getByRole('link', { name: '← Manual do bixo' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Manual do bixo' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,7 @@
 import { Redirect, useLocalSearchParams, type Href } from 'expo-router';
 
+import { View } from 'react-native';
+
 import type { SceneName } from '@/art/scenes';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, findPage, readCachedPages, type ContentPage } from '@/lib/pages';
@@ -19,6 +21,7 @@ import { LectureSeason } from './lecture-season';
 import { NotFound } from './not-found';
 import { PageHead } from './page-head';
 import type { PageListItem } from './page-list';
+import { Photo, photoCredit } from './photo';
 import { PhotoStrip } from './photo-strip';
 import { SceneLinks } from './scene-links';
 import { Screen } from './screen';
@@ -26,6 +29,7 @@ import { Section } from './section';
 import { ServicesMap } from './services-map';
 import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
+import { TraditionRows } from './tradition-rows';
 
 // Uma página de texto do banco (public.pages), na área do aluno ou na do Grêmio: capa, texto,
 // páginas de baixo e link para a de cima. A lógica está em src/lib/pages.ts e src/lib/markdown.ts.
@@ -33,17 +37,21 @@ export function ContentPageScreen({ area }: { area: { href: Href; label: string 
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const state = useCachedData(fetchPages, readCachedPages);
 
-  // Endereço antigo de uma página que mudou de área: leva ao novo.
+  // Endereço antigo de uma página que mudou de área ou virou tela: leva ao novo.
   const home = pageHref(slug);
   const homePath = typeof home === 'string' ? home : home.pathname;
-  if (!homePath?.startsWith(String(area.href))) return <Redirect href={home} />;
+  if (typeof home === 'string' || !homePath?.startsWith(String(area.href)))
+    return <Redirect href={home} />;
 
   const pages = state.status === 'ready' ? state.data : [];
   const page = findPage(pages, slug);
   const parent = page?.parentSlug ? findPage(pages, page.parentSlug) : undefined;
   const back =
     parent && parent.slug !== 'gremio'
-      ? { href: pageHref(parent.slug), label: parent.title }
+      ? {
+          href: pageHref(parent.slug),
+          label: parent.slug === 'ingressante' ? firstSteps.title : parent.title,
+        }
       : area;
 
   if (!page) {
@@ -84,12 +92,19 @@ export function ContentPageScreen({ area }: { area: { href: Href; label: string 
           <ThemedText>{tool.item.description}</ThemedText>
         </Section>
       )}
-      {below.length > 0 && page.slug !== 'ingressante' && (
-        <Section tone="ice">
-          <ChildPages parent={page.slug} pages={below} />
-        </Section>
+      {page.slug === 'tradicoes' ? (
+        <TraditionRows
+          items={below.map((item) => ({ page: item, scene: coverOf(item) ?? 'trophies' }))}
+        />
+      ) : (
+        below.length > 0 && (
+          <Section tone="ice">
+            <ChildPages parent={page.slug} pages={below} />
+          </Section>
+        )
       )}
-      <Section>
+      {/* O jornal abre com a capa de uma edição ao lado do texto. */}
+      <Section split={page.slug === 'jornal'} aside={page.slug === 'jornal' && <NewspaperCover />}>
         <DataStatus
           state={state}
           error=""
@@ -100,18 +115,13 @@ export function ContentPageScreen({ area }: { area: { href: Href; label: string 
           Atualizado em {formatDate(page.updatedAt)}.
         </ThemedText>
       </Section>
-      {below.length > 0 && page.slug === 'ingressante' && (
-        <Section tone="ice">
-          <ChildPages parent={page.slug} pages={below} />
-        </Section>
-      )}
       <PhotoStrip slug={page.slug} />
     </Screen>
   );
 }
 
 // As páginas de dentro, cada uma com a sua cena, e a ferramenta do mesmo assunto na frente.
-function ChildPages({ parent, pages }: { parent: string; pages: ContentPage[] }) {
+export function ChildPages({ parent, pages }: { parent: string; pages: ContentPage[] }) {
   const tool = pageTools[parent];
   return (
     <SceneLinks
@@ -130,8 +140,9 @@ function ChildPages({ parent, pages }: { parent: string; pages: ContentPage[] })
           href: pageHref(page.slug),
           scene: coverOf(page) ?? 'hallway',
           title: page.title,
-          // A descrição dos cursos é igual para todos; ali, o nome e a cena bastam.
-          text: parent === 'cursos' ? '' : page.description,
+          // A descrição dos cursos é igual para todos: ali vai a sigla do CA, a primeira em negrito.
+          text:
+            parent === 'cursos' ? (/\*\*(.+?)\*\*/.exec(page.body)?.[1] ?? '') : page.description,
         })),
       ]}
     />
@@ -141,8 +152,7 @@ function ChildPages({ parent, pages }: { parent: string; pages: ContentPage[] })
 // A cena de cada página de texto. Uma página nova, sem cena aqui, usa a da página de cima; sem
 // ela, a Minerva.
 const pageCovers: Partial<Record<string, SceneName>> = {
-  ingressante: 'party',
-  'semana-de-recepcao': 'party',
+  'semana-de-recepcao': 'welcome',
   documentos: 'card',
   bandejoes: 'buffet',
   salas: 'classroom',
@@ -160,10 +170,10 @@ const pageCovers: Partial<Record<string, SceneName>> = {
   'engenharia-quimica': 'chemical',
   'engenharia-materiais-metalurgica-nuclear': 'materials',
   'engenharia-minas-petroleo': 'mining',
-  tradicoes: 'party',
+  tradicoes: 'trophies',
   bichusp: 'sports',
-  interusp: 'bus',
-  integrapoli: 'assembly',
+  interusp: 'stands',
+  integrapoli: 'tug',
   'bixos-e-bixetes': 'hallway',
   extensao: 'workshop',
   minerva: 'stage',
@@ -172,7 +182,7 @@ const pageCovers: Partial<Record<string, SceneName>> = {
   servicos: 'stalls',
   representacao: 'assembly',
   jornal: 'newsstand',
-  contato: 'counter',
+  contato: 'office',
 };
 
 const coverOf = ({ slug, parentSlug }: ContentPage) =>
@@ -180,7 +190,6 @@ const coverOf = ({ slug, parentSlug }: ContentPage) =>
 
 // A ferramenta que faz o que o texto da página explica: aparece antes dele.
 const pageTools: Partial<Record<string, { item: PageListItem; scene: SceneName }>> = {
-  ingressante: { item: firstSteps, scene: 'hallway' },
   cursos: { item: buildings, scene: 'campus' },
   extensao: { item: extensionGroups, scene: 'workshop' },
   documentos: { item: buses, scene: 'bus' },
@@ -188,6 +197,17 @@ const pageTools: Partial<Record<string, { item: PageListItem; scene: SceneName }
   bichusp: { item: sports, scene: 'sports' },
   interusp: { item: sports, scene: 'sports' },
 };
+
+function NewspaperCover() {
+  return (
+    <View style={{ gap: 10, maxWidth: 420 }}>
+      <Photo name="newspaper" />
+      <ThemedText type="small" themeColor="textSecondary">
+        {photoCredit}
+      </ThemedText>
+    </View>
+  );
+}
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat('pt-BR', {

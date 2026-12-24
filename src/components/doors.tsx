@@ -10,8 +10,8 @@ import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
 import { Toned } from './toned';
 
-// As quatro portas do Início, uma por público: aluno, bixo, ex-aluno, quem quer fazer parceria. Passar
-// o mouse abre a porta e alarga a faixa.
+// As portas por público: aluno, bixo, ex-aluno, quem quer fazer parceria. O Início mostra as quatro. Passar
+// o mouse abre a porta de novo.
 
 type Door = {
   name: DoorName;
@@ -63,14 +63,22 @@ const doors: Door[] = [
   },
 ];
 
-export function Doors() {
+// "names" escolhe quais portas mostrar; sem ele, as quatro.
+export function Doors({
+  title = 'Qual é a sua porta?',
+  names,
+}: {
+  title?: string;
+  names?: DoorName[];
+}) {
+  const shown = names ? doors.filter((item) => names.includes(item.name)) : doors;
   return (
     <View style={styles.band}>
       <ThemedText type="subtitle" role="heading" aria-level={2} style={styles.title}>
-        Qual é a sua porta?
+        {title}
       </ThemedText>
-      <View role="list" style={webClass('doors')}>
-        {doors.map((item) => (
+      <View role="list" style={webClass('doors', names !== undefined && 'doors-few')}>
+        {shown.map((item) => (
           <DoorPanel key={item.name} door={item} />
         ))}
       </View>

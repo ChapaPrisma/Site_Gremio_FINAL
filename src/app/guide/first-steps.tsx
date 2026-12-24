@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { icon } from '@/art/icons';
 import { Art } from '@/components/art';
+import { ChildPages } from '@/components/content-page';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
@@ -10,6 +11,7 @@ import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, TouchTarget } from '@/constants/theme';
+import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
 import {
   firstSteps,
@@ -20,10 +22,11 @@ import {
   seenStepsKey,
   type FirstStep,
 } from '@/lib/first-steps';
+import { childrenOf, fetchPages, findPage, readCachedPages } from '@/lib/pages';
 import { readItem, writeItem } from '@/lib/storage';
 
-// Manual do bixo: os passos e a marca de visto de cada um, guardada só no
-// aparelho. Os textos e a lógica estão em src/lib/first-steps.ts.
+// Manual do bixo: os passos, com a marca de visto de cada um guardada só no aparelho
+// (src/lib/first-steps.ts), e os guias de cada assunto (public.pages, filhas de "ingressante").
 
 const page: PageInfo = {
   title: 'Manual do bixo',
@@ -37,6 +40,11 @@ const saveSeen = (ids: string[]) => writeItem(seenStepsKey, JSON.stringify(ids))
 
 export default function FirstStepsScreen() {
   const [seen, setSeen] = useState<string[]>([]);
+  // Os guias de cada assunto, do banco. Sem eles, os passos continuam funcionando.
+  const state = useCachedData(fetchPages, readCachedPages);
+  const pages = state.status === 'ready' ? state.data : [];
+  const welcome = findPage(pages, 'bixos-e-bixetes');
+  const guides = [...childrenOf(pages, 'ingressante'), ...(welcome ? [welcome] : [])];
   // Até a leitura do aparelho terminar, nada é gravado: um toque nesse meio-tempo gravaria por
   // cima dos passos já vistos. Quando a leitura chega, ela se junta ao que foi marcado.
   const loaded = useRef(false);
@@ -95,6 +103,11 @@ export default function FirstStepsScreen() {
           <TextLink href="/union/contato">Contato</TextLink>.
         </ThemedText>
       </Section>
+      {guides.length > 0 && (
+        <Section tone="ice" title="Para ler com calma">
+          <ChildPages parent="ingressante" pages={guides} />
+        </Section>
+      )}
     </Screen>
   );
 }

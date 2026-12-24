@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Link, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -5,11 +6,19 @@ import { scenes, type SceneName } from '@/art/scenes';
 import { Spacing } from '@/constants/theme';
 import { webClass } from '@/lib/web-class';
 
+import { photos, type PhotoName } from './photo';
 import { SceneArt } from './scene';
 import { ThemedText } from './themed-text';
 import { Toned } from './toned';
 
-export type SceneLink = { href: Href; scene: SceneName; title: string; text: string };
+export type SceneLink = {
+  href: Href;
+  scene: SceneName;
+  title: string;
+  text: string;
+  // Uma foto no lugar da cena, que continua dando a cor.
+  photo?: PhotoName;
+};
 
 // Páginas apresentadas pela cena delas: o quadro inteiro é o link.
 export function SceneLinks({ items }: { items: SceneLink[] }) {
@@ -32,7 +41,18 @@ export function SceneLinks({ items }: { items: SceneLink[] }) {
               {item.text !== '' && <ThemedText>{item.text}</ThemedText>}
             </View>
             <View style={[styles.art, webClass('scene-link-art')]}>
-              <SceneArt name={item.scene} />
+              {item.photo ? (
+                <View style={[styles.photo, webClass('scene-link-photo')]}>
+                  <Image
+                    source={photos[item.photo].source}
+                    alt=""
+                    contentPosition="top"
+                    style={styles.image}
+                  />
+                </View>
+              ) : (
+                <SceneArt name={item.scene} />
+              )}
             </View>
           </Link>
         </Toned>
@@ -58,7 +78,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     gap: Spacing.one,
   },
+  photo: {
+    width: '64%',
+    maxWidth: 260,
+    alignSelf: 'center',
+    marginBottom: -14,
+  },
+  image: {
+    width: '100%',
+    aspectRatio: 1.25,
+  },
   art: {
+    width: '100%',
     paddingHorizontal: Spacing.three,
     alignSelf: 'stretch',
   },

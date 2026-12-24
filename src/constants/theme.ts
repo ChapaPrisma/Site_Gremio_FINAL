@@ -328,6 +328,8 @@ export const BuildingColors = {
   shutter: '#a7b1cb',
   shutterEdge: '#6d789c',
   street: '#7d87a6',
+  // Por cima de um cômodo com a luz apagada.
+  dark: 'rgba(20, 26, 77, 0.74)',
 } as const;
 
 // O letreiro do ônibus no Início. Igual nos dois modos: letreiro é sempre aceso.

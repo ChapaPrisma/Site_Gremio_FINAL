@@ -68,7 +68,7 @@ export function Chip({
         </View>
       )}
       {color && (
-        <View style={[styles.dot, { backgroundColor: color, borderColor: theme.background }]} />
+        <View style={[styles.dot, { backgroundColor: color, borderColor: theme.border }]} />
       )}
       {art && <Art svg={art} style={styles.art} />}
       <ThemedText type={detail === undefined ? 'smallBold' : 'small'} themeColor={textColor}>

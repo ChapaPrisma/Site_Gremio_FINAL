@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { classTile } from '../src/art/tiles';
 import { courses, firstYear, parseYear } from '../src/lib/class-tiles';
+import { searchEntries } from '../src/lib/search';
 import { mockTable } from './mocks';
 
 test.describe.configure({ mode: 'parallel' });
@@ -93,6 +94,44 @@ test.describe('Atlética', () => {
   });
 });
 
+test('parede de grupos: o azulejo diz o nome e leva ao grupo na lista', async ({ page }) => {
+  await mockTable(page, 'extension_groups', [
+    ...Array.from({ length: 30 }, (_, index) => ({
+      slug: `grupo-${index + 10}`,
+      name: `Grupo de teste ${index + 10}`,
+      area: 'Área de teste',
+      summary: 'Resumo de teste.',
+      site_url: null,
+      instagram_url: null,
+      youtube_url: null,
+    })),
+  ]);
+  await page.goto('union/partners');
+  const tile = page.locator('.partner-tile').nth(20);
+  await tile.hover();
+  await expect(page.getByText('Grupo de teste 30')).toBeVisible();
+  await tile.click();
+  await expect(page).toHaveURL(/extension-groups\?group=grupo-30$/);
+  await expect(page.getByText('Grupo de teste 30', { exact: true }).last()).toBeInViewport();
+  // O lugar vago é um link de verdade.
+  await page.goto('union/partners');
+  await expect(page.getByRole('link', { name: 'O seu lugar' })).toHaveAttribute(
+    'href',
+    /\/union\/contato$/,
+  );
+});
+
+test('o prédio à noite: luz apagada, e só quem fica até tarde aceso', async ({ page }) => {
+  await page.goto('guide');
+  const slider = page.getByLabel('Hora do dia no prédio');
+  await slider.focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('.room-library')).toHaveClass(/room-dark/);
+  await expect(page.locator('.room-workshop')).not.toHaveClass(/room-dark/);
+  await expect(page.locator('.room-classroom .person').first()).toBeHidden();
+  await page.getByRole('button', { name: 'Voltar para agora' }).click();
+});
+
 test('parcerias: só as vagas com inscrição aberta', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-01T12:00:00-03:00'));
   const vacancy = {
@@ -152,6 +191,21 @@ test('loja: a camiseta muda com a cor e a estampa', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Trocar os azulejos' })).toHaveCount(0);
 });
 
+test('busca: uma letra errada ainda acha, e a palavra certa vem sozinha', () => {
+  const entries = [
+    { key: 'a', href: '/menu', title: 'Cardápio', description: '', keywords: 'bandejão' },
+    { key: 'b', href: '/agenda', title: 'Agenda', description: 'Provas e matrícula' },
+  ] as const;
+  const find = (query: string) => searchEntries([...entries], query).map((item) => item.key);
+  for (const query of ['bandejao', 'bandeijão', 'badejao', 'bandejaõ', 'cradapio'])
+    expect(find(query)).toEqual(['a']);
+  expect(find('matricla')).toEqual(['b']);
+  // Palavra curta não vale por aproximação, e palavra diferente não vira parecida.
+  expect(find('pro')).toEqual(['b']);
+  expect(find('xyz')).toEqual([]);
+  expect(find('estagio')).toEqual([]);
+});
+
 test('busca: acha pelo nome que o aluno usa, sem ligar para acento', async ({ page }) => {
   await page.goto('guide/search');
   const field = page.getByLabel('O que você procura?');
@@ -169,12 +223,13 @@ test('busca: acha pelo nome que o aluno usa, sem ligar para acento', async ({ pa
   await expect(results).toContainText('Nada encontrado');
 });
 
-test('os endereços antigos levam às páginas novas do Grêmio', async ({ page }) => {
+test('os endereços antigos levam às páginas novas', async ({ page }) => {
   for (const [from, to] of [
     ['guide/gremio', '/union'],
     ['guide/parcerias', '/union/partners'],
     ['guide/contato', '/union/contato'],
     ['guide/jornal', '/union/jornal'],
+    ['guide/ingressante', '/guide/first-steps'],
   ]) {
     await page.goto(from);
     await expect(page).toHaveURL(new RegExp(`${to}$`));

@@ -42,7 +42,7 @@ where slug = 'parcerias'
   and body = E'## O que já foi feito\n\n[A PREENCHER: parcerias anteriores.]\n\n## Como entrar em contato\n\n[A PREENCHER: canal de contato para empresas.]';
 
 update public.pages
-set body = E'## Canais\n\n- **E-mail**: [A PREENCHER: e-mail oficial do Grêmio]\n- **Redes sociais**: [A PREENCHER: perfis oficiais]\n- **Site atual do Grêmio**: [gremiopolitecnico.com.br](https://www.gremiopolitecnico.com.br/) [A CONFERIR: se continua no ar]\n\nPropostas, demandas e denúncias: pelo [formulário de demandas](/guide/demands).\n\n## Sede\n\nAv. Prof. Almeida Prado, 128, Travessa 2, Cidade Universitária, São Paulo, SP [A CONFERIR: endereço da sede].\n\n[A PREENCHER: horário de atendimento na sede.]\n\n## Dados da entidade\n\nGrêmio Politécnico da USP, CNPJ 62.841.382/0001-33 [A CONFERIR: CNPJ].'
+set body = E'Por enquanto, o caminho é pessoalmente, na sede do Grêmio.\n\n## Sede\n\nAv. Prof. Almeida Prado, 128, Travessa 2, Cidade Universitária, São Paulo, SP [A CONFERIR: endereço da sede].\n\n[A PREENCHER: horário de atendimento na sede.]\n\n## Canais\n\n- **E-mail**: [A PREENCHER: e-mail oficial do Grêmio, para alunos e para empresas]\n- **Redes sociais**: [A PREENCHER: perfis oficiais]\n- **Site atual do Grêmio**: [gremiopolitecnico.com.br](https://www.gremiopolitecnico.com.br/) [A CONFERIR: se continua no ar]\n\n## Dados da entidade\n\nGrêmio Politécnico da USP, CNPJ 62.841.382/0001-33 [A CONFERIR: CNPJ].'
 where slug = 'contato'
   and body = E'[A PREENCHER: e-mail, redes sociais e onde fica a sede do Grêmio.]';
 

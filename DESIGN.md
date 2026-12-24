@@ -138,8 +138,10 @@ Canto reto em botão, campo, chip e moldura. Redondo só no que é redondo de ve
 - **Navegação**: no topo na web larga, em barra embaixo no celular.
 - **Azulejo** (`src/art/tiles.ts`): um por grupo de extensão (também na parede de parcerias), um por trilha da Agenda e um por turma (`classTile`, sempre o mesmo para o mesmo curso e ano). Na capa do Início e na camiseta da Loja, é estampa.
 - **Capa** (`Screen cover`): o tom e a cena da página. Sem cena, a Minerva.
-- **O Prédio** (`Building`): a porta de entrada da área do aluno. Cada cômodo é uma ferramenta, o térreo dá para a rua do circular, e a hora do controle muda o céu e os balcões.
-- **Portas** (`Doors`), **placas** (`Commitments`), **letreiro** (`LedSign`), **parede de parcerias** (`PartnerWall`), **azulejo de turma** (`ClassTileMaker`): peças do Início e das áreas.
+- **O Prédio** (`Building`): a porta de entrada da área do aluno. Cada cômodo é uma ferramenta, o térreo dá para a rua do circular, e a hora do controle muda o céu, os balcões e as luzes: de noite só ficam acesas a oficina e a quadra. Cada cômodo tem uma ação própria ao passar o mouse.
+- **Portas** (`Doors`), **placas** (`Commitments`), **letreiro** (`LedSign`), **parede de parcerias** (`PartnerWall`), **azulejo de turma** (`ClassTileMaker`), **foto atrás dos azulejos** (`JoinBand`): peças do Início e das áreas. Na parede, cada azulejo diz o nome do grupo e leva a ele.
+- **Tradições** (`TraditionRows`) e **Jornal**: páginas de texto com composição própria, foto grande numa e capa de jornal na outra. Assunto com foto forte pode fugir da grade de cenas.
+- **Folha em branco** (`BlankSheet`): lista que ainda não tem nada mostra as colunas que vai ter, sem dado inventado.
 - **Bandeja** (`Tray`), **linha do dia** (`MealTimeline`), **mata-mata** (`Knockout`), **futebol de botão** (`ButtonFootball`), **campus em 3D** (`CampusScene`): peças de uma tela só, cada uma com a versão em texto ao lado.
 
 ## Do's and Don'ts
@@ -150,7 +152,7 @@ Canto reto em botão, campo, chip e moldura. Redondo só no que é redondo de ve
 - **Do** escrever o que o desenho mostra; o desenho é ilustração (`aria-hidden`) ou tem rótulo.
 - **Do** conferir claro e escuro em 375, 1024 e 1440 px.
 - **Do** responder perto do toque: o que muda longe leva a tela e o foco até lá (`scrollToView`, `focusView`).
-- **Do** apontar um caminho no estado vazio: a próxima refeição, a próxima data.
+- **Do** apontar um caminho no estado vazio: a próxima refeição, a próxima data. Nada de botão desligado sem saída: Demandas, sem e-mail, copia a mensagem.
 - **Do** animar a cena pela ação dela (o cozinheiro serve, o ônibus anda) e a rolagem só no que ainda não apareceu ([decisão 0014](docs/decisoes/0014-movimento-com-gsap.md)). Quem pede menos movimento vê tudo parado.
 
 ### Don't:

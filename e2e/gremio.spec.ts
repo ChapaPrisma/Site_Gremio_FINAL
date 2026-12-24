@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { demandMailto, maxTextLength, missingFields } from '../src/lib/demands';
+import { demandMailto, demandText, maxTextLength, missingFields } from '../src/lib/demands';
 import { mockTable } from './mocks';
 
 // Grêmio e Início: grupos de extensão, serviços no mapa, projetos, Transparência, demandas, mapa de
@@ -178,17 +178,19 @@ test('transparência: saldo, mês a mês e extrato a partir dos lançamentos', a
   await expect(items.first()).toContainText('Pagamento de teste');
 });
 
-test('demandas: avisa que não é anônimo e não envia sem o e-mail do Grêmio', async ({ page }) => {
+test('demandas: sem o e-mail do Grêmio, a mensagem pronta é copiada', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('guide/demands');
   await expect(
-    page.getByText('A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima.', {
-      exact: false,
-    }),
+    page.getByText('O site não guarda nada do que você escreve.', { exact: false }),
   ).toBeVisible();
   await expect(
     page.getByText('[A PREENCHER: e-mail do Grêmio para demandas]', { exact: false }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abrir no meu e-mail' })).toBeDisabled();
+  // Sem preencher, nada é copiado e o campo que falta avisa.
+  const copy = page.getByRole('button', { name: 'Copiar a mensagem' });
+  await copy.click();
+  await expect(page.getByText('Escolha um assunto.')).toBeVisible();
   await expect(
     page.getByText('Quem lê a mensagem é a diretoria do Grêmio.', { exact: false }),
   ).toBeVisible();
@@ -203,7 +205,21 @@ test('demandas: avisa que não é anônimo e não envia sem o e-mail do Grêmio'
     'aria-checked',
     'true',
   );
-  await expect(page.getByText('Esta denúncia não é anônima', { exact: false })).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Esportes' }).click();
+  await page.getByLabel('Título').fill('Título de teste');
+  await copy.click();
+  await expect(page.getByText('Mensagem copiada.')).toBeVisible();
+  // No Windows, a área de transferência devolve \r\n.
+  const pasted = await page.evaluate(() => navigator.clipboard.readText());
+  expect(pasted.replaceAll('\r\n', '\n')).toBe(
+    demandText({
+      kind: 'Denúncia',
+      topic: 'Esportes',
+      title: 'Título de teste',
+      text: 'Texto de teste',
+    }),
+  );
 });
 
 test('mapa de problemas: vazio, só com o mapa', async ({ page }) => {
@@ -302,7 +318,10 @@ test.describe('início', () => {
       },
     ]);
     await page.goto('guide');
-    await expect(page.getByText('Central: Fechado hoje, segundo a USP')).toBeVisible();
+    // No balcão do Prédio; sem nada para servir, a linha do dia dá lugar a uma frase.
+    await expect(
+      page.getByRole('link', { name: 'Central Fechado hoje, segundo a USP' }),
+    ).toBeVisible();
   });
 
   test('sem cardápio publicado hoje, nada aparece aberto', async ({ page }) => {
@@ -313,8 +332,10 @@ test.describe('início', () => {
       { id: 8, name: 'Física', restaurant_hours: [], menus: [] },
     ]);
     await page.goto('guide');
-    await expect(page.getByText('Central: Sem cardápio publicado hoje')).toBeVisible();
-    await expect(page.getByText('Física: Horário não cadastrado')).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Central Sem cardápio publicado hoje' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Física Horário não cadastrado' })).toBeVisible();
   });
 
   test('cardápio só do almoço: o jantar sem cardápio não aparece como próximo', async ({
@@ -323,7 +344,7 @@ test.describe('início', () => {
     await page.clock.setFixedTime(new Date('2027-03-01T15:00:00-03:00'));
     await mockTable(page, 'restaurants', [{ ...restaurants[0], menus: [restaurants[0].menus[0]] }]);
     await page.goto('guide');
-    await expect(page.getByText('Central: Fechado por hoje')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Central Fechado por hoje' })).toBeVisible();
   });
 
   test('próximas datas da Agenda na área do aluno', async ({ page }) => {

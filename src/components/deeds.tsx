@@ -16,7 +16,7 @@ import { Toned } from './toned';
 
 const panels: { deed: Deed; scene: SceneName; wide: boolean }[] = [
   { deed: deeds.school, scene: 'school', wide: true },
-  { deed: deeds.languages, scene: 'counter', wide: false },
+  { deed: deeds.languages, scene: 'languages', wide: false },
   { deed: deeds.classes, scene: 'classroom', wide: false },
   { deed: deeds.girls, scene: 'chemical', wide: true },
 ];

@@ -311,7 +311,7 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 - **Um `import` comum de `gsap`** o põe no pacote de todas as páginas. Só por `import()`.
 - **Trocar quem rola a página.** As animações olham a classe `.screen`, o `ScrollView` de `screen.tsx`. Se ela sumir, nada se mexe e nada some.
-- **Redesenhar uma cena e perder a classe** (`arm-wave`, `spin`, `steam`): a peça fica parada.
+- **Redesenhar uma cena e perder a classe** (`arm-wave`, `spin`, `steam`, ou a ação de um cômodo do Prédio, como `launch` e `tear`): a peça fica parada. Sem a classe `person`, a pessoa não vai embora quando a luz apaga.
 
 **Por onde começar:** os testes "com movimento" em `e2e/web.spec.ts` e o de movimento reduzido em `e2e/areas.spec.ts`.
 

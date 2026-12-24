@@ -42,7 +42,7 @@ const causes: SceneLink[] = [
   },
   {
     href: '/guide/semana-de-recepcao',
-    scene: 'party',
+    scene: 'welcome',
     title: 'Semana de Recepção',
     text: 'A primeira semana de quem acabou de entrar.',
   },
@@ -60,7 +60,7 @@ const causes: SceneLink[] = [
   },
   {
     href: pageHref('projetos'),
-    scene: 'counter',
+    scene: 'languages',
     title: 'Auxílio para idiomas',
     text: 'Para o preço do curso não ser barreira.',
   },
@@ -84,7 +84,7 @@ export default function PartnersScreen() {
             <ButtonLink href="/union/contato">Propor uma parceria</ButtonLink>
           </>
         }>
-        <PartnerWall />
+        <PartnerWall href="/union/contato" />
       </Section>
       <Section tone="ice" title="O que uma parceria apoia">
         <SceneLinks items={causes} />
@@ -95,9 +95,9 @@ export default function PartnersScreen() {
       <Section title="Como funciona">
         <RuledRow title="Você conta a ideia">
           <ThemedText>
-            Uma empresa, uma instituição ou um grupo escreve para o Grêmio pelo{' '}
-            <TextLink href="/union/contato">Contato</TextLink>. [A PREENCHER: canal para empresas e
-            prazo de resposta]
+            Uma empresa, uma instituição ou um grupo fala com o Grêmio: o{' '}
+            <TextLink href="/union/contato">Contato</TextLink> diz onde. [A PREENCHER: canal para
+            empresas e prazo de resposta]
           </ThemedText>
         </RuledRow>
         <RuledRow title="Vira um projeto">

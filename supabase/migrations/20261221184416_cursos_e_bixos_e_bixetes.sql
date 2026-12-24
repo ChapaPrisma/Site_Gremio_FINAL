@@ -25,6 +25,8 @@ insert into public.pages (slug, parent_slug, position, title, description, body)
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia Civil.',
  $md$Centro acadêmico: **CEC**, o Centro Acadêmico de Engenharia Civil. Instagram: [@cecpoliusp](https://www.instagram.com/cecpoliusp/).
 
+Reúne os estudantes da grande área da Engenharia Civil. [A CONFERIR: do site antigo]
+
 ## Matérias do primeiro semestre
 
 As obrigatórias do primeiro semestre no currículo do curso:
@@ -57,6 +59,8 @@ Nos primeiros anos, as aulas são no Biênio. Depois, a Civil vai para o prédio
 ('engenharia-ambiental', 'cursos', 2, 'Engenharia Ambiental',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia Ambiental.',
  $md$Centro acadêmico: **CAEA**, o Centro Acadêmico de Engenharia Ambiental. Instagram: [@caeapoliusp](https://www.instagram.com/caeapoliusp/).
+
+Fundado em 2016, organiza o "Tô na Poli, e agora?" e a Semana de Engenharia Ambiental. [A CONFERIR: do site antigo]
 
 ## Matérias do primeiro semestre
 
@@ -91,6 +95,8 @@ Nos primeiros anos, as aulas são no Biênio. Depois, a Ambiental vai para o pr�
 ('engenharia-eletrica', 'cursos', 3, 'Engenharia Elétrica',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia Elétrica.',
  $md$Centro acadêmico: **CEE**, o Centro Acadêmico de Engenharia Elétrica e de Computação. Instagram: [@ceepoliusp](https://www.instagram.com/ceepoliusp/).
+
+Tem mais de 65 anos de história. [A CONFERIR: do site antigo]
 
 No JupiterWeb, a Elétrica começa por um ciclo básico comum; a ênfase vem depois.
 
@@ -134,6 +140,8 @@ Também do CEE: [Engenharia de Computação](/guide/engenharia-de-computacao).$m
 ('engenharia-de-computacao', 'cursos', 4, 'Engenharia de Computação',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia de Computação.',
  $md$Centro acadêmico: **CEE**, o Centro Acadêmico de Engenharia Elétrica e de Computação. Instagram: [@ceepoliusp](https://www.instagram.com/ceepoliusp/).
+
+Tem mais de 65 anos de história. [A CONFERIR: do site antigo]
 
 ## Matérias do primeiro semestre
 
@@ -246,6 +254,8 @@ Também do CAM: [Engenharia Mecânica](/guide/engenharia-mecanica).$md$),
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia Naval.',
  $md$Centro acadêmico: **CEN**, o Centro Acadêmico de Engenharia Naval. Instagram: [@cenpoliusp](https://www.instagram.com/cenpoliusp/).
 
+Recebe os estudantes da Naval com eventos de integração. [A CONFERIR: do site antigo]
+
 ## Matérias do primeiro semestre
 
 As obrigatórias do primeiro semestre no currículo do curso:
@@ -277,6 +287,8 @@ Nos primeiros anos, as aulas são no Biênio. Depois, a Naval vai para o prédio
 ('engenharia-de-producao', 'cursos', 8, 'Engenharia de Produção',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia de Produção.',
  $md$Centro acadêmico: **CAEP**, o Centro Acadêmico de Engenharia de Produção. Instagram: [@caepusp](https://www.instagram.com/caepusp/).
+
+Organiza a SEGEP, a Semana Acadêmica de Engenharia de Produção, e o CAEPré-cálculo. [A CONFERIR: do site antigo]
 
 ## Matérias do primeiro semestre
 
@@ -310,6 +322,8 @@ Nos primeiros anos, as aulas são no Biênio. Depois, a Produção vai para o pr
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia Química.',
  $md$Centro acadêmico: **AEQ**, a Associação da Engenharia Química. Instagram: [@aeqpoliusp](https://www.instagram.com/aeqpoliusp/).
 
+É o lugar dos estudantes da Química para conviver e descansar. [A CONFERIR: do site antigo]
+
 ## Matérias do primeiro semestre
 
 As obrigatórias do primeiro semestre no currículo do curso:
@@ -342,6 +356,8 @@ O centrinho da AEQ fica no prédio da Engenharia Química, ao lado do bandejão.
 ('engenharia-materiais-metalurgica-nuclear', 'cursos', 10, 'Engenharia de Materiais, Metalúrgica e Nuclear',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia de Materiais, Metalúrgica e Nuclear.',
  $md$Centro acadêmico: **CMR**, o Centro Moraes Rêgo. Instagram: [@cmr.poli](https://www.instagram.com/cmr.poli/).
+
+Reúne os estudantes de Engenharia de Materiais, Metalúrgica, Nuclear, de Minas e de Petróleo. [A CONFERIR: do site antigo]
 
 Os três cursos estão numa página só porque, no JupiterWeb, começam por um ciclo básico comum, e a escolha vem depois.
 
@@ -378,6 +394,8 @@ Também do CMR: [Engenharia de Minas e Petróleo](/guide/engenharia-minas-petrol
 ('engenharia-minas-petroleo', 'cursos', 11, 'Engenharia de Minas e Petróleo',
  'As matérias do primeiro semestre, o centro acadêmico e o prédio da Engenharia de Minas e Petróleo.',
  $md$Centro acadêmico: **CMR**, o Centro Moraes Rêgo. Instagram: [@cmr.poli](https://www.instagram.com/cmr.poli/).
+
+Reúne os estudantes de Engenharia de Materiais, Metalúrgica, Nuclear, de Minas e de Petróleo. [A CONFERIR: do site antigo]
 
 Os dois cursos estão numa página só porque, no JupiterWeb, começam por um ciclo básico comum, e a escolha vem depois.
 

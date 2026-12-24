@@ -480,7 +480,7 @@ Qualquer pessoa lê.
 
 **O que é:** o formulário que monta um e-mail para o Grêmio (proposta, demanda ou denúncia, com assunto, título e texto) e abre o app de e-mail de quem escreve (`mailto:`). Tela **Demandas** (`/guide/demands`); a lógica está em [src/lib/demands.ts](../src/lib/demands.ts).
 
-**Não usa o backend:** o site não envia nem guarda nada. A mensagem sai do e-mail da pessoa, e a tela avisa que por isso não é anônima. O e-mail do Grêmio ainda não foi definido (`demandsEmail` em `src/lib/demands.ts`): enquanto for `null`, a tela mostra `[A PREENCHER]` e o botão fica desligado.
+**Não usa o backend:** o site não envia nem guarda nada. A mensagem sai do e-mail da pessoa, e a tela avisa que por isso não é anônima. O e-mail do Grêmio ainda não foi definido (`demandsEmail` em `src/lib/demands.ts`): enquanto for `null`, a tela mostra `[A PREENCHER]` e o botão copia a mensagem pronta, em vez de abrir o e-mail.
 
 ## Disciplinas
 

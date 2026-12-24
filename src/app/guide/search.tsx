@@ -17,8 +17,8 @@ import {
   campusTools,
   dailyTools,
   newcomerTools,
+  screenSlugs,
   sitePages,
-  unionSlugs,
   unionTools,
   visitorPages,
   voiceTools,
@@ -43,13 +43,16 @@ export default function SearchScreen() {
   const pages = useCachedData(fetchPages, readCachedPages);
   const groups = useCachedData(fetchExtensionGroups, readCachedExtensionGroups);
 
-  // "gremio" e "parcerias" viraram telas, que já estão entre as ferramentas.
+  // As que viraram telas já estão entre as ferramentas.
   const texts = (pages.status === 'ready' ? pages.data : []).filter(
-    (item) => item.slug !== 'gremio' && item.slug !== 'parcerias',
+    (item) => !screenSlugs.includes(item.slug),
   );
   const entries: SearchEntry[] = [
     ...tools.map((item) => ({ ...item, keywords: synonyms[item.key] })),
-    ...guideItems(texts).map((item, index) => ({ ...item, keywords: texts[index].body })),
+    ...guideItems(texts).map((item, index) => ({
+      ...item,
+      keywords: `${texts[index].body} ${synonyms[item.key] ?? ''}`,
+    })),
     ...(groups.status === 'ready' ? groups.data : []).map((group) => ({
       key: `group-${group.slug}`,
       href: (group.links[0]?.url ?? '/guide/extension-groups') as Href,
@@ -60,7 +63,6 @@ export default function SearchScreen() {
   ];
   const results = searchEntries(entries, query);
   const searching = query.trim().length > 0;
-  const forUnion = (slug: string) => unionSlugs.includes(slug);
 
   return (
     <Screen title="Busca" back={{ href: '/', label: 'Início' }}>
@@ -79,32 +81,28 @@ export default function SearchScreen() {
         <ThemedText role="status">
           {searching
             ? results.length === 0
-              ? 'Nada encontrado. Tente outra palavra ou olhe a lista abaixo.'
+              ? 'Nada encontrado. Tente outra palavra, um destes, ou olhe a lista abaixo.'
               : results.length === 1
                 ? '1 resultado'
                 : `${results.length} resultados`
             : 'A busca acontece no seu aparelho: o que você digita não é enviado.'}
         </ThemedText>
         {results.length > 0 && <PageList items={results.slice(0, 20)} />}
+        {searching && results.length === 0 && <PageList items={dailyTools.slice(0, 4)} />}
       </Section>
       <Section title="Para o aluno" split>
         <PageList items={studentTools} />
       </Section>
-      <Section tone="ice" title="Para ler" split>
-        <PageList items={guideItems(texts.filter((item) => !forUnion(item.slug)))} />
-        <DataStatus state={pages} error="Não foi possível carregar as páginas de texto." inline />
+      <Section tone="ice" title="O Grêmio" split>
+        <PageList items={[...visitorPages, ...unionTools]} />
       </Section>
-      <Section title="O Grêmio" split>
-        <PageList
-          items={[
-            ...visitorPages,
-            ...guideItems(texts.filter((item) => forUnion(item.slug))),
-            ...unionTools,
-          ]}
-        />
-      </Section>
-      <Section tone="ice" title="O site" split>
+      <Section title="O site" split>
         <PageList items={sitePages} />
+      </Section>
+      {/* Por último: vem do banco, e em outro lugar empurraria os links de baixo ao chegar. */}
+      <Section tone="ice" title="Para ler" split>
+        <PageList items={guideItems(texts)} />
+        <DataStatus state={pages} error="Não foi possível carregar as páginas de texto." inline />
       </Section>
     </Screen>
   );

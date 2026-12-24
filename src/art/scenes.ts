@@ -1,7 +1,8 @@
 import type { Tone } from '@/constants/theme';
 
 import { box, disc, ink, paint, person, place, repeat, seated, shape, tube } from './people';
-import { areaScenes } from './scenes-areas';
+import { areaScenes, group } from './scenes-areas';
+import { traditionScenes } from './scenes-traditions';
 
 // Cenas do campus, uma por assunto do Guia. O chão fica em y = 200.
 // Cada cena traz a cor da parede, que <Scene> usa de fundo.
@@ -30,6 +31,9 @@ const desk = (x: number, y: number) =>
 const line = (d: string, color: string, width: number) =>
   `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none"/>`;
 
+// Uma peça que só aparece quando a cena se mexe (src/motion.css). Parada, e nos apps, fica escondida.
+const unseen = (name: string, content: string) => `<g class="${name}" opacity="0">${content}</g>`;
+
 function agenda() {
   const days = repeat(35, (i) => {
     const day = i - 4;
@@ -44,6 +48,10 @@ function agenda() {
     days;
   return (
     place(34, 28, calendar) +
+    unseen(
+      'tear',
+      box(149, 79, 102, 84, paint.white) + line('M162 98h76M162 114h76M162 130h50', '#b9c3e6', 6),
+    ) +
     box(262, 176, 34, 24, paint.wood) +
     person('eva', 279, 176, { flip: true, pose: 'point' }) +
     plant(42, 200, 0.95) +
@@ -66,7 +74,7 @@ function classroom() {
     line('M112 52h194M112 70h194M112 88h194', '#8fc3a6', 1.6) +
     repeat(5, (i) => line(`M${142 + i * 34} 40v64`, '#8fc3a6', 1.6)) +
     line('M147 60h23M181 60h23M215 78h23M249 78h23M147 96h23M283 60h20', paint.white, 7) +
-    line('M181 96h23M249 60h23', paint.yellow, 7) +
+    group('chalk', line('M181 96h23M249 60h23', paint.yellow, 7)) +
     box(180, 112, 60, 5, paint.white) +
     seats.map(([x, who]) => desk(x, 160) + (who ? seated(who, x - 1, 162) : '')).join('') +
     box(392, 40, 26, 160, paint.lightWood) +
@@ -96,7 +104,10 @@ function library() {
     }
     return box(27, 25 + row * 44, 162, 36, '#7c4722') + books;
   };
-  const book = shape('M12-72l12 4 12-4v16l-12 4-12-4Z', paint.yellow) + shape('M24-68v16');
+  const book = group(
+    'lift',
+    shape('M12-72l12 4 12-4v16l-12 4-12-4Z', paint.yellow) + shape('M24-68v16'),
+  );
   return (
     box(20, 18, 176, 182, paint.wood) +
     repeat(4, shelf) +
@@ -119,8 +130,10 @@ function counter() {
       shirt: paint.yellow,
       pose: 'wave',
     }) +
-    shape('M134 64h74v34h-46l-14 12 2-12h-16Z', paint.white) +
-    shape('M146 76h50M146 86h34') +
+    group(
+      'speak',
+      shape('M134 64h74v34h-46l-14 12 2-12h-16Z', paint.white) + shape('M146 76h50M146 86h34'),
+    ) +
     person('bia', 252, 196, { flip: true, pose: 'offer' }) +
     box(190, 146, 122, 12, paint.wood) +
     box(198, 158, 106, 42, paint.lightWood) +
@@ -135,11 +148,15 @@ function workshop() {
     disc(x, y, r, '#39406b') + disc(x, y, r * 0.52, paint.white) + disc(x, y, r * 0.16, ink);
   const rocket =
     box(60, 190, 64, 10, paint.metal) +
-    shape('M80 190l-14-6v-30l14-16ZM104 190l14-6v-30l-14-16Z', paint.red) +
-    shape('M80 188V92Q82 66 92 52 102 66 104 92v96Z', paint.white) +
-    shape('M80 92Q82 66 92 52 102 66 104 92Z', paint.red) +
-    disc(92, 112, 6, paint.glass) +
-    shape('M80 150h24M80 160h24');
+    group(
+      'launch',
+      unseen('flame', shape('M82 190q-6 22 10 46 16-24 10-46Z', paint.yellow)) +
+        shape('M80 190l-14-6v-30l14-16ZM104 190l14-6v-30l-14-16Z', paint.red) +
+        shape('M80 188V92Q82 66 92 52 102 66 104 92v96Z', paint.white) +
+        shape('M80 92Q82 66 92 52 102 66 104 92Z', paint.red) +
+        disc(92, 112, 6, paint.glass) +
+        shape('M80 150h24M80 160h24'),
+    );
   const buggy =
     tube(
       'M204 156L236 152 256 106 318 104 344 148 372 152M236 152L344 150M256 106L284 152 318 104M204 156L252 122',
@@ -151,10 +168,12 @@ function workshop() {
     shape('M244 118l8 12') +
     wheel(212, 172, 26) +
     wheel(364, 170, 29);
-  const drone =
+  const drone = group(
+    'float',
     shape('M300 40h40l8 10h-56ZM296 40l-22-6M344 40l22-6', paint.white) +
-    shape('M258 33h32M350 33h32') +
-    disc(320, 54, 4, paint.red);
+      shape('M258 33h32M350 33h32') +
+      disc(320, 54, 4, paint.red),
+  );
   const remote = shape('M20-66l16-16M33-86q-2 8 6 8', paint.gray);
   return (
     rocket +
@@ -192,9 +211,9 @@ function leak() {
 function hallway() {
   return (
     box(24, 46, 80, 154, paint.lightWood) +
-    box(32, 54, 64, 146, paint.glass) +
-    shape('M64 54v146') +
-    shape('M58 122v20M70 122v20') +
+    box(32, 54, 64, 146, paint.white) +
+    group('slide-left', box(32, 54, 32, 146, paint.glass) + shape('M58 122v20')) +
+    group('slide-right', box(64, 54, 32, 146, paint.glass) + shape('M70 122v20')) +
     box(120, 34, 86, 62, '#222e84') +
     line('M130 48h42M130 60h54M130 72h34M130 84h48', paint.white, 4) +
     line('M190 48h8M190 60h8M190 72h8M190 84h8', paint.yellow, 4) +
@@ -241,6 +260,7 @@ export const scenes = {
   hallway: { width: 246, wall: 'sun', draw: hallway },
   bus: { width: 400, wall: 'mint', draw: bus },
   ...areaScenes,
+  ...traditionScenes,
 } satisfies Record<string, { width: number; wall: Tone; draw: () => string }>;
 
 export type SceneName = keyof typeof scenes;

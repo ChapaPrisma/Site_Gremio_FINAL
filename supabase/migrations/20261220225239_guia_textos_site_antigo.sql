@@ -26,67 +26,9 @@ Como costumam ser as primeiras semanas: [Bixos e bixetes](/guide/bixos-e-bixetes
  'Os centros acadêmicos da Poli, os cursos de cada um e onde fica o prédio de cada curso.',
  $md$Nos primeiros anos, todo mundo tem aula no Biênio (Av. Prof. Almeida Prado, travessa do Biênio, 128). Depois, cada curso vai para o prédio do seu departamento. Cada curso tem um centro acadêmico, o CA, e o espaço do CA é o centrinho.
 
-[A CONFERIR: tudo nesta página vem do site antigo: CAs, cursos, descrições, Instagram e endereços, tirados da página da Poli para os ingressantes de 2026 e do Guia de Contatos da Poli, versão 2025.v8]
+Cada curso acima tem uma página, com o CA, as matérias do primeiro semestre e o prédio. Os CAs vão completá-las com dicas de quem já passou por elas. A Química é a única longe das outras: quase 1 km a sudeste do Biênio. O mapa com o prédio de cada curso e os minutos a pé desde o Biênio está em [Onde fica cada engenharia](/guide/buildings).
 
-## Civil: CEC
-
-Centro Acadêmico de Engenharia Civil. Reúne os estudantes da grande área da Engenharia Civil.
-
-- **Prédio**: Civil e Ambiental, na Av. Prof. Almeida Prado, travessa do Biênio, 83, uns 200 m ao norte do Biênio.
-- **Instagram**: [@cecpoliusp](https://www.instagram.com/cecpoliusp/)
-
-## Ambiental: CAEA
-
-Centro Acadêmico de Engenharia Ambiental. Fundado em 2016, organiza o "Tô na Poli, e agora?" e a Semana de Engenharia Ambiental.
-
-- **Prédio**: o mesmo da Civil.
-- **Instagram**: [@caeapoliusp](https://www.instagram.com/caeapoliusp/)
-
-## Elétrica e Computação: CEE
-
-Centro Acadêmico de Engenharia Elétrica e de Computação. Tem mais de 65 anos de história. O centrinho tem salas de estudo individuais e coletivas.
-
-- **Prédio**: Engenharia Elétrica, na Av. Prof. Luciano Gualberto, travessa do Politécnico, 158, uns 330 m a leste do Biênio.
-- **Instagram**: [@ceepoliusp](https://www.instagram.com/ceepoliusp/)
-
-## Mecânica e Mecatrônica: CAM
-
-Centro Acadêmico de Mecânica e Mecatrônica. O centrinho fica no prédio da Engenharia Mecânica, Mecatrônica e Naval, com sofá, videogame, televisão e sinuca.
-
-- **Prédio**: Engenharia Mecânica, na Av. Prof. Mello Moraes, 2231, uns 450 m do Biênio.
-- **Instagram**: [@campoliusp](https://www.instagram.com/campoliusp/)
-
-## Naval: CEN
-
-Centro Acadêmico de Engenharia Naval. Recebe os estudantes da Naval com eventos de integração.
-
-- **Prédio**: o mesmo da Mecânica.
-- **Instagram**: [@cenpoliusp](https://www.instagram.com/cenpoliusp/)
-
-## Produção: CAEP
-
-Centro Acadêmico de Engenharia de Produção. Organiza a SEGEP, a Semana Acadêmica de Engenharia de Produção, e o CAEPré-cálculo.
-
-- **Prédio**: Engenharia de Produção, colado ao Biênio, na Av. Prof. Almeida Prado, travessa do Politécnico, 128.
-- **Instagram**: [@caepusp](https://www.instagram.com/caepusp/)
-
-## Química: AEQ
-
-Associação da Engenharia Química. É o lugar dos estudantes da Química para conviver e descansar. O centrinho fica no prédio da Engenharia Química, ao lado do bandejão das Químicas.
-
-- **Prédio**: Av. Prof. Lineu Prestes, 580, Conjunto das Químicas, Bloco 18. É o único longe dos outros: quase 1 km a sudeste do Biênio.
-- **Instagram**: [@aeqpoliusp](https://www.instagram.com/aeqpoliusp/)
-
-## Materiais, Metalúrgica, Nuclear, Minas e Petróleo: CMR
-
-Centro Moraes Rêgo. Reúne os estudantes de Engenharia de Materiais, Metalúrgica, Nuclear, de Minas e de Petróleo.
-
-- **Prédios**: Minas e Petróleo na Av. Prof. Mello Moraes, 2373; Metalúrgica, Materiais e Nuclear no nº 2463. A Nuclear tem parte das aulas no IPEN.
-- **Instagram**: [@cmr.poli](https://www.instagram.com/cmr.poli/)
-
-## A página de cada curso
-
-Cada curso tem uma página, com as matérias do primeiro semestre e o prédio. Os CAs vão completá-las com dicas de quem já passou por elas. O mapa com o prédio de cada curso e os minutos a pé desde o Biênio está em [Onde fica cada engenharia](/guide/buildings).$md$),
+[A CONFERIR: endereços do site antigo, tirados da página da Poli para os ingressantes de 2026 e do Guia de Contatos da Poli, versão 2025.v8]$md$),
 
 ('tradicoes', null, 3, 'Tradições',
  'As tradições da Poli e do Grêmio, e a história por trás de cada uma.',

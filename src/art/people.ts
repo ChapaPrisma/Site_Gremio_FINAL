@@ -157,16 +157,14 @@ export function person(who: keyof typeof cast, x: number, y: number, options: Pe
 // Pessoa sentada de lado, com o assento em (x, y).
 export function seated(who: keyof typeof cast, x: number, y: number) {
   const look: Look = cast[who];
-  return place(
-    x,
-    y,
+  const body =
     shape('M-9-32q10-6 18 0l2 34h-20Z', look.shirt) +
-      head(look, 2, -50) +
-      tube('M-2 0L24 0 24 30', look.pants, 8) +
-      shape('M19 33h10l5 5H19Z', paint.white) +
-      tube('M2-26L10-12 24-14', look.shirt) +
-      disc(27, -14, 3.6, look.skin),
-  );
+    head(look, 2, -50) +
+    tube('M-2 0L24 0 24 30', look.pants, 8) +
+    shape('M19 33h10l5 5H19Z', paint.white) +
+    tube('M2-26L10-12 24-14', look.shirt) +
+    disc(27, -14, 3.6, look.skin);
+  return place(x, y, `<g class="person" style="--i:${Math.round(x / 60)}">${body}</g>`);
 }
 
 const foods = ['#8a4629', paint.green, paint.red];

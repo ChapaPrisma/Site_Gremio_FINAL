@@ -46,7 +46,11 @@ export function Commitments() {
                   styles.sign,
                   { borderColor: theme.text, backgroundColor: theme.backgroundElement },
                 ]}>
-                <ThemedText role="heading" aria-level={3} themeColor="heading" style={styles.words}>
+                <ThemedText
+                  role="heading"
+                  aria-level={3}
+                  themeColor="heading"
+                  style={[styles.words, webClass('picket-words')]}>
                   {item.sign}
                 </ThemedText>
               </View>
@@ -101,7 +105,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   person: {
-    width: 176,
+    width: '100%',
+    maxWidth: 176,
     aspectRatio: 160 / 150,
   },
   text: {

@@ -4,11 +4,11 @@ import { box, disc, ink, paint, person, place, repeat, shape, tube } from './peo
 // regra das outras (src/art/scenes.ts): o chão fica em y = 200 e a cena traz a cor da parede.
 // As classes ("spin", "drop", "sway"...) ganham movimento na web, em src/motion.css.
 
-const group = (name: string, content: string, order = 0) =>
+export const group = (name: string, content: string, order = 0) =>
   `<g class="${name}" style="--i:${order}">${content}</g>`;
-const flat = (d: string, fill: string, opacity = 1) =>
+export const flat = (d: string, fill: string, opacity = 1) =>
   `<path d="${d}" fill="${fill}"${opacity < 1 ? ` opacity="${opacity}"` : ''}/>`;
-const line = (d: string, color: string, width: number) =>
+export const line = (d: string, color: string, width: number) =>
   `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 export const cloud = (x: number, y: number, scale = 1, order = 0) =>
@@ -44,7 +44,7 @@ const bunting = (width: number, count: number) =>
     const color = [paint.yellow, paint.red, paint.white, paint.blue][i % 4];
     return group('sway', shape(`M${x - 11} ${y - 13}h22l-11 25Z`, color), i);
   });
-const confetti = (count: number, width: number) =>
+export const confetti = (count: number, width: number) =>
   repeat(count, (i) => {
     const x = (i * 67 + 23) % width;
     const y = (i * 41) % 130;

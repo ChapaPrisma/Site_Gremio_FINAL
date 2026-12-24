@@ -19,7 +19,7 @@ import { ThemedText } from './themed-text';
 export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
   const [course, setCourse] = useState(0);
   const [text, setText] = useState(String(startYear));
-  // O azulejo continua na tela enquanto a pessoa digita o ano.
+  // Enquanto o ano digitado não vale, o último azulejo fica apagado e não dá para baixar.
   const [year, setYear] = useState(startYear);
   const valid = parseYear(text) !== null;
   const tile = useMemo(() => classTile(course, year), [course, year]);
@@ -45,12 +45,12 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
             key={title}
             svg={tile}
             label={`Azulejo da turma de ${title}`}
-            style={[styles.tile, webClass('class-tile')]}
+            style={[styles.tile, !valid && styles.invalid, webClass('class-tile')]}
           />
         </View>
         <View style={styles.controls}>
           <ThemedText style={styles.name} themeColor="heading" aria-live="polite">
-            {title}
+            {valid ? title : courses[course]}
           </ThemedText>
           <View style={styles.year}>
             <View style={styles.field}>
@@ -81,6 +81,7 @@ export function ClassTileMaker({ wall = false }: { wall?: boolean }) {
           </ChipGroup>
           {canSaveImage && (
             <Button
+              disabled={!valid}
               onPress={() => saveTileImage(tile, title, 'Azulejo de turma do Grêmio Politécnico')}>
               Baixar o azulejo
             </Button>
@@ -149,6 +150,9 @@ const styles = StyleSheet.create({
   tile: {
     width: '100%',
     aspectRatio: 1,
+  },
+  invalid: {
+    opacity: 0.15,
   },
   controls: {
     flexGrow: 1,

@@ -1,5 +1,5 @@
-import type { Href } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useLocalSearchParams, type Href } from 'expo-router';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { groupTile } from '@/art/tiles';
@@ -60,6 +60,19 @@ export default function ExtensionGroupsScreen() {
   );
   const groups: Tiled[] = areas.flatMap((item) => item.groups);
   const shown = areas.filter((item) => area === null || item.area === area);
+
+  // Quem vem de um azulejo de outra tela chega com o grupo no endereço (?group=).
+  const { group: asked } = useLocalSearchParams<{ group?: string }>();
+  const ready = groups.length > 0;
+  useEffect(() => {
+    if (!ready || !asked) return;
+    const timer = setTimeout(() => {
+      setTarget(asked);
+      const view = items.current.get(asked);
+      if (view && scroll.current) scrollToView(scroll.current, view);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [ready, asked]);
 
   function goTo(slug: string) {
     setArea(null);

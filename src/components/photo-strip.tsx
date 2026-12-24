@@ -8,12 +8,10 @@ import { ThemedText } from './themed-text';
 
 // As fotos de uma página de texto. Página sem foto não ganha a seção.
 const strips: Partial<Record<string, PhotoName[]>> = {
-  tradicoes: ['interusp', 'bichusp', 'kit'],
   interusp: ['interusp'],
   bichusp: ['bichusp'],
   'semana-de-recepcao': ['kit'],
   'bixos-e-bixetes': ['kit'],
-  jornal: ['newspaper'],
   cursos: ['aerial'],
 };
 
