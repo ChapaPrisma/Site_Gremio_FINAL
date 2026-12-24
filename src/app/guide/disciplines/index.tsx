@@ -39,6 +39,8 @@ const page: PageInfo = {
 export const generateMetadata = () => pageMetadata(page);
 
 const maxResults = 20;
+const coursesTitle = '1º semestre de cada curso';
+const loadError = 'Não foi possível carregar as disciplinas.';
 
 export default function DisciplinesScreen() {
   const params = useLocalSearchParams<{ q?: string }>();
@@ -55,7 +57,10 @@ export default function DisciplinesScreen() {
   const index = useMemo(() => buildSearchIndex(catalog?.disciplines ?? []), [catalog]);
   const results = useMemo(() => searchDisciplines(index, query, maxResults), [index, query]);
 
-  const searching = catalog !== null && query.trim() !== '';
+  const hasQuery = query.trim() !== '';
+  const searching = catalog !== null && hasQuery;
+  // Sem busca, quem espera é a seção dos cursos, que já aparece no lugar em que vai ficar.
+  const waitingCourses = state.status === 'loading' && !hasQuery;
 
   // A busca fica no endereço (?q=), para dar para compartilhar e voltar a ela.
   const changeQuery = (text: string) => {
@@ -101,16 +106,24 @@ export default function DisciplinesScreen() {
             Créditos, ementa, avaliação e bibliografia de cada disciplina, como estão no JupiterWeb.
           </ThemedText>
         )}
-        <DataStatus
-          inline
-          state={state}
-          error="Não foi possível carregar as disciplinas."
-          offline="Sem conexão: buscando na lista salva neste aparelho. As fichas que você ainda não abriu precisam de internet."
-        />
+        {!waitingCourses && (
+          <DataStatus
+            inline
+            state={state}
+            error={loadError}
+            offline="Sem conexão: buscando na lista salva neste aparelho. As fichas que você ainda não abriu precisam de internet."
+          />
+        )}
       </Section>
 
+      {waitingCourses && (
+        <Section title={coursesTitle}>
+          <DataStatus state={state} error={loadError} />
+        </Section>
+      )}
+
       {catalog && !searching && (
-        <Section title="1º semestre de cada curso">
+        <Section title={coursesTitle}>
           <ThemedText style={styles.intro}>
             Como está a grade de cada curso no JupiterWeb. Alguns cursos começam por um ciclo básico
             comum.

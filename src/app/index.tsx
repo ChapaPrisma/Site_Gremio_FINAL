@@ -140,23 +140,26 @@ function Restaurants({ state, now }: { state: CachedData<RestaurantHours[]>; now
       />
       {restaurants.length > 0 && <MealTimeline restaurants={restaurants} now={now} />}
       {over && <NextMeal today={now.date} />}
-      <View style={[styles.below, webClass('home-below')]}>
-        <View style={styles.notes}>
-          <Buses />
-          <ThemedText type="small" themeColor="textSecondary">
-            Horários de dias letivos [A CONFERIR: horários do site antigo]. Em feriados e férias,
-            vale o que a USP publica. A semana inteira está no{' '}
-            <TextLink href="/menu">Cardápio</TextLink>.
-          </ThemedText>
+      {/* Só depois dos bandejões: antes, este bloco subiria na tela quando eles chegassem. */}
+      {state.status !== 'loading' && (
+        <View style={[styles.below, webClass('home-below')]}>
+          <View style={styles.notes}>
+            <Buses />
+            <ThemedText type="small" themeColor="textSecondary">
+              Horários de dias letivos [A CONFERIR: horários do site antigo]. Em feriados e férias,
+              vale o que a USP publica. A semana inteira está no{' '}
+              <TextLink href="/menu">Cardápio</TextLink>.
+            </ThemedText>
+          </View>
+          {/* A fila anda em cima da faixa amarela de baixo. Num dia sem bandejão, só a cozinheira. */}
+          {state.status === 'ready' && (
+            <Art
+              svg={serving ? line : cook}
+              style={[serving ? styles.queue : styles.cook, webClass('figure')]}
+            />
+          )}
         </View>
-        {/* A fila anda em cima da faixa amarela de baixo. Num dia sem bandejão, só a cozinheira. */}
-        {state.status === 'ready' && (
-          <Art
-            svg={serving ? line : cook}
-            style={[serving ? styles.queue : styles.cook, webClass('figure')]}
-          />
-        )}
-      </View>
+      )}
     </Section>
   );
 }
