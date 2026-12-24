@@ -1,16 +1,20 @@
-import { Link, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 
+import { DataStatus } from '@/components/data-status';
 import { Markdown } from '@/components/markdown';
 import { PageHead, pageMetadata } from '@/components/page-head';
 import { guideItems, PageList } from '@/components/page-list';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
 import { ServicesMap } from '@/components/services-map';
+import type { SceneName } from '@/art/scenes';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, findPage, readCachedPages, type ContentPage } from '@/lib/pages';
 
-// Tela provisória de uma página do guia: texto, páginas de baixo e link para a de cima.
+// Uma página do guia: texto, páginas de baixo e link para a de cima.
 // Os textos vêm de public.pages; a lógica está em src/lib/pages.ts e src/lib/markdown.ts.
 
 // No build do site, uma busca só serve a lista de páginas e os metadados de todas.
@@ -38,59 +42,82 @@ export default function GuidePageScreen() {
   const page = findPage(pages, slug);
   const parent = page?.parentSlug ? findPage(pages, page.parentSlug) : undefined;
 
-  return (
-    <Screen>
-      <PageHead title={page?.title ?? 'Guia'} />
+  const back = parent
+    ? {
+        href: { pathname: '/guide/[slug]' as const, params: { slug: parent.slug } },
+        label: parent.title,
+      }
+    : { href: '/guide' as const, label: 'Guia' };
 
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar esta página. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && !page && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            Página não encontrada
-          </ThemedText>
-          <ThemedText>
-            Esta página não existe ou foi removida.{' '}
-            <Link href="/guide">
-              <ThemedText type="linkPrimary">Ver o guia</ThemedText>
-            </Link>
-          </ThemedText>
-        </>
-      )}
-
-      {page && (
-        <>
-          {parent ? (
-            <Link href={{ pathname: '/guide/[slug]', params: { slug: parent.slug } }}>
-              <ThemedText type="linkPrimary">← {parent.title}</ThemedText>
-            </Link>
-          ) : (
-            <Link href="/guide">
-              <ThemedText type="linkPrimary">← Guia</ThemedText>
-            </Link>
-          )}
-          <ThemedText type="title" role="heading" aria-level={1}>
-            {page.title}
-          </ThemedText>
-          {state.status === 'ready' && state.offline && (
-            <ThemedText themeColor="textSecondary">
-              Sem conexão: mostrando a versão salva neste aparelho.
+  if (!page) {
+    return (
+      <Screen
+        title={state.status === 'ready' ? 'Página não encontrada' : undefined}
+        back={{ href: '/guide', label: 'Guia' }}>
+        <PageHead title="Guia" />
+        <Section reading>
+          <DataStatus
+            state={state}
+            error="Não foi possível carregar esta página. Tente de novo mais tarde."
+          />
+          {state.status === 'ready' && (
+            <ThemedText>
+              Esta página não existe ou foi removida. <TextLink href="/guide">Ver o guia</TextLink>
             </ThemedText>
           )}
-          {/* A página de serviços ganha o mapa de onde eles ficam; o texto continua no banco. */}
-          {page.slug === 'servicos' && <ServicesMap />}
-          <Markdown source={page.body} />
-          <PageList items={guideItems(childrenOf(pages, page.slug))} />
-          <ThemedText type="small" themeColor="textSecondary">
-            Atualizado em {formatDate(page.updatedAt)}.
-          </ThemedText>
-        </>
+        </Section>
+      </Screen>
+    );
+  }
+
+  const below = childrenOf(pages, page.slug);
+  const drawing = pageScenes[page.slug];
+  const text = (
+    <>
+      <DataStatus
+        state={state}
+        error=""
+        offline="Sem conexão: mostrando a versão salva neste aparelho."
+      />
+      <Markdown source={page.body} />
+      <ThemedText type="small" themeColor="textSecondary">
+        Atualizado em {formatDate(page.updatedAt)}.
+      </ThemedText>
+    </>
+  );
+
+  return (
+    <Screen title={page.title} back={back}>
+      <PageHead title={page.title} />
+      {/* A página de serviços ganha o mapa de onde eles ficam; o texto continua no banco. */}
+      {page.slug === 'servicos' && (
+        <Section tone="ice">
+          <ServicesMap />
+        </Section>
+      )}
+      {drawing ? (
+        <Section split reading aside={<Scene name={drawing} />}>
+          {text}
+        </Section>
+      ) : (
+        <Section reading>{text}</Section>
+      )}
+      {below.length > 0 && (
+        <Section tone="ice">
+          <PageList items={guideItems(below)} />
+        </Section>
       )}
     </Screen>
   );
 }
+
+// As páginas que têm desenho. As outras são só texto: um desenho em cada uma viraria enfeite.
+const pageScenes: Partial<Record<string, SceneName>> = {
+  ingressante: 'hallway',
+  cursos: 'classroom',
+  extensao: 'workshop',
+  contato: 'counter',
+};
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat('pt-BR', {

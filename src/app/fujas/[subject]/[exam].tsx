@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Chip } from '@/components/chip';
 import { PageHead, pageMetadata } from '@/components/page-head';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
 import { ThemedText } from '@/components/themed-text';
 import { SHOW_FUJAS } from '@/constants/flags';
 import { Spacing } from '@/constants/theme';
@@ -39,7 +40,7 @@ import {
   type FujaSubject,
 } from '@/lib/fujas';
 
-// Tela provisória de uma prova (P2 ou P3) de uma matéria do Fuja: o Raio-X (o que mais cai e
+// o Raio-X (o que mais cai e
 // quanto vale), o simulado com cronômetro e o banco de questões com filtro. Os dados vêm de
 // src/lib/fuja-questions.ts; o simulado fica só neste aparelho.
 
@@ -91,44 +92,42 @@ export default function FujaExamScreen() {
   const title = subject && exam ? examPage(subject, exam).title : 'Raio-X';
 
   return (
-    <Screen>
+    <Screen
+      title={data && exam ? title : state.status === 'ready' ? 'Prova não encontrada' : undefined}
+      back={{
+        href: subject ? { pathname: '/fujas/[subject]', params: { subject: slug } } : '/fujas',
+        label: subject?.name ?? 'Fujas',
+      }}>
       <PageHead title={title} />
-      <Link href={subject ? { pathname: '/fujas/[subject]', params: { subject: slug } } : '/fujas'}>
-        <ThemedText type="linkPrimary">← {subject?.name ?? 'Fujas'}</ThemedText>
-      </Link>
+      <Section>
+        {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
+        {state.status === 'error' && (
+          <ThemedText>Não foi possível carregar esta prova. Tente de novo mais tarde.</ThemedText>
+        )}
+        {state.status === 'ready' && !data && (
+          <>
+            <ThemedText>Esta matéria ainda não tem as questões desta prova analisadas.</ThemedText>
+          </>
+        )}
 
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar esta prova. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && !data && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            Prova não encontrada
-          </ThemedText>
-          <ThemedText>Esta matéria ainda não tem as questões desta prova analisadas.</ThemedText>
-        </>
-      )}
-
-      {data && exam && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            {title}
-          </ThemedText>
-          {state.status === 'ready' && state.offline && (
-            <ThemedText themeColor="textSecondary">
-              Sem conexão: mostrando a cópia salva neste aparelho. Os PDFs precisam de internet.
+        {data && exam && (
+          <>
+            {state.status === 'ready' && state.offline && (
+              <ThemedText themeColor="textSecondary">
+                Sem conexão: mostrando a cópia salva neste aparelho. Os PDFs precisam de internet.
+              </ThemedText>
+            )}
+            <XRaySection data={data} />
+            <MockSection data={data} slug={slug} exam={exam} />
+            <BankSection data={data} />
+            <ThemedText type="small" themeColor="textSecondary">
+              Feito por alunos, não é gabarito oficial. Achou um erro numa questão? Avise em [A
+              PREENCHER: canal para avisar erro no Fuja], com a matéria, o ano e o número da
+              questão.
             </ThemedText>
-          )}
-          <XRaySection data={data} />
-          <MockSection data={data} slug={slug} exam={exam} />
-          <BankSection data={data} />
-          <ThemedText type="small" themeColor="textSecondary">
-            Feito por alunos, não é gabarito oficial. Achou um erro numa questão? Avise em [A
-            PREENCHER: canal para avisar erro no Fuja], com a matéria, o ano e o número da questão.
-          </ThemedText>
-        </>
-      )}
+          </>
+        )}
+      </Section>
     </Screen>
   );
 }
@@ -472,7 +471,7 @@ function QuestionItem({ data, question }: { data: ExamQuestions; question: Quest
 function PdfLink({ url, label, text }: { url: string; label: string; text?: string }) {
   return (
     <Link href={url as Href} target="_blank" aria-label={`${label}, PDF`}>
-      <ThemedText type="linkPrimary" style={styles.pdf}>
+      <ThemedText type="bold" themeColor="link" style={styles.pdf}>
         {text ?? label}
       </ThemedText>
     </Link>
@@ -505,9 +504,7 @@ const styles = StyleSheet.create({
   clock: {
     fontVariant: ['tabular-nums'],
   },
-  bold: {
-    fontWeight: 700,
-  },
+  bold: {},
   pdf: {
     fontSize: 16,
     lineHeight: 24,

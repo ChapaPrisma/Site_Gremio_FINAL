@@ -1,16 +1,20 @@
-import { Link, router, useLocalSearchParams, type Href } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/chip';
+import { Chip, ChipGroup } from '@/components/chip';
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Builder } from '@/components/rooms/builder';
 import { ClassSearch } from '@/components/rooms/class-search';
 import { FreeRooms } from '@/components/rooms/free-rooms';
 import { MyTimetable } from '@/components/rooms/my-timetable';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { todayInSaoPaulo } from '@/lib/calendar';
 import { fetchRoomsData, readCachedRoomsData, readMyTimetable, saveMyTimetable } from '@/lib/rooms';
@@ -23,9 +27,8 @@ import {
   type Room,
 } from '@/lib/timetable';
 
-// Tela provisória: mostra tudo o que o backend entrega, sem identidade visual. Os dados estão em
-// src/lib/rooms.ts e a lógica em src/lib/timetable.ts e src/lib/schedule-builder.ts; quando o
-// design chegar, só esta tela e os componentes de src/components/rooms/ mudam.
+// Quatro ferramentas em abas (src/components/rooms/). Os dados estão em src/lib/rooms.ts e a lógica
+// em src/lib/timetable.ts e src/lib/schedule-builder.ts.
 
 const page: PageInfo = {
   title: 'Salas e grade',
@@ -128,134 +131,122 @@ export default function RoomsScreen() {
   const currentPeriod = periods.find((item) => item.key === activePeriod);
 
   return (
-    <Screen>
+    <Screen title="Salas e grade" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <Link href="/guide">
-        <ThemedText type="linkPrimary">← Guia</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Salas e grade
-      </ThemedText>
-      <ThemedText>
-        Salas livres agora, a sala de cada turma e um montador de grade, com dados do USPolis e do
-        JupiterWeb.
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar as salas. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando os dados salvos neste aparelho.
+      <Section tone="yellow">
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar as salas. Tente de novo mais tarde."
+          offline="Sem conexão: mostrando os dados salvos neste aparelho."
+        />
+        <ThemedText type="lead" style={styles.intro}>
+          Salas livres agora, a sala de cada turma e um montador de grade, com dados do USPolis e do
+          JupiterWeb.
         </ThemedText>
-      )}
+        {data && (
+          <View style={styles.controls}>
+            <ChipGroup role="tablist" label="Seções">
+              {tabs.map((item) => (
+                <Chip
+                  key={item.key}
+                  role="tab"
+                  selected={tab === item.key}
+                  onPress={() => setTab(item.key)}>
+                  {item.key === 'timetable' && !shared && mine.length > 0
+                    ? `${item.label} (${mine.length})`
+                    : item.label}
+                </Chip>
+              ))}
+            </ChipGroup>
+            {tab !== 'free' && periods.length > 1 && (
+              <ChipGroup role="radiogroup" label="Semestre">
+                {periods.map((item) => (
+                  <Chip
+                    key={item.key}
+                    role="radio"
+                    selected={item.key === activePeriod}
+                    onPress={() => setPeriod(item.key)}>
+                    {`${item.term}º semestre de ${item.year}`}
+                  </Chip>
+                ))}
+              </ChipGroup>
+            )}
+          </View>
+        )}
+      </Section>
 
       {data && (
         <>
-          <View style={styles.chips} role="tablist" aria-label="Seções">
-            {tabs.map((item) => (
-              <Chip
-                key={item.key}
-                role="tab"
-                selected={tab === item.key}
-                onPress={() => setTab(item.key)}>
-                {item.key === 'timetable' && !shared && mine.length > 0
-                  ? `${item.label} (${mine.length})`
-                  : item.label}
-              </Chip>
-            ))}
-          </View>
-
-          {tab !== 'free' && periods.length > 1 && (
-            <View style={styles.chips} role="radiogroup" aria-label="Semestre">
-              {periods.map((item) => (
-                <Chip
-                  key={item.key}
-                  role="radio"
-                  selected={item.key === activePeriod}
-                  onPress={() => setPeriod(item.key)}>
-                  {item.term}º semestre de {item.year}
-                </Chip>
-              ))}
-            </View>
-          )}
-
-          <View
-            role="tabpanel"
-            aria-label={tabs.find((item) => item.key === tab)?.label}
-            style={styles.panel}>
-            {tab === 'free' && (
-              <FreeRooms
-                data={data}
-                today={today}
-                minute={minuteInSaoPaulo(now)}
-                weekday={weekday}
-                now={now.getTime()}
-              />
-            )}
-            {tab !== 'free' && subjects.size === 0 && (
-              <ThemedText>
-                As turmas ainda não chegaram do JupiterWeb. A busca roda de madrugada.
-              </ThemedText>
-            )}
-            {tab === 'search' && subjects.size > 0 && (
-              <ClassSearch
-                subjects={subjects}
-                rooms={rooms}
-                timetable={shared ? [] : mine}
-                onToggle={toggle}
-              />
-            )}
-            {tab === 'builder' && subjects.size > 0 && (
-              <Builder
-                subjects={subjects}
-                rooms={rooms}
-                onUse={(codes, keys) => {
-                  if (shared) leaveShared();
-                  updateMine([
-                    ...mine.filter((key) => !codes.includes(key.split('|')[0])),
-                    ...keys,
-                  ]);
-                }}
-              />
-            )}
-            {tab === 'timetable' && (
-              <MyTimetable
-                keys={timetableKeys}
-                shared={shared !== null}
-                subjects={subjects}
-                rooms={rooms}
-                today={today}
-                onRemove={(key) => updateMine(mine.filter((item) => item !== key))}
-                onClear={() => updateMine([])}
-                onAdoptShared={() => {
-                  updateMine(shared ?? []);
-                  leaveShared();
-                }}
-                onLeaveShared={leaveShared}
-              />
-            )}
-          </View>
-
-          <View style={styles.sources}>
-            <ThemedText type="smallBold" role="heading" aria-level={2}>
-              De onde vêm os dados
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Salas, ocupação e a sala de cada aula:{' '}
-              <Link href={'https://www.uspolis.com.br/public/allocations' as Href}>
-                <ThemedText type="small" style={styles.link}>
-                  USPolis
+          <Section>
+            <View
+              role="tabpanel"
+              aria-label={tabs.find((item) => item.key === tab)?.label}
+              style={styles.panel}>
+              {tab === 'free' && (
+                <FreeRooms
+                  data={data}
+                  today={today}
+                  minute={minuteInSaoPaulo(now)}
+                  weekday={weekday}
+                  now={now.getTime()}
+                />
+              )}
+              {tab !== 'free' && subjects.size === 0 && (
+                <ThemedText>
+                  As turmas ainda não chegaram do JupiterWeb. A busca roda de madrugada.
                 </ThemedText>
-              </Link>
-              , o sistema de alocação de salas da Poli, consultado no máximo uma vez por hora
+              )}
+              {tab === 'search' && subjects.size > 0 && (
+                <ClassSearch
+                  subjects={subjects}
+                  rooms={rooms}
+                  timetable={shared ? [] : mine}
+                  onToggle={toggle}
+                />
+              )}
+              {tab === 'builder' && subjects.size > 0 && (
+                <Builder
+                  subjects={subjects}
+                  rooms={rooms}
+                  onUse={(codes, keys) => {
+                    if (shared) leaveShared();
+                    updateMine([
+                      ...mine.filter((key) => !codes.includes(key.split('|')[0])),
+                      ...keys,
+                    ]);
+                  }}
+                />
+              )}
+              {tab === 'timetable' && (
+                <MyTimetable
+                  keys={timetableKeys}
+                  shared={shared !== null}
+                  subjects={subjects}
+                  rooms={rooms}
+                  today={today}
+                  onRemove={(key) => updateMine(mine.filter((item) => item !== key))}
+                  onClear={() => updateMine([])}
+                  onAdoptShared={() => {
+                    updateMine(shared ?? []);
+                    leaveShared();
+                  }}
+                  onLeaveShared={leaveShared}
+                />
+              )}
+            </View>
+          </Section>
+
+          <Section tone="ice" title="De onde vêm os dados" split aside={<Scene name="classroom" />}>
+            <ThemedText>
+              Salas, ocupação e a sala de cada aula:{' '}
+              <TextLink href="https://www.uspolis.com.br/public/allocations">USPolis</TextLink>, o
+              sistema de alocação de salas da Poli, consultado no máximo uma vez por hora
               {data.uspolisCheckedAt
                 ? ` (última consulta em ${formatDate(data.uspolisCheckedAt)})`
                 : ''}
               .
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText>
               Turmas, horários e vagas: páginas públicas de turmas do JupiterWeb
               {currentPeriod ? `, ${currentPeriod.term}º semestre de ${currentPeriod.year}` : ''}
               {data.jupiterCheckedAt
@@ -263,14 +254,9 @@ export default function RoomsScreen() {
                 : ''}
               . As páginas são lidas de madrugada, aos poucos: as disciplinas com turma, em geral a
               cada 3 dias. A ideia do montador e o caminho até as turmas vêm do{' '}
-              <Link href={'https://github.com/matrusp/matrusp' as Href}>
-                <ThemedText type="small" style={styles.link}>
-                  MatrUSP
-                </ThemedText>
-              </Link>
-              .
+              <TextLink href="https://github.com/matrusp/matrusp">MatrUSP</TextLink>.
             </ThemedText>
-          </View>
+          </Section>
         </>
       )}
     </Screen>
@@ -278,19 +264,13 @@ export default function RoomsScreen() {
 }
 
 const styles = StyleSheet.create({
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
+  intro: {
+    maxWidth: MaxTextWidth,
   },
-  panel: {
+  controls: {
     gap: Spacing.three,
   },
-  sources: {
-    gap: Spacing.two,
-    marginTop: Spacing.four,
-  },
-  link: {
-    textDecorationLine: 'underline',
+  panel: {
+    gap: Spacing.four,
   },
 });

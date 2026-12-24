@@ -1,7 +1,8 @@
-import { Link } from 'expo-router';
-
+import { ButtonFootball } from '@/components/button-football';
 import { PageHead } from '@/components/page-head';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 
 // Aparece para qualquer endereço que não existe. Na web, o build copia esta página
@@ -10,20 +11,19 @@ import { ThemedText } from '@/components/themed-text';
 // quando a página carrega; buscadores não indexam 404, então não faz falta descrição.
 export default function NotFoundScreen() {
   return (
-    <Screen>
+    <Screen title="Página não encontrada">
       <PageHead title="Página não encontrada" />
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Página não encontrada
-      </ThemedText>
-      <ThemedText>
-        Este endereço não existe ou mudou de lugar. O site ainda está em construção, então algumas
-        páginas vão aparecer aos poucos.
-      </ThemedText>
-      <ThemedText>
-        <Link href="/">
-          <ThemedText type="linkPrimary">Voltar para o início</ThemedText>
-        </Link>
-      </ThemedText>
+      <Section>
+        <ThemedText type="lead">
+          Este endereço não existe ou mudou de lugar.{' '}
+          <TextLink href="/">Voltar para o início</TextLink>
+        </ThemedText>
+        <ThemedText>
+          Ou escolha pelo campo: cada botão abre uma página. Toque num deles, ou puxe para trás e
+          solte para chutar.
+        </ThemedText>
+        <ButtonFootball />
+      </Section>
     </Screen>
   );
 }

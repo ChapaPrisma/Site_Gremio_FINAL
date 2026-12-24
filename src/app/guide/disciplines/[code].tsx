@@ -1,11 +1,13 @@
-import { Link, useLocalSearchParams, type Href } from 'expo-router';
+import { useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata } from '@/components/page-head';
+import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import {
   cleanCode,
@@ -24,7 +26,7 @@ import {
   type GradeDiscipline,
 } from '@/lib/disciplines';
 
-// Tela provisória da ficha de uma disciplina: créditos, onde é dada, a ficha do JupiterWeb e os
+// A ficha de uma disciplina: créditos, onde é dada, a ficha do JupiterWeb e os
 // cursos que a têm no 1º semestre. Os dados vêm de public.disciplines (src/lib/disciplines.ts).
 
 // No build do site, uma busca só serve a lista de páginas e os metadados de todas.
@@ -87,111 +89,89 @@ function DisciplineContent({ code }: { code: string }) {
   const place = placeOf(code);
   const credits = discipline ? creditsText(discipline.creditsClass, discipline.creditsWork) : '';
 
-  return (
-    <Screen>
-      <PageHead title={discipline?.name ?? 'Disciplinas'} />
-      <Link href="/guide/disciplines">
-        <ThemedText type="linkPrimary">← Disciplinas</ThemedText>
-      </Link>
+  const back = { href: '/guide/disciplines' as const, label: 'Disciplinas' };
 
-      {state.status === 'loading' && !discipline && (
-        <ActivityIndicator accessibilityLabel="Carregando" />
-      )}
-      {state.status === 'error' && !discipline && (
-        <ThemedText>
-          Não foi possível carregar esta disciplina. Tente de novo mais tarde.
-        </ThemedText>
-      )}
-      {state.status === 'ready' && !discipline && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            Disciplina não encontrada
-          </ThemedText>
-          <ThemedText>
-            {code} não está no catálogo da Poli que copiamos do JupiterWeb.{' '}
-            <Link href={jupiterUrl(code) as Href} target="_blank">
-              <ThemedText type="linkPrimary">Procurar no JupiterWeb</ThemedText>
-            </Link>
-          </ThemedText>
-        </>
-      )}
-
-      {discipline && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            {discipline.name}
-          </ThemedText>
-          <ThemedText themeColor="textSecondary">
-            {[code, credits].filter(Boolean).join(' · ')}
-          </ThemedText>
-          {state.status === 'ready' && state.offline && (
-            <ThemedText themeColor="textSecondary">
-              Sem conexão: mostrando a ficha salva neste aparelho.
-            </ThemedText>
-          )}
-          {state.status === 'error' && (
-            <ThemedText themeColor="textSecondary">
-              Sem conexão: a ficha desta disciplina precisa de internet na primeira vez.
-            </ThemedText>
-          )}
-
-          {place && (
-            <View style={styles.section}>
-              <ThemedText type="subtitle" role="heading" aria-level={2}>
-                Onde é dada
-              </ThemedText>
-              <ThemedText>{place}.</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                Pelo departamento da sigla; algumas turmas têm aula em outro lugar, e a sala de cada
-                uma está no JupiterWeb. [A CONFERIR: prédio de cada departamento, vindo do site
-                antigo]
-              </ThemedText>
-            </View>
-          )}
-
-          {courses.length > 0 && (
-            <View style={styles.section}>
-              <ThemedText type="subtitle" role="heading" aria-level={2}>
-                No 1º semestre de
-              </ThemedText>
-              <ThemedText>{courses.join(', ')}.</ThemedText>
-            </View>
-          )}
-
-          {filled.map((section) => (
-            <View key={section.title} style={styles.section}>
-              <ThemedText type="subtitle" role="heading" aria-level={2}>
-                {section.title}
-              </ThemedText>
-              {ficha &&
-                section
-                  .text(ficha)
-                  .filter((text): text is string => Boolean(text))
-                  .flatMap((text) => text.split(/\n{2,}/))
-                  .map((paragraph, index) => <ThemedText key={index}>{paragraph}</ThemedText>)}
-            </View>
-          ))}
-
-          {ficha && filled.length === 0 && (
+  if (!discipline) {
+    const notFound = state.status === 'ready';
+    return (
+      <Screen title={notFound ? 'Disciplina não encontrada' : undefined} back={back}>
+        <PageHead title="Disciplinas" />
+        <Section reading>
+          <DataStatus
+            state={state}
+            error="Não foi possível carregar esta disciplina. Tente de novo mais tarde."
+          />
+          {notFound && (
             <ThemedText>
-              {ficha.checkedAt
-                ? 'O JupiterWeb não tem a ficha desta disciplina.'
-                : 'A ficha desta disciplina ainda não foi copiada do JupiterWeb. As fichas chegam aos poucos, algumas a cada 15 minutos.'}
+              {code} não está no catálogo da Poli que copiamos do JupiterWeb.{' '}
+              <TextLink href={jupiterUrl(code) as Href}>Procurar no JupiterWeb</TextLink>
             </ThemedText>
           )}
+        </Section>
+      </Screen>
+    );
+  }
 
+  return (
+    <Screen title={discipline.name} back={back}>
+      <PageHead title={discipline.name} />
+      <Section tone="yellow">
+        <ThemedText type="heading">{[code, credits].filter(Boolean).join(' · ')}</ThemedText>
+        {state.status !== 'loading' && (
+          <DataStatus
+            state={state}
+            error="Sem conexão: a ficha desta disciplina precisa de internet na primeira vez."
+            offline="Sem conexão: mostrando a ficha salva neste aparelho."
+          />
+        )}
+        <ThemedText>
+          <TextLink href={jupiterUrl(code) as Href}>Ficha no JupiterWeb</TextLink>, com os
+          requisitos e as turmas.
+        </ThemedText>
+      </Section>
+
+      <Section>
+        {place && (
+          <RuledRow title="Onde é dada">
+            <ThemedText>{place}.</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Pelo departamento da sigla; algumas turmas têm aula em outro lugar, e a sala de cada
+              uma está no JupiterWeb. [A CONFERIR: prédio de cada departamento, vindo do site
+              antigo]
+            </ThemedText>
+          </RuledRow>
+        )}
+
+        {courses.length > 0 && (
+          <RuledRow title="No 1º semestre de">
+            <ThemedText>{courses.join(', ')}.</ThemedText>
+          </RuledRow>
+        )}
+
+        {filled.map((section) => (
+          <RuledRow key={section.title} title={section.title}>
+            {ficha &&
+              section
+                .text(ficha)
+                .filter((text): text is string => Boolean(text))
+                .flatMap((text) => text.split(/\n{2,}/))
+                .map((paragraph, index) => <ThemedText key={index}>{paragraph}</ThemedText>)}
+          </RuledRow>
+        ))}
+
+        {ficha && filled.length === 0 && (
           <ThemedText>
-            <Link href={jupiterUrl(code) as Href} target="_blank">
-              <ThemedText type="linkPrimary">Ficha no JupiterWeb</ThemedText>
-            </Link>
-            , com os requisitos e as turmas.
+            {ficha.checkedAt
+              ? 'O JupiterWeb não tem a ficha desta disciplina.'
+              : 'A ficha desta disciplina ainda não foi copiada do JupiterWeb. As fichas chegam aos poucos, algumas a cada 15 minutos.'}
           </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {ficha?.checkedAt && `Copiada do JupiterWeb em ${formatDate(ficha.checkedAt)}. `}
-            Reclamar de uma disciplina vai ser possível depois do login.
-          </ThemedText>
-        </>
-      )}
+        )}
+
+        <ThemedText type="small" themeColor="textSecondary">
+          {ficha?.checkedAt && `Copiada do JupiterWeb em ${formatDate(ficha.checkedAt)}. `}
+          Reclamar de uma disciplina vai ser possível depois do login.
+        </ThemedText>
+      </Section>
     </Screen>
   );
 }
@@ -202,9 +182,3 @@ function formatDate(iso: string) {
     timeZone: 'America/Sao_Paulo',
   }).format(new Date(iso));
 }
-
-const styles = StyleSheet.create({
-  section: {
-    gap: Spacing.two,
-  },
-});

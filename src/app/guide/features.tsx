@@ -1,11 +1,13 @@
-import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { RuledRow } from '@/components/ruled-row';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { fetchFeatureGroups, type FeatureGroup } from '@/lib/features';
 
 const page: PageInfo = {
@@ -33,58 +35,49 @@ export default function FeaturesScreen() {
   }, []);
 
   return (
-    <Screen>
+    <Screen title="Funcionalidades" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <Link href="/guide">
-        <ThemedText type="linkPrimary">← Guia</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Funcionalidades
-      </ThemedText>
-      <ThemedText themeColor="textSecondary">
-        O que o site deve ter, agrupado pelo que cada item exige. A lista é uma referência, não um
-        compromisso.
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar a lista. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' &&
-        state.groups.map((group) => (
-          <View key={group.category} style={styles.group}>
-            <ThemedText type="subtitle" role="heading" aria-level={2}>
-              {group.category}
-            </ThemedText>
-            {group.features.map((feature) => (
-              <View key={feature.id} role="listitem" style={styles.item}>
-                <ThemedText type="smallBold">
-                  {feature.title}
-                  {feature.underReview && (
-                    <ThemedText type="small" themeColor="textSecondary">
-                      {' '}
-                      (em avaliação)
+      <Section>
+        <ThemedText type="lead" style={styles.intro}>
+          O que o site deve ter, agrupado pelo que cada item exige. A lista é uma referência, não um
+          compromisso.
+        </ThemedText>
+        {state.status === 'ready' ? (
+          state.groups.map((group) => (
+            <RuledRow key={group.category} title={group.category}>
+              <View role="list" style={styles.list}>
+                {group.features.map((feature) => (
+                  <View key={feature.id} role="listitem">
+                    <ThemedText type="bold">
+                      {feature.title}
+                      {feature.underReview && (
+                        <ThemedText themeColor="textSecondary"> (em avaliação)</ThemedText>
+                      )}
                     </ThemedText>
-                  )}
-                </ThemedText>
-                {feature.note && (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {feature.note}
-                  </ThemedText>
-                )}
+                    {feature.note && (
+                      <ThemedText themeColor="textSecondary">{feature.note}</ThemedText>
+                    )}
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-        ))}
+            </RuledRow>
+          ))
+        ) : (
+          <DataStatus
+            state={state.status === 'error' ? { status: 'error' } : { status: 'loading' }}
+            error="Não foi possível carregar a lista. Tente de novo mais tarde."
+          />
+        )}
+      </Section>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  group: {
-    gap: Spacing.two,
+  intro: {
+    maxWidth: MaxTextWidth,
   },
-  item: {
-    gap: Spacing.half,
+  list: {
+    gap: Spacing.two,
   },
 });

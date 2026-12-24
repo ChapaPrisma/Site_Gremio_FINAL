@@ -1,12 +1,17 @@
-import { Link } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
+import { talk } from '@/art/people';
+import { Art } from '@/components/art';
+import { Button } from '@/components/button';
+import { Chip, ChipGroup } from '@/components/chip';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextField } from '@/components/text-field';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   demandKinds,
@@ -19,7 +24,7 @@ import {
   type DemandTopic,
 } from '@/lib/demands';
 
-// Tela provisória: o formulário monta um e-mail para o Grêmio e abre o app de e-mail de quem
+// O formulário monta um e-mail para o Grêmio e abre o app de e-mail de quem
 // escreve (mailto:, que funciona igual no site e no app). O site não envia nem guarda nada.
 // A lógica está em src/lib/demands.ts.
 
@@ -37,25 +42,18 @@ const fieldErrors = {
 };
 
 export default function DemandsScreen() {
-  const theme = useTheme();
   const [kind, setKind] = useState<DemandKind>('Demanda');
   const [topic, setTopic] = useState<DemandTopic>(demandTopics[0]);
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
+  const [missing, setMissing] = useState<'title' | 'text' | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const inputStyle = [
-    styles.input,
-    { color: theme.text, backgroundColor: theme.backgroundElement },
-  ];
 
   function send() {
     const demand = { kind, topic, title, text };
-    const missing = missingFields(demand);
-    if (missing.length) {
-      setError(fieldErrors[missing[0]]);
-      return;
-    }
+    const [first] = missingFields(demand);
+    setMissing(first ?? null);
+    if (first) return;
     if (!demandsEmail) return;
     setError(null);
     Linking.openURL(demandMailto(demandsEmail, demand)).catch(() =>
@@ -64,195 +62,203 @@ export default function DemandsScreen() {
   }
 
   return (
-    <Screen>
+    <Screen
+      title="Demandas"
+      back={{
+        href: { pathname: '/guide/[slug]', params: { slug: 'gremio' } },
+        label: 'O Grêmio',
+      }}>
       <PageHead title={page.title} />
-      <Link href={{ pathname: '/guide/[slug]', params: { slug: 'gremio' } }}>
-        <ThemedText type="linkPrimary">← O Grêmio</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Demandas
-      </ThemedText>
-      <ThemedText>
-        Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail e
-        abre o seu app de e-mail com a mensagem pronta; é você quem envia.
-      </ThemedText>
+      <Section>
+        <View style={styles.columns}>
+          <View style={styles.form}>
+            <ThemedText type="lead">
+              Mande ao Grêmio uma proposta, uma demanda ou uma denúncia. O formulário monta o e-mail
+              e abre o seu app de e-mail com a mensagem pronta; é você quem envia.
+            </ThemedText>
 
-      <Field label="O que você quer enviar?">
-        <View style={styles.chips} role="radiogroup" aria-label="O que você quer enviar?">
-          {demandKinds.map((item) => (
-            <Chip key={item} selected={item === kind} onPress={() => setKind(item)}>
-              {item}
-            </Chip>
-          ))}
+            <Choice label="O que você quer enviar?">
+              {demandKinds.map((item) => (
+                <Chip
+                  key={item}
+                  role="radio"
+                  selected={item === kind}
+                  onPress={() => setKind(item)}>
+                  {item}
+                </Chip>
+              ))}
+            </Choice>
+            <Choice label="Sobre o quê?">
+              {demandTopics.map((item) => (
+                <Chip
+                  key={item}
+                  role="radio"
+                  selected={item === topic}
+                  onPress={() => setTopic(item)}>
+                  {item}
+                </Chip>
+              ))}
+            </Choice>
+
+            <TextField
+              label="Título"
+              value={title}
+              onChangeText={setTitle}
+              maxLength={120}
+              error={missing === 'title' ? fieldErrors.title : null}
+            />
+            <View style={styles.message}>
+              <TextField
+                label="Conte com detalhes"
+                hint="O que está acontecendo, onde e desde quando. Se tiver uma ideia de solução, conte também."
+                value={text}
+                onChangeText={setText}
+                multiline
+                numberOfLines={6}
+                maxLength={maxTextLength}
+                error={missing === 'text' ? fieldErrors.text : null}
+              />
+              <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
+                {text.length} de {maxTextLength} caracteres
+              </ThemedText>
+            </View>
+
+            {!demandsEmail && (
+              <View>
+                <ThemedText type="bold">
+                  O envio ainda não funciona: falta definir para onde a mensagem vai.
+                </ThemedText>
+                <ThemedText>[A PREENCHER: e-mail do Grêmio para demandas]</ThemedText>
+              </View>
+            )}
+            {error && (
+              <ThemedText type="bold" themeColor="danger" role="alert">
+                {error}
+              </ThemedText>
+            )}
+            <Button onPress={send} disabled={!demandsEmail}>
+              Abrir no meu e-mail
+            </Button>
+            {demandsEmail && (
+              <ThemedText type="small" themeColor="textSecondary">
+                Se nada abrir, envie o texto para {demandsEmail}.
+              </ThemedText>
+            )}
+          </View>
+
+          <View style={styles.aside}>
+            <Speech>{title.trim() || 'O que você quer levar ao Grêmio?'}</Speech>
+            <ThemedText>
+              A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. O site não
+              guarda nada do que você escreve.
+            </ThemedText>
+            <View>
+              <ThemedText>
+                Quem lê a mensagem é a diretoria do Grêmio. Por quanto tempo ela fica guardada:
+              </ThemedText>
+              <ThemedText>
+                [A PREENCHER: por quanto tempo o Grêmio guarda os e-mails de demandas]
+              </ThemedText>
+            </View>
+            <ThemedText>
+              Evite pôr nome ou dados de outras pessoas, e informações de saúde, religião ou opinião
+              política, quando não forem necessários.
+            </ThemedText>
+            <ThemedText>
+              Problema de estrutura no campus, como bebedouro quebrado ou poste apagado? Veja também
+              o <TextLink href="/guide/problems">mapa de problemas</TextLink>.
+            </ThemedText>
+          </View>
         </View>
-      </Field>
-
-      <Field label="Sobre o quê?">
-        <View style={styles.chips} role="radiogroup" aria-label="Sobre o quê?">
-          {demandTopics.map((item) => (
-            <Chip key={item} selected={item === topic} onPress={() => setTopic(item)}>
-              {item}
-            </Chip>
-          ))}
-        </View>
-      </Field>
-
-      <Field label="Título">
-        <TextInput
-          aria-label="Título"
-          value={title}
-          onChangeText={setTitle}
-          maxLength={120}
-          style={inputStyle}
-        />
-      </Field>
-
-      <Field label="Conte com detalhes">
-        <ThemedText type="small" themeColor="textSecondary">
-          O que está acontecendo, onde e desde quando. Se tiver uma ideia de solução, conte também.
-        </ThemedText>
-        <TextInput
-          aria-label="Conte com detalhes"
-          value={text}
-          onChangeText={setText}
-          multiline
-          numberOfLines={6}
-          maxLength={maxTextLength}
-          style={[inputStyle, styles.textarea]}
-        />
-        <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
-          {text.length} de {maxTextLength} caracteres
-        </ThemedText>
-      </Field>
-
-      <ThemedText>
-        A mensagem sai do seu e-mail, com o seu endereço, e por isso não é anônima. O site não
-        guarda nada do que você escreve.
-      </ThemedText>
-      <View>
-        <ThemedText>
-          Quem lê a mensagem é a diretoria do Grêmio. Por quanto tempo ela fica guardada:
-        </ThemedText>
-        <ThemedText>
-          [A PREENCHER: por quanto tempo o Grêmio guarda os e-mails de demandas]
-        </ThemedText>
-      </View>
-      <ThemedText type="small" themeColor="textSecondary">
-        Evite pôr nome ou dados de outras pessoas, e informações de saúde, religião ou opinião
-        política, quando não forem necessários.
-      </ThemedText>
-
-      {!demandsEmail && (
-        <View>
-          <ThemedText>
-            O envio ainda não funciona: falta definir para onde a mensagem vai.
-          </ThemedText>
-          <ThemedText>[A PREENCHER: e-mail do Grêmio para demandas]</ThemedText>
-        </View>
-      )}
-      {error && (
-        <ThemedText role="alert" style={styles.error}>
-          {error}
-        </ThemedText>
-      )}
-
-      <Pressable
-        role="button"
-        onPress={send}
-        disabled={!demandsEmail}
-        aria-disabled={!demandsEmail}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-        <ThemedView
-          type={demandsEmail ? 'backgroundSelected' : 'backgroundElement'}
-          style={styles.buttonInner}>
-          <ThemedText type="smallBold" themeColor={demandsEmail ? 'text' : 'textSecondary'}>
-            Abrir no meu e-mail
-          </ThemedText>
-        </ThemedView>
-      </Pressable>
-      {demandsEmail && (
-        <ThemedText type="small" themeColor="textSecondary">
-          Se nada abrir, envie o texto para {demandsEmail}.
-        </ThemedText>
-      )}
-
-      <ThemedText>
-        Problema de estrutura no campus, como bebedouro quebrado ou poste apagado? Veja também o{' '}
-        <Link href="/guide/problems">
-          <ThemedText type="linkPrimary">mapa de problemas</ThemedText>
-        </Link>
-        .
-      </ThemedText>
+      </Section>
     </Screen>
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Choice({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={styles.field}>
-      <ThemedText type="smallBold">{label}</ThemedText>
-      {children}
+    <View style={styles.choice}>
+      <ThemedText type="bold" themeColor="heading">
+        {label}
+      </ThemedText>
+      <ChipGroup role="radiogroup" label={label}>
+        {children}
+      </ChipGroup>
     </View>
   );
 }
 
-function Chip({
-  children,
-  selected,
-  onPress,
-}: {
-  children: ReactNode;
-  selected: boolean;
-  onPress: () => void;
-}) {
+// O título que a pessoa escreve vira a fala do desenho. Só enfeite: o campo já diz o mesmo.
+function Speech({ children }: { children: string }) {
+  const theme = useTheme();
   return (
-    <Pressable role="radio" aria-checked={selected} onPress={onPress}>
-      <ThemedView type={selected ? 'backgroundSelected' : 'backgroundElement'} style={styles.chip}>
-        <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
+    <View aria-hidden style={[styles.speech, { backgroundColor: theme.backgroundElement }]}>
+      <View
+        style={[styles.balloon, { borderColor: theme.border, backgroundColor: theme.background }]}>
+        <ThemedText type="bold" numberOfLines={4}>
           {children}
         </ThemedText>
-      </ThemedView>
-    </Pressable>
+        <View
+          style={[styles.tail, { borderColor: theme.border, backgroundColor: theme.background }]}
+        />
+      </View>
+      <Art svg={talk} style={styles.talk} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  field: {
-    gap: Spacing.one,
-  },
-  chips: {
+  columns: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    columnGap: 64,
+    rowGap: Spacing.five,
+  },
+  form: {
+    flexGrow: 2,
+    flexShrink: 1,
+    flexBasis: 480,
+    minWidth: 0,
+    maxWidth: 720,
+    gap: Spacing.four,
+  },
+  aside: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 280,
+    gap: Spacing.three,
+  },
+  choice: {
     gap: Spacing.two,
   },
-  chip: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
+  message: {
+    gap: Spacing.one,
   },
-  input: {
-    fontFamily: Fonts?.sans,
-    fontSize: 16,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.two,
+  speech: {
+    paddingTop: 22,
+    paddingHorizontal: 22,
+    maxWidth: 420,
   },
-  textarea: {
-    minHeight: 140,
-    textAlignVertical: 'top',
+  balloon: {
+    borderWidth: 2,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: 18,
+    minHeight: 78,
+    justifyContent: 'center',
   },
-  error: {
-    fontWeight: 700,
+  tail: {
+    position: 'absolute',
+    bottom: -10,
+    left: '26%',
+    width: 17,
+    height: 17,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    transform: [{ rotate: '45deg' }],
   },
-  button: {
-    alignSelf: 'flex-start',
-  },
-  buttonInner: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    borderRadius: Spacing.three,
-  },
-  pressed: {
-    opacity: 0.7,
+  talk: {
+    width: '100%',
+    aspectRatio: 200 / 116,
   },
 });

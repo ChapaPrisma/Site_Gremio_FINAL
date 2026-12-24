@@ -1,28 +1,37 @@
-import { Link, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { cook, queue } from '@/art/people';
+import { Art } from '@/components/art';
+import { DataStatus } from '@/components/data-status';
+import { MealTimeline } from '@/components/meal-timeline';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { PageList, type PageListItem } from '@/components/page-list';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { useCachedData } from '@/hooks/use-cached-data';
+import { useCachedData, type CachedData } from '@/hooks/use-cached-data';
 import { fetchEvents, readCachedEvents } from '@/lib/agenda';
+import { fetchBusFrequencies, readCachedBusFrequencies } from '@/lib/buses';
 import { rangeLabel, upcoming } from '@/lib/calendar';
 import { activeNotices, fetchNotices, readCachedNotices, type Notice } from '@/lib/notices';
 import {
   fetchRestaurantHours,
+  headline,
+  mealSlots,
   nowInSaoPaulo,
   readCachedRestaurantHours,
-  restaurantsNow,
+  type RestaurantHours,
   type SaoPauloNow,
 } from '@/lib/restaurants-now';
+import { webClass } from '@/lib/web-class';
 
-// Tela provisória: um resumo do que serve agora (bandejões abertos e o prato, as próximas datas
-// da Agenda, avisos do Grêmio) e os atalhos para as ferramentas. A lógica está em src/lib/
-// (restaurants-now.ts, calendar.ts, notices.ts).
+// O Início responde "o que serve agora": os bandejões abertos, os ônibus, as próximas datas e os
+// avisos. Depois, as ferramentas que não estão na navegação. A lógica está em src/lib/
+// (restaurants-now.ts, calendar.ts, notices.ts, buses.ts).
 
 const page: PageInfo = {
   description:
@@ -35,35 +44,34 @@ export const generateMetadata = () => pageMetadata(page);
 // para acrescentar uma, acrescente uma linha.
 const shortcuts: PageListItem[] = [
   {
-    key: 'buses',
-    href: '/guide/buses',
-    title: 'Circulares',
-    description: 'Os ônibus que entram no campus, no mapa e ao vivo.',
-  },
-  {
     key: 'rooms',
     href: '/guide/rooms',
     title: 'Salas e grade',
     description: 'Salas livres agora, a sala de cada turma e um montador de grade.',
   },
   {
+    key: 'buses',
+    href: '/guide/buses',
+    title: 'Circulares',
+    description: 'Os ônibus que entram no campus, no mapa e ao vivo.',
+  },
+  {
     key: 'disciplines',
     href: '/guide/disciplines',
     title: 'Disciplinas',
-    description:
-      'A ficha de cada disciplina, com créditos, ementa e avaliação, e o 1º semestre de cada curso.',
-  },
-  {
-    key: 'first-steps',
-    href: '/guide/first-steps',
-    title: 'Manual do bixo',
-    description: 'Os primeiros passos de quem acabou de entrar na Poli.',
+    description: 'Créditos, ementa e avaliação, e o 1º semestre de cada curso.',
   },
   {
     key: 'extension-groups',
     href: '/guide/extension-groups',
     title: 'Grupos de extensão e coletivos',
     description: 'Todos os grupos da Poli, por área, com o site e as redes de cada um.',
+  },
+  {
+    key: 'first-steps',
+    href: '/guide/first-steps',
+    title: 'Manual do bixo',
+    description: 'Os primeiros passos de quem acabou de entrar na Poli.',
   },
   {
     key: 'demands',
@@ -87,30 +95,49 @@ const shortcuts: PageListItem[] = [
     key: 'projects',
     href: '/guide/projects',
     title: 'Projetos com grupos e empresas',
-    description: 'O que o Grêmio faz com grupos de extensão e empresas, com prazo e andamento.',
+    description: 'O que o Grêmio faz com grupos e empresas, com prazo e andamento.',
   },
 ];
 
 export default function HomeScreen() {
+  // Atualiza a cada minuto: o bandejão que fecha às 14h deixa de aparecer como aberto às 14h.
+  const [now, setNow] = useState(() => nowInSaoPaulo());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(nowInSaoPaulo()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  // A chave é o dia: na virada da meia-noite a tela recomeça e busca o cardápio do dia novo.
+  return <Home key={now.date} now={now} />;
+}
+
+function Home({ now }: { now: SaoPauloNow }) {
+  const restaurants = useCachedData(fetchRestaurantHours, readCachedRestaurantHours);
+
   return (
-    <Screen>
+    <Screen
+      hero={
+        <>
+          <ThemedText
+            type="title"
+            role="heading"
+            aria-level={1}
+            style={[styles.title, webClass('hero-title')]}>
+            {'Grêmio\nPolitécnico'}
+          </ThemedText>
+          <ThemedText type="lead" style={[styles.headline, webClass('hero-text')]}>
+            {restaurants.status === 'ready'
+              ? headline(restaurants.data, now)
+              : 'Bandejões, circulares, datas, salas e disciplinas da Poli.'}
+          </ThemedText>
+        </>
+      }>
       <PageHead />
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Site do Grêmio Politécnico
-      </ThemedText>
-      <ThemedText>
-        O Grêmio Politécnico representa os alunos da Escola Politécnica da USP. Este site está em
-        construção; o mesmo código gera os apps de iOS e Android, que virão depois.
-      </ThemedText>
-
       <Notices />
-      <RestaurantsNow />
-      <NextDates />
-
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Ferramentas
-      </ThemedText>
-      <PageList items={shortcuts} />
+      <Restaurants state={restaurants} now={now} />
+      <NextDates today={now.date} />
+      <Section title="O que dá para fazer aqui" split>
+        <PageList items={shortcuts} />
+      </Section>
     </Screen>
   );
 }
@@ -122,149 +149,193 @@ function Notices() {
   if (!notices.length) return null;
 
   return (
-    <View style={styles.section}>
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Avisos
-      </ThemedText>
+    <Section tone="ice" title="Avisos" split>
       {notices.map((notice) => (
         <NoticeItem key={notice.id} notice={notice} />
       ))}
-    </View>
+    </Section>
   );
 }
 
 function NoticeItem({ notice }: { notice: Notice }) {
   return (
-    <ThemedView type="backgroundElement" style={styles.notice}>
-      <ThemedText type="smallBold" role="heading" aria-level={3}>
+    <View style={styles.notice}>
+      <ThemedText type="heading" role="heading" aria-level={3}>
         {notice.title}
       </ThemedText>
       {notice.body && <ThemedText>{notice.body}</ThemedText>}
       {notice.linkUrl && (
-        <Link
-          href={notice.linkUrl as Href}
-          target={notice.linkUrl.startsWith('https://') ? '_blank' : undefined}>
-          <ThemedText type="linkPrimary">Mais informações</ThemedText>
-        </Link>
+        <TextLink href={notice.linkUrl as Href} type="strong">
+          Mais informações
+        </TextLink>
       )}
-    </ThemedView>
-  );
-}
-
-function RestaurantsNow() {
-  // Atualiza a cada minuto: o bandejão que fecha às 14h some da lista de abertos às 14h.
-  const [now, setNow] = useState(() => nowInSaoPaulo());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(nowInSaoPaulo()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-  // A chave é o dia: na virada da meia-noite a seção recomeça e busca o cardápio do dia novo.
-  return <RestaurantsToday key={now.date} now={now} />;
-}
-
-function RestaurantsToday({ now }: { now: SaoPauloNow }) {
-  const state = useCachedData(fetchRestaurantHours, readCachedRestaurantHours);
-  const restaurants = state.status === 'ready' ? restaurantsNow(state.data, now) : [];
-
-  return (
-    <View style={styles.section}>
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Bandejões agora
-      </ThemedText>
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar os bandejões. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando os horários salvos neste aparelho.
-        </ThemedText>
-      )}
-      {restaurants.length > 0 && (
-        <View role="list" style={styles.list}>
-          {restaurants.map((restaurant) => (
-            <View key={restaurant.id} role="listitem" style={styles.item}>
-              <ThemedText>
-                <ThemedText type="smallBold">{restaurant.name}: </ThemedText>
-                {restaurant.status}
-              </ThemedText>
-              {restaurant.dish.length > 0 && (
-                <ThemedText type="small" themeColor="textSecondary">
-                  {restaurant.dish.join(' · ')}
-                </ThemedText>
-              )}
-            </View>
-          ))}
-        </View>
-      )}
-      <ThemedText type="small" themeColor="textSecondary">
-        Horários de dias letivos [A CONFERIR: horários do site antigo]. Em feriados e férias, vale o
-        que a USP publica no cardápio. A semana inteira está no{' '}
-        <Link href="/menu">
-          <ThemedText type="linkPrimary">Cardápio</ThemedText>
-        </Link>
-        .
-      </ThemedText>
     </View>
   );
 }
 
-function NextDates() {
-  const state = useCachedData(fetchEvents, readCachedEvents);
-  const events =
-    state.status === 'ready' ? upcoming(state.data, nowInSaoPaulo().date).slice(0, 3) : [];
+function Restaurants({ state, now }: { state: CachedData<RestaurantHours[]>; now: SaoPauloNow }) {
+  const restaurants = state.status === 'ready' ? state.data : [];
+  const serving = restaurants.some((restaurant) => mealSlots(restaurant, now).length > 0);
 
   return (
-    <View style={styles.section}>
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Próximas datas
+    <Section title="Bandejões agora">
+      <DataStatus
+        state={state}
+        error="Não foi possível carregar os bandejões. Tente de novo mais tarde."
+        offline="Sem conexão: mostrando os horários salvos neste aparelho."
+      />
+      {restaurants.length > 0 && <MealTimeline restaurants={restaurants} now={now} />}
+      <View style={[styles.below, webClass('home-below')]}>
+        <View style={styles.notes}>
+          <Buses />
+          <ThemedText type="small" themeColor="textSecondary">
+            Horários de dias letivos [A CONFERIR: horários do site antigo]. Em feriados e férias,
+            vale o que a USP publica. A semana inteira está no{' '}
+            <TextLink href="/menu">Cardápio</TextLink>.
+          </ThemedText>
+        </View>
+        {/* A fila anda em cima da faixa amarela de baixo. Num dia sem bandejão, só a cozinheira. */}
+        {state.status === 'ready' && (
+          <Art
+            svg={serving ? line : cook}
+            style={serving ? [styles.queue, webClass('home-queue')] : styles.cook}
+          />
+        )}
+      </View>
+    </Section>
+  );
+}
+
+const line = queue();
+
+// De quanto em quanto tempo passam os circulares dos dias úteis.
+function Buses() {
+  const state = useCachedData(fetchBusFrequencies, readCachedBusFrequencies);
+  const lines = state.status === 'ready' ? state.data.filter((bus) => bus.frequency) : [];
+  if (!lines.length) return null;
+  return (
+    <View style={styles.buses}>
+      <ThemedText type="heading" role="heading" aria-level={3}>
+        Circulares de segunda a sexta
       </ThemedText>
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar as datas. Tente de novo mais tarde.</ThemedText>
-      )}
+      <View role="list" style={styles.busList}>
+        {lines.map((bus) => (
+          <ThemedText key={bus.id} role="listitem">
+            <ThemedText type="bold" themeColor="heading">
+              {bus.id.split('-')[0]}
+            </ThemedText>{' '}
+            {interval(bus.frequency!)}
+          </ThemedText>
+        ))}
+      </View>
+      <TextLink href="/guide/buses" type="strong">
+        Ver os ônibus no mapa
+      </TextLink>
+    </View>
+  );
+}
+
+// "A cada 8 a 12 min, das 7h às 20h" -> "a cada 8 a 12 min"
+const interval = (frequency: string) => {
+  const short = frequency.split(',')[0];
+  return short[0].toLowerCase() + short.slice(1);
+};
+
+function NextDates({ today }: { today: string }) {
+  const state = useCachedData(fetchEvents, readCachedEvents);
+  const events = state.status === 'ready' ? upcoming(state.data, today).slice(0, 5) : [];
+
+  return (
+    <Section
+      tone="yellow"
+      title="Próximas datas"
+      split
+      aside={
+        <TextLink href="/agenda" type="strong">
+          Abrir a agenda
+        </TextLink>
+      }>
+      <DataStatus
+        state={state}
+        error="Não foi possível carregar as datas. Tente de novo mais tarde."
+      />
       {state.status === 'ready' && events.length === 0 && (
         <ThemedText>Nenhuma data cadastrada daqui para a frente.</ThemedText>
       )}
       {events.length > 0 && (
-        <View role="list" style={styles.list}>
+        <View role="list" style={styles.dates}>
           {events.map((event) => (
-            <View key={event.id} role="listitem" style={styles.item}>
-              <ThemedText>
-                <ThemedText type="smallBold">{rangeLabel(event)}: </ThemedText>
-                {event.title}
+            <View key={event.id} role="listitem" style={styles.date}>
+              <ThemedText type="heading" style={styles.when}>
+                {rangeLabel(event)}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {event.track}
-              </ThemedText>
+              <ThemedText style={styles.what}>{event.title}</ThemedText>
             </View>
           ))}
         </View>
       )}
-      <ThemedText type="small" themeColor="textSecondary">
-        Todas as datas, com filtro e calendário para baixar, estão na{' '}
-        <Link href="/agenda">
-          <ThemedText type="linkPrimary">Agenda</ThemedText>
-        </Link>
-        .
-      </ThemedText>
-    </View>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: Spacing.two,
-  },
-  list: {
-    gap: Spacing.two,
-  },
-  item: {
-    gap: Spacing.half,
+  title: process.env.EXPO_OS === 'web' ? {} : { fontSize: 50, lineHeight: 50 },
+  headline: {
+    minHeight: 56,
   },
   notice: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
     gap: Spacing.one,
+  },
+  below: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    columnGap: Spacing.five,
+    rowGap: Spacing.four,
+    marginTop: Spacing.three,
+    marginBottom: -44,
+  },
+  notes: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 420,
+    maxWidth: 620,
+    gap: Spacing.four,
+    paddingBottom: 38,
+  },
+  buses: {
+    gap: Spacing.one,
+  },
+  busList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 28,
+  },
+  queue: {
+    width: '100%',
+    maxWidth: 440,
+    aspectRatio: 440 / 112,
+  },
+  cook: {
+    width: 108,
+    height: 139,
+  },
+  dates: {
+    gap: Spacing.three,
+  },
+  date: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: Spacing.four,
+  },
+  when: {
+    flexBasis: 230,
+  },
+  what: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 260,
+    fontSize: 19,
   },
 });

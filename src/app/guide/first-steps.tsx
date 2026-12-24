@@ -1,12 +1,16 @@
-import { Link } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { icon } from '@/art/icons';
+import { Art } from '@/components/art';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { RuledRow } from '@/components/ruled-row';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   firstSteps,
@@ -19,7 +23,7 @@ import {
 } from '@/lib/first-steps';
 import { readItem, writeItem } from '@/lib/storage';
 
-// Tela provisória do Manual do bixo: os passos e a marca de visto de cada um, guardada só no
+// Manual do bixo: os passos e a marca de visto de cada um, guardada só no
 // aparelho. Os textos e a lógica estão em src/lib/first-steps.ts.
 
 const page: PageInfo = {
@@ -64,41 +68,34 @@ export default function FirstStepsScreen() {
   }
 
   return (
-    <Screen>
+    <Screen title="Manual do bixo" back={{ href: '/guide', label: 'Guia' }}>
       <PageHead title={page.title} />
-      <Link href="/guide">
-        <ThemedText type="linkPrimary">← Guia</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Manual do bixo
-      </ThemedText>
-      <ThemedText>
-        Acabou de entrar na Poli? Estes passos passam pelas ferramentas do site, mais ou menos na
-        ordem em que você vai precisar delas. Abrir um link marca o passo como visto.
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
-        {progressLabel(seen)}
-      </ThemedText>
-
-      {firstSteps.map((step) => (
-        <Step
-          key={step.id}
-          step={step}
-          seen={seen.includes(step.id)}
-          onChange={(value) => mark(step.id, value)}
-        />
-      ))}
-
-      <ThemedText>
-        Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em{' '}
-        <Link href="/guide/contato">
-          <ThemedText type="linkPrimary">Contato</ThemedText>
-        </Link>
-        .
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        As marcas de visto ficam só neste aparelho e não vão para nenhum servidor.
-      </ThemedText>
+      <Section tone="yellow" split aside={<Scene name="hallway" />}>
+        <ThemedText type="lead">
+          Acabou de entrar na Poli? Estes passos passam pelas ferramentas do site, mais ou menos na
+          ordem em que você vai precisar delas. Abrir um link marca o passo como visto.
+        </ThemedText>
+        <ThemedText type="heading" aria-live="polite">
+          {progressLabel(seen)}
+        </ThemedText>
+        <ThemedText type="small">
+          As marcas de visto ficam só neste aparelho e não vão para nenhum servidor.
+        </ThemedText>
+      </Section>
+      <Section>
+        {firstSteps.map((step) => (
+          <Step
+            key={step.id}
+            step={step}
+            seen={seen.includes(step.id)}
+            onChange={(value) => mark(step.id, value)}
+          />
+        ))}
+        <ThemedText>
+          Ficou com dúvida? Pergunte ao Grêmio pessoalmente ou pelos canais em{' '}
+          <TextLink href="/guide/contato">Contato</TextLink>.
+        </ThemedText>
+      </Section>
     </Screen>
   );
 }
@@ -113,20 +110,18 @@ function Step({
   onChange: (seen: boolean) => void;
 }) {
   return (
-    <View style={styles.step}>
-      <ThemedText type="smallBold" role="heading" aria-level={2} style={styles.stepTitle}>
-        {step.title}
-      </ThemedText>
+    <RuledRow
+      title={step.title}
+      aside={<Checkbox checked={seen} onChange={onChange} label={`Já vi: ${step.title}`} />}>
       <ThemedText>{step.text}</ThemedText>
       <View style={styles.links}>
         {step.links.map((link) => (
-          <Link key={link.label} href={link.href} onPress={() => onChange(true)}>
-            <ThemedText type="linkPrimary">{link.label}</ThemedText>
-          </Link>
+          <TextLink key={link.label} href={link.href} type="strong" onPress={() => onChange(true)}>
+            {link.label}
+          </TextLink>
         ))}
       </View>
-      <Checkbox checked={seen} onChange={onChange} label={`Já vi: ${step.title}`} />
-    </View>
+    </RuledRow>
   );
 }
 
@@ -147,12 +142,15 @@ function Checkbox({
       aria-label={label}
       onPress={() => onChange(!checked)}
       style={({ pressed }) => [styles.checkbox, pressed && styles.pressed]}>
-      <ThemedView
-        type={checked ? 'backgroundSelected' : 'background'}
-        style={[styles.box, { borderColor: checked ? theme.text : theme.textSecondary }]}>
-        {checked && <ThemedText type="smallBold">✓</ThemedText>}
-      </ThemedView>
-      <ThemedText type="small" themeColor={checked ? 'text' : 'textSecondary'}>
+      <View
+        style={[
+          styles.box,
+          { borderColor: theme.border },
+          checked && { backgroundColor: theme.selected },
+        ]}>
+        {checked && <Art svg={icon('check')} color={theme.onSelected} style={styles.check} />}
+      </View>
+      <ThemedText type="smallBold" themeColor="link">
         {checked ? 'Visto' : 'Marcar como visto'}
       </ThemedText>
     </Pressable>
@@ -160,32 +158,29 @@ function Checkbox({
 }
 
 const styles = StyleSheet.create({
-  step: {
-    gap: Spacing.one,
-  },
-  stepTitle: {
-    fontSize: 20,
-    lineHeight: 28,
-  },
   links: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: Spacing.three,
+    columnGap: Spacing.four,
+    rowGap: Spacing.two,
   },
   checkbox: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: Spacing.two,
-    paddingVertical: Spacing.one,
+    gap: 10,
+    minHeight: TouchTarget,
   },
   box: {
-    width: 22,
-    height: 22,
+    width: 26,
+    height: 26,
     borderWidth: 2,
-    borderRadius: Spacing.one,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  check: {
+    width: 20,
+    height: 20,
   },
   pressed: {
     opacity: 0.7,

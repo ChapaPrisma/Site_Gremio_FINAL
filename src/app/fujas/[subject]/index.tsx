@@ -4,6 +4,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { PageHead, pageMetadata } from '@/components/page-head';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { SHOW_FUJAS } from '@/constants/flags';
 import { Spacing } from '@/constants/theme';
@@ -21,7 +23,7 @@ import {
   type MaterialKind,
 } from '@/lib/fujas';
 
-// Tela provisória de uma matéria do Fuja: para a P2 e a P3, o guia, as provas por ano, os
+// para a P2 e a P3, o guia, as provas por ano, os
 // blocos por assunto e as questões avulsas, cada um com o link do PDF. O PDF só baixa quando
 // a pessoa toca: no site abre em outra aba; no app, no navegador ou leitor de PDF do sistema.
 
@@ -73,99 +75,94 @@ export default function FujaSubjectScreen() {
   const subject = state.status === 'ready' ? findSubject(state.data, slug) : undefined;
 
   return (
-    <Screen>
+    <Screen
+      title={subject?.name ?? (state.status === 'ready' ? 'Matéria não encontrada' : undefined)}
+      back={{ href: '/fujas', label: 'Fujas' }}>
       <PageHead title={subject?.name ?? 'Fujas'} />
-      <Link href="/fujas">
-        <ThemedText type="linkPrimary">← Fujas</ThemedText>
-      </Link>
+      <Section>
+        {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
+        {state.status === 'error' && (
+          <ThemedText>Não foi possível carregar esta matéria. Tente de novo mais tarde.</ThemedText>
+        )}
+        {state.status === 'ready' && !subject && (
+          <>
+            <ThemedText>Esta matéria não está no Fuja ou foi removida.</ThemedText>
+          </>
+        )}
 
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar esta matéria. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && !subject && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            Matéria não encontrada
-          </ThemedText>
-          <ThemedText>Esta matéria não está no Fuja ou foi removida.</ThemedText>
-        </>
-      )}
-
-      {subject && (
-        <>
-          <ThemedText type="title" role="heading" aria-level={1}>
-            {subject.name}
-          </ThemedText>
-          <ThemedText themeColor="textSecondary">
-            {subject.code} ·{' '}
-            <Link href={{ pathname: '/guide/disciplines/[code]', params: { code: subject.code } }}>
-              <ThemedText type="linkPrimary">Ficha da disciplina</ThemedText>
-            </Link>
-          </ThemedText>
-          {state.status === 'ready' && state.offline && (
+        {subject && (
+          <>
             <ThemedText themeColor="textSecondary">
-              Sem conexão: mostrando a lista salva neste aparelho. Os PDFs precisam de internet.
+              {subject.code} ·{' '}
+              <TextLink
+                href={{ pathname: '/guide/disciplines/[code]', params: { code: subject.code } }}>
+                Ficha da disciplina
+              </TextLink>
             </ThemedText>
-          )}
-          {subject.exams.map(({ exam, materials }) => (
-            <View key={exam} style={styles.exam}>
-              <ThemedText type="subtitle" role="heading" aria-level={2}>
-                {exam.toUpperCase()}
+            {state.status === 'ready' && state.offline && (
+              <ThemedText themeColor="textSecondary">
+                Sem conexão: mostrando a lista salva neste aparelho. Os PDFs precisam de internet.
               </ThemedText>
-              {subject.analyzed?.includes(exam) && (
-                <Link
-                  href={{
-                    pathname: '/fujas/[subject]/[exam]',
-                    params: { subject: subject.slug, exam },
-                  }}>
-                  <ThemedText type="linkPrimary" style={styles.pdf}>
-                    Raio-X, banco de questões e simulado da {exam.toUpperCase()}
-                  </ThemedText>
-                </Link>
-              )}
-              {sections.map((section) => {
-                const items = materials.filter((material) => material.kind === section.kind);
-                if (items.length === 0) return null;
-                return (
-                  <View key={section.kind} style={styles.section}>
-                    <ThemedText type="smallBold" role="heading" aria-level={3} style={styles.h3}>
-                      {section.title}
+            )}
+            {subject.exams.map(({ exam, materials }) => (
+              <View key={exam} style={styles.exam}>
+                <ThemedText type="subtitle" role="heading" aria-level={2}>
+                  {exam.toUpperCase()}
+                </ThemedText>
+                {subject.analyzed?.includes(exam) && (
+                  <Link
+                    href={{
+                      pathname: '/fujas/[subject]/[exam]',
+                      params: { subject: subject.slug, exam },
+                    }}>
+                    <ThemedText type="bold" themeColor="link" style={styles.pdf}>
+                      Raio-X, banco de questões e simulado da {exam.toUpperCase()}
                     </ThemedText>
-                    {firstExamWith(subject, section.kind) === exam && (
-                      <ThemedText type="small" themeColor="textSecondary">
-                        {section.text}
+                  </Link>
+                )}
+                {sections.map((section) => {
+                  const items = materials.filter((material) => material.kind === section.kind);
+                  if (items.length === 0) return null;
+                  return (
+                    <View key={section.kind} style={styles.section}>
+                      <ThemedText type="smallBold" role="heading" aria-level={3} style={styles.h3}>
+                        {section.title}
                       </ThemedText>
-                    )}
-                    <View role="list" style={styles.list}>
-                      {items.map((material) => (
-                        <MaterialRow
-                          key={`${material.kind}-${material.title}`}
-                          material={material}
-                          exam={exam}
-                        />
-                      ))}
+                      {firstExamWith(subject, section.kind) === exam && (
+                        <ThemedText type="small" themeColor="textSecondary">
+                          {section.text}
+                        </ThemedText>
+                      )}
+                      <View role="list" style={styles.list}>
+                        {items.map((material) => (
+                          <MaterialRow
+                            key={`${material.kind}-${material.title}`}
+                            material={material}
+                            exam={exam}
+                          />
+                        ))}
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-          <ThemedText type="subtitle" role="heading" aria-level={2}>
-            Como ler uma resolução
-          </ThemedText>
-          <View role="list" style={styles.list}>
-            {readingGuide.map(([label, text]) => (
-              <ThemedText key={label} role="listitem">
-                <Text style={styles.title}>{label}:</Text> {text}
-              </ThemedText>
+                  );
+                })}
+              </View>
             ))}
-          </View>
-          <ThemedText type="small" themeColor="textSecondary">
-            Feito por alunos, não é gabarito oficial.
-          </ThemedText>
-        </>
-      )}
+            <ThemedText type="subtitle" role="heading" aria-level={2}>
+              Como ler uma resolução
+            </ThemedText>
+            <View role="list" style={styles.list}>
+              {readingGuide.map(([label, text]) => (
+                <ThemedText key={label} role="listitem">
+                  <Text style={styles.title}>{label}:</Text> {text}
+                </ThemedText>
+              ))}
+            </View>
+            <ThemedText type="small" themeColor="textSecondary">
+              Feito por alunos, não é gabarito oficial.
+            </ThemedText>
+          </>
+        )}
+      </Section>
     </Screen>
   );
 }
@@ -225,7 +222,7 @@ function PdfLink({ file, material, exam }: { file: MaterialFile; material: Mater
       href={file.url as Href}
       target="_blank"
       aria-label={size ? `${name}, PDF de ${size}` : `${name}, PDF`}>
-      <ThemedText type="linkPrimary" style={styles.pdf}>
+      <ThemedText type="bold" themeColor="link" style={styles.pdf}>
         {label}
       </ThemedText>
       {size && (
@@ -256,9 +253,7 @@ const styles = StyleSheet.create({
   item: {
     gap: Spacing.half,
   },
-  title: {
-    fontWeight: 700,
-  },
+  title: {},
   pdf: {
     fontSize: 16,
     lineHeight: 24,

@@ -1,28 +1,25 @@
-import { Link, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import type { ContentPage } from '@/lib/pages';
 
+import { TextLink } from './text-link';
 import { ThemedText } from './themed-text';
 
 export type PageListItem = { key: string; href: Href; title: string; description: string };
 
-// Lista de páginas: o título leva à página, e a linha de baixo explica o que tem nela.
-// Serve ao guia e às matérias do Fuja.
+// Lista de páginas: o título leva à página, e a linha de baixo explica o que tem nela. Em tela
+// larga, duas colunas, sem caixa em volta de cada item.
 export function PageList({ items }: { items: PageListItem[] }) {
   return (
     <View role="list" style={styles.list}>
       {items.map((item) => (
         <View key={item.key} role="listitem" style={styles.item}>
-          <Link href={item.href}>
-            <ThemedText type="smallBold" style={styles.title}>
-              {item.title}
-            </ThemedText>
-          </Link>
-          <ThemedText type="small" themeColor="textSecondary">
-            {item.description}
-          </ThemedText>
+          <TextLink href={item.href} type="large">
+            {item.title}
+          </TextLink>
+          <ThemedText themeColor="textSecondary">{item.description}</ThemedText>
         </View>
       ))}
     </View>
@@ -41,15 +38,17 @@ export function guideItems(pages: ContentPage[]): PageListItem[] {
 
 const styles = StyleSheet.create({
   list: {
-    gap: Spacing.three,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 44,
+    rowGap: Spacing.four,
   },
+  // A base de 45% impede três colunas; o mínimo faz virar uma só em tela estreita.
   item: {
-    gap: Spacing.half,
-  },
-  title: {
-    fontSize: 18,
-    lineHeight: 26,
-    color: '#3c87f7',
-    textDecorationLine: 'underline',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 260,
+    gap: Spacing.one,
   },
 });

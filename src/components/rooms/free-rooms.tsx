@@ -1,10 +1,11 @@
-import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/chip';
+import { Chip, ChipGroup } from '@/components/chip';
+import { RuledRow } from '@/components/ruled-row';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import type { RoomsData } from '@/lib/rooms';
 import {
   formatTime,
@@ -70,11 +71,11 @@ export function FreeRooms({
 
   return (
     <View style={styles.section}>
-      <ThemedText>
+      <ThemedText type="subtitle" style={styles.intro}>
         Às {formatTime(minute)}, {free} de {total} salas estão sem nada registrado no USPolis.
       </ThemedText>
       {minutesLate !== null && minutesLate > 3 * 60 && (
-        <ThemedText type="smallBold">
+        <ThemedText type="bold">
           O USPolis não responde desde{' '}
           {new Date(data.uspolisCheckedAt!).toLocaleString('pt-BR', {
             day: '2-digit',
@@ -87,27 +88,19 @@ export function FreeRooms({
         </ThemedText>
       )}
       {weekday >= 5 && (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText>
           Fim de semana: quase não há aulas, mas os prédios podem estar fechados.
         </ThemedText>
       )}
       {(minute < 7 * 60 || minute >= 23 * 60) && (
-        <ThemedText type="small" themeColor="textSecondary">
-          Fora do horário de aulas: os prédios podem estar fechados.
-        </ThemedText>
+        <ThemedText>Fora do horário de aulas: os prédios podem estar fechados.</ThemedText>
       )}
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText style={styles.intro}>
         O USPolis depende de alguém registrar cada atividade. Uma sala livre aqui pode estar em uso.
-        Para reservar, use o{' '}
-        <Link href={uspolisUrl as Href}>
-          <ThemedText type="small" style={styles.link}>
-            USPolis
-          </ThemedText>
-        </Link>
-        .
+        Para reservar, use o <TextLink href={uspolisUrl}>USPolis</TextLink>.
       </ThemedText>
 
-      <View style={styles.chips} role="radiogroup" aria-label="Prédio">
+      <ChipGroup role="radiogroup" label="Prédio">
         <Chip role="radio" selected={building === null} onPress={() => setBuilding(null)}>
           Todos os prédios
         </Chip>
@@ -120,36 +113,35 @@ export function FreeRooms({
             {group.building}
           </Chip>
         ))}
-      </View>
-      <View style={styles.chips}>
+      </ChipGroup>
+      <ChipGroup>
         <Chip role="checkbox" selected={onlyFree} onPress={() => setOnlyFree(!onlyFree)}>
           Só as livres
         </Chip>
-      </View>
+      </ChipGroup>
 
       {shown.map((group) => {
         const freeHere = group.rooms.filter(({ status }) => status.free);
         const list = onlyFree ? freeHere : group.rooms;
         return (
-          <View key={group.building} style={styles.group}>
-            <ThemedText type="smallBold" role="heading" aria-level={2}>
-              {group.building}: {freeHere.length} de {group.total} livres
-            </ThemedText>
+          <RuledRow
+            key={group.building}
+            title={`${group.building}: ${freeHere.length} de ${group.total} livres`}>
             {list.length === 0 ? (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText themeColor="textSecondary">
                 Nenhuma sala livre neste prédio agora.
               </ThemedText>
             ) : (
               <View role="list" style={styles.list}>
                 {list.map(({ room, status }) => (
-                  <ThemedText key={room.id} role="listitem" type="small">
-                    <ThemedText type="smallBold">{room.name}</ThemedText>
+                  <ThemedText key={room.id} role="listitem">
+                    <ThemedText type="bold">{room.name}</ThemedText>
                     {roomDetails(room)} · {statusLabel(status)}
                   </ThemedText>
                 ))}
               </View>
             )}
-          </View>
+          </RuledRow>
         );
       })}
     </View>
@@ -169,18 +161,10 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.three,
   },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  group: {
-    gap: Spacing.two,
+  intro: {
+    maxWidth: MaxTextWidth,
   },
   list: {
     gap: Spacing.one,
-  },
-  link: {
-    textDecorationLine: 'underline',
   },
 });

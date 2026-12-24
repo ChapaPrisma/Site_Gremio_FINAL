@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { RuledRow } from '@/components/ruled-row';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatTime, weekdayNames, type Room, type TimetableBlock } from '@/lib/timetable';
@@ -15,13 +16,9 @@ export function TimetableDays({
 }) {
   const days = [...new Set(blocks.map((block) => block.day))];
   return (
-    <View style={styles.days}>
+    <View>
       {days.map((day) => (
-        <View key={day} style={styles.day}>
-          <ThemedText type="smallBold" role="heading" aria-level={2}>
-            {weekdayNames[day][0].toUpperCase()}
-            {weekdayNames[day].slice(1)}
-          </ThemedText>
+        <RuledRow key={day} title={weekdayNames[day][0].toUpperCase() + weekdayNames[day].slice(1)}>
           <View role="list" style={styles.list}>
             {blocks
               .filter((block) => block.day === day)
@@ -30,9 +27,8 @@ export function TimetableDays({
                 return (
                   <ThemedText
                     key={`${block.subjectCode}-${block.sectionCode}-${block.start}`}
-                    role="listitem"
-                    type="small">
-                    <ThemedText type="smallBold">
+                    role="listitem">
+                    <ThemedText type="bold">
                       {formatTime(block.start)}–{formatTime(block.end)}
                     </ThemedText>{' '}
                     {block.subjectCode} {block.subjectName}, turma {block.sectionCode} ·{' '}
@@ -42,19 +38,13 @@ export function TimetableDays({
                 );
               })}
           </View>
-        </View>
+        </RuledRow>
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  days: {
-    gap: Spacing.three,
-  },
-  day: {
-    gap: Spacing.one,
-  },
   list: {
     gap: Spacing.one,
   },

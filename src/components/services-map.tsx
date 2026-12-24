@@ -33,7 +33,7 @@ export function ServicesMap() {
         fitTo={fitTo}
         height={300}
       />
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText>
         Copiadora, Triedro e Poliglota: prédio do Biênio. [A CONFERIR: ponto no mapa, do site
         antigo]
       </ThemedText>

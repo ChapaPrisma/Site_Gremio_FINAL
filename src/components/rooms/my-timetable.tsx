@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { canPrint, printPage } from '@/lib/print';
 import { canSaveFile, saveFile } from '@/lib/save-file';
 import { shareLink, timetableLink } from '@/lib/share-link';
@@ -78,7 +78,7 @@ export function MyTimetable({
     <View style={styles.section}>
       {shared ? (
         <View style={styles.box}>
-          <ThemedText type="smallBold">
+          <ThemedText type="heading">
             Esta grade veio de um link. Ela não substitui a sua até você pedir.
           </ThemedText>
           <View style={styles.chips}>
@@ -91,21 +91,21 @@ export function MyTimetable({
           </View>
         </View>
       ) : (
-        <ThemedText>
+        <ThemedText style={styles.intro}>
           As turmas que você escolher aparecem aqui, com a sala de cada aula. A grade fica salva só
           neste aparelho.
         </ThemedText>
       )}
 
       {keys.length === 0 ? (
-        <ThemedText themeColor="textSecondary">
+        <ThemedText type="heading" style={styles.intro}>
           Sua grade está vazia. Procure a disciplina em &quot;Onde é a minha aula&quot; ou use o
           montador.
         </ThemedText>
       ) : (
         <>
           <View nativeID="timetable-print" style={styles.section}>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText>
               {count} {count === 1 ? 'turma' : 'turmas'}, {Math.floor(minutes / 60)}h
               {minutes % 60 ? String(minutes % 60).padStart(2, '0') : ''} de aula por semana.
               {blocks.some((block) => block.conflict)
@@ -114,7 +114,7 @@ export function MyTimetable({
               Salas segundo o USPolis: confira antes da primeira aula.
             </ThemedText>
             {missing.length > 0 && (
-              <ThemedText type="small">
+              <ThemedText>
                 Fora das turmas deste semestre:{' '}
                 {missing.map((key) => key.replace('|', ', turma ')).join('; ')}.
               </ThemedText>
@@ -128,7 +128,7 @@ export function MyTimetable({
                 const [code, section] = key.split('|');
                 return (
                   <View key={key} style={styles.row}>
-                    <ThemedText type="small" style={styles.grow}>
+                    <ThemedText style={styles.grow}>
                       {code} {subjects.get(code)?.name}, turma {section}
                     </ThemedText>
                     <Chip
@@ -169,7 +169,7 @@ export function MyTimetable({
             )}
           </View>
           {message && (
-            <ThemedText type="small" aria-live="polite" selectable>
+            <ThemedText aria-live="polite" selectable style={styles.intro}>
               {message}
             </ThemedText>
           )}
@@ -183,6 +183,9 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.three,
   },
+  intro: {
+    maxWidth: MaxTextWidth,
+  },
   box: {
     gap: Spacing.two,
   },
@@ -193,6 +196,7 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: Spacing.two,
+    maxWidth: 720,
   },
   row: {
     flexDirection: 'row',

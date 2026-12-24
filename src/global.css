@@ -1,11 +1,265 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+/*
+ * Só o que o React Native não faz sozinho na web: medidas que mudam com a largura da tela, :hover,
+ * foco do teclado e impressão. As cores vêm de variáveis geradas de src/constants/theme.ts
+ * (src/lib/theme-css.ts); não escreva cor aqui. Os componentes ligam estas classes por webClass()
+ * (src/lib/web-class.ts). "#root" na frente faz a regra valer mais que o estilo do componente.
+ */
+body {
+  background: var(--c-background);
+}
+::selection {
+  background: var(--c-accent);
+  color: var(--c-onAccent);
+}
+#root {
+  --m: max(20px, calc((100vw - 1200px) / 2));
+  -webkit-tap-highlight-color: transparent;
+}
+#root :focus-visible {
+  outline: 3px solid var(--c-text);
+  outline-offset: 3px;
+}
+#root .tone-brand :focus-visible,
+#root .tone-brand:focus-visible {
+  outline-color: var(--c-accent);
+}
+#root h1,
+#root h2,
+#root h3 {
+  text-wrap: balance;
+}
+
+/* Links, opções e botões */
+#root .link {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1.5px;
+}
+#root .link:hover {
+  text-decoration-thickness: 3px;
+}
+#root .chip,
+#root .button {
+  cursor: pointer;
+  user-select: none;
+}
+#root .chip:hover:not(.chip-on) {
+  background-color: var(--c-backgroundSelected);
+}
+#root .button:hover:not([aria-disabled='true']) {
+  background-color: var(--c-heading);
+}
+#root .button:hover:not([aria-disabled='true']) * {
+  color: var(--c-background) !important;
+}
+#root .button[aria-disabled='true'] {
+  cursor: default;
+}
+#root .input::placeholder {
+  color: var(--c-textSecondary);
+  opacity: 1;
+}
+
+/* Desenhos */
+#root .art {
+  display: block;
+}
+#root .art-svg,
+#root .art-svg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Cabeçalho: no topo; no celular, a navegação desce para o pé da tela */
+#root .topbar {
+  height: 76px;
+  justify-content: center;
+}
+#root .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  margin-right: auto;
+}
+#root .seal {
+  display: block;
+}
+#root .nav {
+  flex-direction: row;
+  gap: 30px;
+}
+#root .nav-link {
+  border-bottom: 3px solid transparent;
+  padding: 7px 0;
+}
+#root .nav-link:hover {
+  border-color: var(--c-onBrand);
+}
+#root .nav-link-on {
+  border-color: var(--c-accent);
+}
+#root .nav-icon {
+  display: none;
+}
+
+/* Faixa da Minerva: --mw é o tamanho dela; um pedaço sempre fica fora da tela */
+#root .cover {
+  --mw: clamp(300px, 46vw, 600px);
+}
+#root .cover > div:last-child {
+  min-height: 190px;
+  padding-bottom: 34px;
+}
+#root .cover-title {
+  max-width: 60%;
+}
+#root .minerva {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: var(--mw);
+  background-position: right max(calc(var(--mw) * -0.2), calc(var(--m) - 190px)) top
+    calc(var(--mw) * -0.2);
+}
+#root .cover-home {
+  --mw: clamp(430px, 58vw, 760px);
+}
+#root .cover-home > div:last-child {
+  min-height: 388px;
+}
+#root .cover-home .minerva {
+  background-position: right max(calc(var(--mw) * -0.16), calc(var(--m) - 190px)) top -96px;
+}
+#root .hero-title {
+  font-size: clamp(44px, 7vw, 92px);
+  line-height: 0.94;
+}
+#root .hero-text {
+  max-width: 25em;
+}
+
+/* Faixas da página */
+#root .band {
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+#root .band-tight {
+  padding-top: 0;
+}
+
+/* Rodapé */
+#root .footer-drawing {
+  display: block;
+  flex: 1.3 1 340px;
+  min-width: 0;
+  width: 100%;
+  max-width: 660px;
+  height: auto;
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  #root .topbar {
+    height: 62px;
+  }
+  #root .seal {
+    width: 38px;
+    height: 38px;
+  }
+  #root .brand-text {
+    font-size: 18px;
+  }
+  #root .slot {
+    margin-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  #root .nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 3;
+    gap: 0;
+    height: calc(62px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--c-background);
+    border-top: 1px solid var(--c-backgroundElement);
+  }
+  #root .nav-link,
+  #root .nav-link:hover {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    padding: 0;
+  }
+  #root .nav-text {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  #root .nav-icon {
+    display: block;
+    width: 23px;
+    height: 23px;
+    color: var(--c-text);
+  }
+  #root .nav-link-on {
+    background: var(--c-onBrand);
+  }
+  #root .nav-link-on .nav-text,
+  #root .nav-link-on .nav-icon {
+    color: var(--c-brand);
+  }
+  #root .nav-link:focus-visible {
+    outline-offset: -4px;
+  }
+  #root .cover > div:last-child {
+    min-height: 132px;
+    padding-bottom: 22px;
+  }
+  #root .cover-title {
+    max-width: calc(100vw - 132px);
+  }
+  #root .cover-title-long {
+    font-size: 27px;
+    line-height: 1.05;
+  }
+  #root .minerva {
+    background-position: right -190px top -46px;
+  }
+  #root .cover-home > div:last-child {
+    min-height: 376px;
+    justify-content: flex-start;
+    padding-top: 26px;
+  }
+  #root .cover-home .minerva {
+    background-size: 430px;
+    background-position: right -150px top 128px;
+  }
+  #root .hero-text {
+    max-width: 9.6em;
+  }
+  #root .band {
+    padding-top: 38px;
+    padding-bottom: 44px;
+  }
+  #root .band-tight {
+    padding-top: 0;
+  }
+  #root .footer-drawing {
+    margin: 0 -20px;
+    width: calc(100% + 40px);
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #root .chip,
+  #root .button,
+  #root .nav-link {
+    transition:
+      background-color 0.15s ease-out,
+      border-color 0.15s ease-out;
+  }
 }
 
 /* Versão para imprimir da Minha grade (Salas e grade): sai só o bloco #timetable-print, com o
@@ -23,4 +277,170 @@
     max-height: none !important;
     overflow: visible !important;
   }
+}
+
+/* Linha do tempo dos bandejões: no computador, o nome fica ao lado da faixa e o prato, dentro dela */
+#root .tl-hour {
+  transform: translateX(-50%);
+}
+#root .tl-hour:first-child {
+  transform: none;
+}
+#root a.tl-slot {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+#root a.tl-slot:hover .tl-slot-text {
+  text-decoration: underline;
+}
+@media (min-width: 761px) {
+  #root .home-below {
+    margin-bottom: -64px;
+  }
+  #root .tl-scale {
+    left: 270px;
+  }
+  #root .tl-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+  }
+  #root .tl-name {
+    width: 270px;
+    align-self: center;
+    padding-right: 20px;
+  }
+  #root .tl-dish {
+    display: none;
+  }
+  #root .tl-track {
+    flex: 1;
+    height: 54px;
+  }
+}
+@media (max-width: 760px) {
+  #root .tl-minor,
+  #root .tl-slot-text {
+    display: none;
+  }
+  #root .home-below {
+    margin-bottom: -44px;
+  }
+}
+
+/* Linha que é um botão inteiro (os outros bandejões) */
+#root .row-button {
+  cursor: pointer;
+}
+#root .row-button:hover .row-button-title {
+  text-decoration: underline;
+}
+
+/* Bandeja: no celular, duas colunas (o próprio componente); no computador, a bandeja deitada */
+#root .tray-juice {
+  display: none;
+}
+@media (min-width: 761px) {
+  #root .tray {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 228px 214px;
+    gap: 17px;
+    padding: 22px;
+    border-radius: 44px;
+  }
+  #root .tray-well {
+    min-height: 0;
+    border-radius: 34px;
+    padding: 0 20px 15px;
+  }
+  #root .tray-main {
+    grid-column: span 5;
+    grid-row: span 2;
+    padding: 0 28px 24px;
+  }
+  #root .tray-main-name {
+    font-size: clamp(26px, 2.7vw, 36px);
+    line-height: 1.02;
+  }
+  #root .tray-rice {
+    grid-column: span 5;
+  }
+  #root .tray-side {
+    grid-column: span 3;
+  }
+  #root .tray-small {
+    grid-column: span 2;
+  }
+  #root .tray-juice {
+    display: flex;
+    grid-column: span 2;
+    align-self: center;
+    aspect-ratio: 1;
+    margin: 0 10px;
+    padding: 0;
+    border-radius: 50%;
+  }
+}
+
+/* Agenda: o ano em azulejos e o contador, que vira como um placar */
+#root .year-grid {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+#root .year-short {
+  display: none;
+}
+#root .day {
+  cursor: pointer;
+}
+#root .day:hover {
+  background-color: var(--c-backgroundElement);
+}
+@keyframes flip {
+  from {
+    transform: perspective(700px) rotateX(-88deg);
+  }
+}
+#root .flip {
+  transform-origin: 50% 12%;
+  animation: flip 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (max-width: 760px) {
+  #root .year-long {
+    display: none;
+  }
+  #root .year-short {
+    display: block;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .flip {
+    animation: none;
+  }
+}
+
+/* Painel dos grupos de extensão: um azulejo por grupo */
+#root .wall-tile {
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+#root .wall-tile:hover {
+  transform: scale(1.1);
+  z-index: 1;
+}
+
+/* Futebol de botão */
+#root .pitch {
+  user-select: none;
+}
+#root .disc {
+  cursor: grab;
+  text-decoration: none;
+  touch-action: none;
+}
+#root .disc:focus-visible {
+  outline-color: var(--c-accent);
 }

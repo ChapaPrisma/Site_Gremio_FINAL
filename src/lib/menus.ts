@@ -1,11 +1,10 @@
-import { todayInSaoPaulo } from './calendar';
+import { todayInSaoPaulo, weekdayOf } from './calendar';
 import { readItem, writeItem } from './storage';
 import { supabase } from './supabase';
+import { isClosedMeal } from './tray';
 
 // Cardápio dos bandejões. Os dados chegam ao banco por uma busca agendada na USP
 // (supabase/migrations/*_create_menus.sql); aqui só lemos as tabelas.
-// Fica fora das telas para que site e app, e a tela nova que virá com a identidade
-// visual, usem a mesma lógica.
 
 export type Meal = 'lunch' | 'dinner';
 
@@ -16,6 +15,9 @@ export type MealMenu = {
   isClosed: boolean;
   calories: number | null;
   note: string | null;
+  // Horário do bandejão nesse dia da semana (HH:MM:SS). null quando não está cadastrado.
+  opens: string | null;
+  closes: string | null;
 };
 
 export type RestaurantDay = {
@@ -42,6 +44,7 @@ type Row = {
   id: number;
   name: string;
   menu_checked_at: string | null;
+  restaurant_hours: { weekday: number; meal: string; opens_at: string; closes_at: string }[];
   menus: {
     date: string;
     meal: Meal;
@@ -64,6 +67,7 @@ export function groupByDay(rows: Row[]): WeekMenus {
     days: dates.map((date) => ({
       date,
       restaurants: rows.map((row) => {
+        const weekday = weekdayOf(date);
         const meals = row.menus
           .filter((menu) => menu.date === date)
           .sort((a, b) => mealOrder.indexOf(a.meal) - mealOrder.indexOf(b.meal));
@@ -71,13 +75,20 @@ export function groupByDay(rows: Row[]): WeekMenus {
           restaurantId: row.id,
           name: row.name,
           weekNote: meals.find((menu) => menu.week_note)?.week_note ?? null,
-          meals: meals.map((menu) => ({
-            meal: menu.meal,
-            items: menu.items,
-            isClosed: menu.is_closed,
-            calories: menu.calories,
-            note: menu.note,
-          })),
+          meals: meals.map((menu) => {
+            const hours = row.restaurant_hours.find(
+              (item) => item.weekday === weekday && item.meal === menu.meal,
+            );
+            return {
+              meal: menu.meal,
+              items: menu.items,
+              isClosed: isClosedMeal(menu.items, menu.is_closed),
+              calories: menu.calories,
+              note: menu.note,
+              opens: hours?.opens_at ?? null,
+              closes: hours?.closes_at ?? null,
+            };
+          }),
         };
       }),
     })),
@@ -89,7 +100,7 @@ export async function fetchWeekMenus(): Promise<WeekMenus> {
   const { data, error } = await supabase
     .from('restaurants')
     .select(
-      'id, name, menu_checked_at, menus(date, meal, items, is_closed, calories, note, week_note)',
+      'id, name, menu_checked_at, restaurant_hours(weekday, meal, opens_at, closes_at), menus(date, meal, items, is_closed, calories, note, week_note)',
     )
     .gte('menus.date', todayInSaoPaulo())
     .order('position');

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
+import { RuledRow } from '@/components/ruled-row';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { searchSubjects, timetableKey, type Room, type Subject } from '@/lib/timetable';
 
 import { SectionInfo, SubjectSearchInput } from './section-info';
@@ -27,12 +28,12 @@ export function ClassSearch({
 
   return (
     <View style={styles.section}>
-      <ThemedText>
+      <ThemedText style={styles.intro}>
         A sua grade oficial, com as turmas em que você está matriculado, fica no JupiterWeb. Procure
         aqui cada disciplina e a sua turma para ver a sala de cada aula.
       </ThemedText>
       <SubjectSearchInput label="Disciplina" value={query} onChange={setQuery} />
-      <ThemedText type="small" themeColor="textSecondary" aria-live="polite">
+      <ThemedText themeColor="textSecondary" aria-live="polite">
         {query.trim().length < 2
           ? `${subjects.size} disciplinas com turma neste semestre.`
           : found.length === 0
@@ -42,10 +43,7 @@ export function ClassSearch({
               : `${found.length} ${found.length === 1 ? 'disciplina encontrada' : 'disciplinas encontradas'}.`}
       </ThemedText>
       {found.map((subject) => (
-        <View key={subject.code} style={styles.subject}>
-          <ThemedText type="smallBold" role="heading" aria-level={2}>
-            {subject.code} {subject.name}
-          </ThemedText>
+        <RuledRow key={subject.code} title={`${subject.code} ${subject.name}`}>
           {subject.sections.map((section) => {
             const key = timetableKey(subject.code, section.code);
             const inTimetable = timetable.includes(key);
@@ -64,7 +62,7 @@ export function ClassSearch({
               </View>
             );
           })}
-        </View>
+        </RuledRow>
       ))}
     </View>
   );
@@ -74,8 +72,8 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.three,
   },
-  subject: {
-    gap: Spacing.three,
+  intro: {
+    maxWidth: MaxTextWidth,
   },
   item: {
     gap: Spacing.two,

@@ -1,14 +1,19 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { PageList, type PageListItem } from '@/components/page-list';
+import { RuledRow } from '@/components/ruled-row';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextField } from '@/components/text-field';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Spacing } from '@/constants/theme';
+import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
-import { useTheme } from '@/hooks/use-theme';
 import { buildSearchIndex, searchDisciplines } from '@/lib/discipline-search';
 import {
   creditsText,
@@ -20,7 +25,7 @@ import {
   uspMcpUrl,
 } from '@/lib/disciplines';
 
-// Tela provisória: a busca de disciplinas e, antes de buscar, as do 1º semestre de cada curso.
+// A busca de disciplinas e, antes de buscar, as do 1º semestre de cada curso.
 // A busca roda no aparelho, sobre o catálogo guardado (src/lib/discipline-search.ts); o
 // catálogo vem do banco (src/lib/disciplines.ts), que o copia do JupiterWeb.
 
@@ -35,7 +40,6 @@ export const generateMetadata = () => pageMetadata(page);
 const maxResults = 20;
 
 export default function DisciplinesScreen() {
-  const theme = useTheme();
   const params = useLocalSearchParams<{ q?: string }>();
   const [query, setQuery] = useState(params.q ?? '');
   const state = useCachedData(fetchDisciplineCatalog, readCachedDisciplineCatalog);
@@ -65,56 +69,33 @@ export default function DisciplinesScreen() {
   };
 
   return (
-    <Screen>
+    <Screen title="Disciplinas">
       <PageHead title={page.title} />
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Disciplinas
-      </ThemedText>
-      <ThemedText>
-        Créditos, ementa, avaliação e bibliografia de cada disciplina, como estão no JupiterWeb.
-        Procure pelo código ou pelo nome. Apelidos como “calc 2”, “algelin” e “mecflu” também
-        funcionam.
-      </ThemedText>
-
-      <View style={styles.field}>
-        <ThemedText type="smallBold" nativeID="discipline-search-label">
-          Código ou nome da disciplina
-        </ThemedText>
-        <TextInput
+      <Section tone="yellow" split aside={<Scene name="library" />}>
+        <TextField
+          label="Código ou nome da disciplina"
+          hint="Apelidos como “calc 2”, “algelin” e “mecflu” também funcionam."
           value={query}
           onChangeText={changeQuery}
-          placeholder="Ex.: MAT2453 ou cálculo 2"
-          placeholderTextColor={theme.textSecondary}
-          aria-labelledby="discipline-search-label"
-          accessibilityLabel="Código ou nome da disciplina"
+          placeholder="MAT2453 ou cálculo 2"
           role="searchbox"
           autoCapitalize="none"
           autoCorrect={false}
           spellCheck={false}
           returnKeyType="search"
-          style={[
-            styles.input,
-            { color: theme.text, borderColor: theme.backgroundSelected, fontFamily: Fonts.sans },
-          ]}
         />
-      </View>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar as disciplinas. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: buscando na lista salva neste aparelho. As fichas que você ainda não abriu
-          precisam de internet.
+        <ThemedText>
+          Créditos, ementa, avaliação e bibliografia de cada disciplina, como estão no JupiterWeb.
         </ThemedText>
-      )}
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar as disciplinas. Tente de novo mais tarde."
+          offline="Sem conexão: buscando na lista salva neste aparelho. As fichas que você ainda não abriu precisam de internet."
+        />
+      </Section>
 
       {catalog && query.trim() !== '' && (
-        <View style={styles.group}>
-          <ThemedText type="subtitle" role="heading" aria-level={2}>
-            Resultados
-          </ThemedText>
+        <Section title="Resultados" split>
           {results.length > 0 ? (
             <PageList items={results.map((result) => item(result.code))} />
           ) : (
@@ -123,36 +104,32 @@ export default function DisciplinesScreen() {
               uma palavra do nome.
             </ThemedText>
           )}
-        </View>
+        </Section>
       )}
 
       {catalog && query.trim() === '' && (
-        <View style={styles.group}>
-          <ThemedText type="subtitle" role="heading" aria-level={2}>
-            1º semestre de cada curso
-          </ThemedText>
-          <ThemedText themeColor="textSecondary">
+        <Section title="1º semestre de cada curso">
+          <ThemedText style={styles.intro}>
             Como está a grade de cada curso no JupiterWeb. Alguns cursos começam por um ciclo básico
             comum.
           </ThemedText>
-          {catalog.courses.map((course) => (
-            <View key={course.id} style={styles.course}>
-              <ThemedText type="smallBold" role="heading" aria-level={3} style={styles.h3}>
-                {course.name}
-              </ThemedText>
-              <PageList items={course.firstSemester.map(({ code, kind }) => item(code, kind))} />
-            </View>
-          ))}
-        </View>
+          <View style={styles.courses}>
+            {catalog.courses.map((course) => (
+              <RuledRow key={course.id} title={course.name} level={3}>
+                <PageList items={course.firstSemester.map(({ code, kind }) => item(code, kind))} />
+              </RuledRow>
+            ))}
+          </View>
+        </Section>
       )}
 
-      <ThemedText type="small" themeColor="textSecondary">
-        Os dados são copiados aos poucos do JupiterWeb da USP, pelo caminho mapeado pelo projeto{' '}
-        <Link href={uspMcpUrl} target="_blank">
-          <ThemedText type="linkPrimary">usp-mcp</ThemedText>
-        </Link>
-        . Reclamar de uma disciplina vai ser possível depois do login.
-      </ThemedText>
+      <Section tone="ice">
+        <ThemedText style={styles.intro}>
+          Os dados são copiados aos poucos do JupiterWeb da USP, pelo caminho mapeado pelo projeto{' '}
+          <TextLink href={uspMcpUrl}>usp-mcp</TextLink>. Reclamar de uma disciplina vai ser possível
+          depois do login.
+        </ThemedText>
+      </Section>
     </Screen>
   );
 }
@@ -173,25 +150,10 @@ function describe(
 }
 
 const styles = StyleSheet.create({
-  field: {
-    gap: Spacing.one,
+  intro: {
+    maxWidth: MaxTextWidth,
   },
-  input: {
-    borderWidth: 1,
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
-    lineHeight: 24,
-  },
-  group: {
-    gap: Spacing.three,
-  },
-  course: {
-    gap: Spacing.two,
-  },
-  h3: {
-    fontSize: 18,
-    lineHeight: 26,
+  courses: {
+    marginTop: Spacing.two,
   },
 });

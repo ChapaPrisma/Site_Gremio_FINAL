@@ -1,14 +1,13 @@
-import { Link } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
-
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { guideItems, PageList } from '@/components/page-list';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
+import { Section } from '@/components/section';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { childrenOf, fetchPages, readCachedPages } from '@/lib/pages';
 
-// Tela provisória: a primeira tela do guia, com as páginas de primeiro nível.
+// A primeira tela do guia, com as páginas de primeiro nível.
 // Os textos vêm de public.pages; a lógica está em src/lib/pages.ts.
 
 const page: PageInfo = {
@@ -23,36 +22,46 @@ export default function GuideScreen() {
   const state = useCachedData(fetchPages, readCachedPages);
 
   return (
-    <Screen>
+    <Screen title="Guia">
       <PageHead title={page.title} />
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Guia
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar o guia. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando o guia salvo neste aparelho.
-        </ThemedText>
-      )}
-      {state.status === 'ready' && <PageList items={guideItems(childrenOf(state.data, null))} />}
-
-      <ThemedText type="subtitle" role="heading" aria-level={2}>
-        Sobre o site
-      </ThemedText>
-      <ThemedText>
-        <Link href="/guide/features">
-          <ThemedText type="linkPrimary">Funcionalidades</ThemedText>
-        </Link>
-        : o que o site deve ter.{' '}
-        <Link href="/guide/about">
-          <ThemedText type="linkPrimary">Sobre</ThemedText>
-        </Link>
-        : como o projeto é mantido.
-      </ThemedText>
+      <Section split aside={<Scene name="library" />}>
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar o guia. Tente de novo mais tarde."
+          offline="Sem conexão: mostrando o guia salvo neste aparelho."
+        />
+        {state.status === 'ready' && <PageList items={guideItems(childrenOf(state.data, null))} />}
+      </Section>
+      <Section tone="yellow" title="Sobre o site" split>
+        <PageList
+          items={[
+            {
+              key: 'features',
+              href: '/guide/features',
+              title: 'Funcionalidades',
+              description: 'O que o site deve ter.',
+            },
+            {
+              key: 'about',
+              href: '/guide/about',
+              title: 'Sobre',
+              description: 'Como o projeto é mantido.',
+            },
+            {
+              key: 'campus',
+              href: '/guide/campus',
+              title: 'Campus em 3D',
+              description: 'A Cidade Universitária em maquete, com os prédios e os circulares.',
+            },
+            {
+              key: 'pitch',
+              href: '/guide/button-football',
+              title: 'Futebol de botão',
+              description: 'Um campo em que cada botão abre uma página do site.',
+            },
+          ]}
+        />
+      </Section>
     </Screen>
   );
 }

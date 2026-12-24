@@ -1,10 +1,13 @@
-import { Link } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
+import { RuledRow } from '@/components/ruled-row';
+import { Scene } from '@/components/scene';
 import { Screen } from '@/components/screen';
+import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { todayInSaoPaulo } from '@/lib/calendar';
@@ -17,7 +20,7 @@ import {
   type Project,
 } from '@/lib/projects';
 
-// Tela provisória: os projetos do Grêmio com grupos de extensão e as parcerias com empresas, com
+// Os projetos do Grêmio com grupos de extensão e as parcerias com empresas, com
 // prazo e andamento. Os dados vêm de public.projects e public.project_updates
 // (src/lib/projects.ts). Só leitura: a diretoria vai lançar depois que o site tiver login.
 
@@ -48,62 +51,59 @@ export default function ProjectsScreen() {
   const today = todayInSaoPaulo();
 
   return (
-    <Screen>
+    <Screen
+      title="Projetos com grupos e empresas"
+      back={{
+        href: { pathname: '/guide/[slug]', params: { slug: 'gremio' } },
+        label: 'O Grêmio',
+      }}>
       <PageHead title={page.title} />
-      <Link href={{ pathname: '/guide/[slug]', params: { slug: 'gremio' } }}>
-        <ThemedText type="linkPrimary">← O Grêmio</ThemedText>
-      </Link>
-      <ThemedText type="title" role="heading" aria-level={1}>
-        Projetos com grupos e empresas
-      </ThemedText>
-      <ThemedText>
-        Cada projeto do Grêmio com um grupo de extensão ou com uma empresa aparece aqui, com início,
-        término previsto, o que busca atingir e as atualizações do andamento. O que uma parceria
-        pode apoiar está em{' '}
-        <Link href={{ pathname: '/guide/[slug]', params: { slug: 'parcerias' } }}>
-          <ThemedText type="linkPrimary">Conexão com empresas</ThemedText>
-        </Link>
-        .
-      </ThemedText>
-
-      {state.status === 'loading' && <ActivityIndicator accessibilityLabel="Carregando" />}
-      {state.status === 'error' && (
-        <ThemedText>Não foi possível carregar os projetos. Tente de novo mais tarde.</ThemedText>
-      )}
-      {state.status === 'ready' && state.offline && (
-        <ThemedText themeColor="textSecondary">
-          Sem conexão: mostrando os projetos salvos neste aparelho.
+      <Section split aside={<Scene name="workshop" />}>
+        <ThemedText type="lead">
+          Cada projeto do Grêmio com um grupo de extensão ou com uma empresa aparece aqui, com
+          início, término previsto, o que busca atingir e as atualizações do andamento.
         </ThemedText>
+        <ThemedText>
+          O que uma parceria pode apoiar está em{' '}
+          <TextLink href={{ pathname: '/guide/[slug]', params: { slug: 'parcerias' } }}>
+            Conexão com empresas
+          </TextLink>
+          .
+        </ThemedText>
+        <DataStatus
+          state={state}
+          error="Não foi possível carregar os projetos. Tente de novo mais tarde."
+          offline="Sem conexão: mostrando os projetos salvos neste aparelho."
+        />
+      </Section>
+
+      {state.status === 'ready' && (
+        <Section tone="ice">
+          {sections.map((section) => {
+            const list = projects.filter((project) => project.partnerKind === section.kind);
+            return (
+              <RuledRow key={section.kind} title={section.title}>
+                {list.length === 0 ? (
+                  <ThemedText>{section.empty}</ThemedText>
+                ) : (
+                  list.map((project) => (
+                    <ProjectItem key={project.id} project={project} today={today} />
+                  ))
+                )}
+              </RuledRow>
+            );
+          })}
+          <ThemedText type="small" themeColor="textSecondary">
+            Quem publica os projetos é a diretoria do Grêmio. Isso vai ser feito pelo próprio site
+            quando ele tiver login.
+          </ThemedText>
+        </Section>
       )}
-
-      {state.status === 'ready' &&
-        sections.map((section) => {
-          const list = projects.filter((project) => project.partnerKind === section.kind);
-          return (
-            <View key={section.kind} style={styles.section}>
-              <ThemedText type="subtitle" role="heading" aria-level={2}>
-                {section.title}
-              </ThemedText>
-              {list.length === 0 ? (
-                <ThemedText themeColor="textSecondary">{section.empty}</ThemedText>
-              ) : (
-                list.map((project) => (
-                  <ProjectCard key={project.id} project={project} today={today} />
-                ))
-              )}
-            </View>
-          );
-        })}
-
-      <ThemedText type="small" themeColor="textSecondary">
-        Quem publica os projetos é a diretoria do Grêmio. Isso vai ser feito pelo próprio site
-        quando ele tiver login.
-      </ThemedText>
     </Screen>
   );
 }
 
-function ProjectCard({ project, today }: { project: Project; today: string }) {
+function ProjectItem({ project, today }: { project: Project; today: string }) {
   // Projeto concluído não mostra o prazo que passou.
   const progress = project.status === 'done' ? null : deadlineProgress(project, today);
   const dates = [
@@ -112,8 +112,8 @@ function ProjectCard({ project, today }: { project: Project; today: string }) {
   ].filter(Boolean);
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedText type="smallBold" role="heading" aria-level={3} style={styles.cardTitle}>
+    <View style={styles.project}>
+      <ThemedText type="heading" role="heading" aria-level={3}>
         {project.title}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
@@ -135,7 +135,7 @@ function ProjectCard({ project, today }: { project: Project; today: string }) {
           ))}
         </View>
       )}
-    </ThemedView>
+    </View>
   );
 }
 
@@ -145,17 +145,9 @@ function formatDate(date: string) {
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: Spacing.three,
-  },
-  card: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+  project: {
     gap: Spacing.one,
-  },
-  cardTitle: {
-    fontSize: 18,
-    lineHeight: 26,
+    marginBottom: Spacing.three,
   },
   updates: {
     gap: Spacing.one,
