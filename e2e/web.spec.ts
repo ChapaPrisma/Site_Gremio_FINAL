@@ -111,6 +111,12 @@ const pages = [
     title: 'Onde fica cada engenharia · Grêmio Politécnico',
   },
   {
+    path: 'guide/campus',
+    name: 'campus-em-3d',
+    h1: 'Campus em 3D',
+    title: 'Campus em 3D · Grêmio Politécnico',
+  },
+  {
     path: 'guide/button-football',
     name: 'futebol-de-botao',
     h1: 'Futebol de botão',
@@ -283,6 +289,7 @@ test('guia: lista todas as ferramentas, e cada uma volta para ele', async ({ pag
     'disciplines',
     'extension-groups',
     'buildings',
+    'campus',
     'first-steps',
     'demands',
     'problems',

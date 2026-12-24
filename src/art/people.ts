@@ -171,9 +171,19 @@ const tray = (index: number) =>
   shape('M12-48h30l-3 5H15Z', '#c8d0de') +
   shape('M17-49q5-7 10 0ZM29-49q4-5 8 0Z', foods[index % foods.length]);
 
+const order = ['bia', 'ana', 'eva', 'caio', 'duda', 'fabio'] as const;
+
+// Uma pessoa da fila sozinha, para a maquete do campus. Os pés ficam na base do desenho.
+export const queuePerson = (index: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -116 82 120">${person(
+    order[index % order.length],
+    0,
+    0,
+    { pose: 'tray', holding: tray(index) },
+  )}</svg>`;
+
 // A fila do bandejão, de lado, cada um com a bandeja. O chão fica na base do desenho.
 export function queue(count = 6): string {
-  const order = ['bia', 'ana', 'eva', 'caio', 'duda', 'fabio'] as const;
   return `<svg viewBox="0 -12 ${count * 70 + 20} 124">${repeat(count, (i) =>
     person(order[i % order.length], 38 + i * 70, 110, {
       pose: 'tray',
