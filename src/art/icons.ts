@@ -18,6 +18,7 @@ const paths = {
   minus: 'M5 12h14',
   turnLeft: 'M4 10h10a5 5 0 0 1 0 10H9M8 6l-4 4 4 4',
   turnRight: 'M20 10H10a5 5 0 0 0 0 10h5M16 6l4 4-4 4',
+  close: 'M6 6l12 12M18 6 6 18',
   check: 'M5 13l4.5 4.5L19 7',
 };
 

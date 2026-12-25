@@ -189,9 +189,71 @@ const isPoli = (group: string) => /(^|: )EP\b/.test(group);
 // turma reservada (como obrigatória) a outra unidade, como IQ, IF, IME ou FEA: muitas disciplinas
 // dos departamentos da Poli não listam vaga para a Poli, só "Optativa Livre: Qualquer Unidade da
 // USP", e os alunos se matriculam nelas normalmente. Turma sem detalhe de vagas também fica.
-export function openToPoli(groups: string[]): boolean {
-  if (groups.length === 0 || groups.some(isPoli)) return true;
-  return !groups.some((group) => /^Obrigat/.test(group));
+//
+// Com o curso e o currículo do aluno, sai também a turma reservada só a outro curso da Poli.
+export function openToPoli(groups: string[], student: Student = {}): boolean {
+  const poli = groups.filter(isPoli);
+  if (poli.length === 0) return !groups.some((group) => /^Obrigat/.test(group));
+  const words = courseWords[student.course ?? ''];
+  return poli.some((group) => {
+    const name = withoutAccents(group);
+    const curriculum = curriculumOf(group);
+    if (student.curriculum && curriculum && curriculum !== student.curriculum) return false;
+    if (!words || name.includes('toda a unidade')) return true;
+    // Grupo da Poli que não fala de curso nenhum também serve.
+    return words.some((word) => name.includes(word)) || !/engenharia|ciclo/.test(name);
+  });
+}
+
+// "dcn" é o currículo novo (quem entrou em 2025 ou depois); "ec3", o anterior.
+export type Curriculum = 'dcn' | 'ec3';
+export type Student = { course?: string | null; curriculum?: Curriculum | null };
+
+// Como cada curso de public.courses aparece nos grupos de vagas do JupiterWeb.
+const courseWords: Record<string, string[] | undefined> = {
+  '3033-0': ['eletrica', 'eletronica e de sistemas'],
+  '3201-0': ['materiais', 'metalurg', 'nuclear'],
+  '3251-0': ['minas', 'petroleo'],
+  '3152-3000': ['ambiental'],
+  '3023-3000': ['civil'],
+  '3123-3000': ['computacao'],
+  '3084-3000': ['producao'],
+  '3045-3000': ['mecanica'],
+  '3113-3000': ['mecatronica'],
+  '3073-3000': ['naval'],
+  '3093-3000': ['quimica'],
+};
+
+const curriculumOf = (group: string): Curriculum | null =>
+  /\bDCN\b/.test(group) ? 'dcn' : /EC[ -]?3/i.test(group) ? 'ec3' : null;
+
+// A turma tem vaga reservada para o curso neste currículo?
+export function reservedFor(groups: string[], course: string, curriculum: Curriculum): boolean {
+  const words = courseWords[course] ?? [];
+  return groups.some(
+    (group) =>
+      isPoli(group) &&
+      words.some((word) => withoutAccents(group).includes(word)) &&
+      (curriculumOf(group) ?? curriculum) === curriculum,
+  );
+}
+
+// As obrigatórias do EC-3 de um curso com turma no semestre. O JupiterWeb não publica a grade desse
+// currículo: o que dá para saber é quais disciplinas reservam vaga obrigatória para o curso nele.
+export function requiredInEc3(
+  sections: { subjectCode: string; groups: string[] }[],
+  course: string,
+): string[] {
+  const codes = sections
+    .filter((section) =>
+      reservedFor(
+        section.groups.filter((group) => /^Obrigat/.test(group) && curriculumOf(group) === 'ec3'),
+        course,
+        'ec3',
+      ),
+    )
+    .map((section) => section.subjectCode);
+  return [...new Set(codes)].sort();
 }
 
 // ---------- Semestre letivo das turmas ----------

@@ -21,6 +21,8 @@ export type OccupationKind = 'class' | 'exam' | 'meeting' | 'event';
 
 export type Occupation = {
   roomId: number;
+  // O dia ("2027-03-10").
+  date: string;
   startsMin: number;
   endsMin: number;
   kind: OccupationKind;
@@ -147,36 +149,78 @@ export type BuildingRooms = {
   rooms: { room: Room; status: RoomStatus }[];
 };
 
-// As salas de cada prédio num minuto, as livres primeiro e, entre elas, as que ficam livres por
-// mais tempo. Prédios em ordem alfabética.
+// As ocupações de um dia, por sala.
+export function occupationsByRoom(
+  occupations: Occupation[],
+  date: string,
+): Map<number, Occupation[]> {
+  const byRoom = new Map<number, Occupation[]>();
+  for (const item of occupations) {
+    if (item.date !== date) continue;
+    const list = byRoom.get(item.roomId);
+    if (list) list.push(item);
+    else byRoom.set(item.roomId, [item]);
+  }
+  return byRoom;
+}
+
+// O dia de aulas: das 7h às 23h, como no USPolis.
+export const dayStart = 7 * 60;
+export const dayEnd = 23 * 60;
+export const curveStep = 30;
+
+// Quantas salas estão livres a cada meia hora do dia: a curva da abertura.
+export function freeCurve(rooms: Room[], byRoom: Map<number, Occupation[]>): number[] {
+  const points: number[] = [];
+  for (let minute = dayStart; minute < dayEnd; minute += curveStep) {
+    points.push(rooms.filter((room) => roomStatus(byRoom.get(room.id) ?? [], minute).free).length);
+  }
+  return points;
+}
+
+export type RoomFilter = { building: string | null; minCapacity: number; accessible: boolean };
+
+// As salas de verdade que passam nos filtros. Sala sem capacidade publicada só aparece quando a
+// pessoa não pede um tamanho.
+export function filterRooms(rooms: Room[], filter: RoomFilter): Room[] {
+  return rooms.filter(
+    (room) =>
+      !virtualRooms.includes(room.name) &&
+      (filter.building === null || room.building === filter.building) &&
+      (room.capacity ?? 0) >= filter.minCapacity &&
+      (!filter.accessible || room.accessible),
+  );
+}
+
+// Livre, livre por menos de uma hora ou ocupada: a cor do quadrado.
+export function roomTone(status: RoomStatus, minute: number): 'free' | 'short' | 'busy' {
+  if (!status.free) return 'busy';
+  return status.until !== null && status.until - minute < 60 ? 'short' : 'free';
+}
+
+// As salas de cada prédio num minuto. Prédios em ordem alfabética e salas na ordem do nome, para
+// cada quadrado ficar no lugar enquanto a hora muda.
 // "Salas" do USPolis que são aula à distância: não dá para usar nenhuma.
 const virtualRooms = ['Web', 'Remoto'];
 
 export function roomsByBuilding(
   rooms: Room[],
-  occupations: Occupation[],
+  byRoom: Map<number, Occupation[]>,
   minute: number,
 ): BuildingRooms[] {
-  const byRoom = new Map<number, Occupation[]>();
-  for (const item of occupations)
-    byRoom.set(item.roomId, [...(byRoom.get(item.roomId) ?? []), item]);
   const buildings = new Map<string, BuildingRooms>();
   for (const room of rooms) {
-    if (virtualRooms.includes(room.name)) continue;
     const group = buildings.get(room.building) ?? { building: room.building, total: 0, rooms: [] };
     group.total++;
     group.rooms.push({ room, status: roomStatus(byRoom.get(room.id) ?? [], minute) });
     buildings.set(room.building, group);
   }
-  const freeFor = (status: RoomStatus) => (status.free ? (status.until ?? 24 * 60) : -1);
   return [...buildings.values()]
     .sort((a, b) => a.building.localeCompare(b.building, 'pt-BR'))
     .map((group) => ({
       ...group,
-      rooms: group.rooms.sort(
-        (a, b) =>
-          freeFor(b.status) - freeFor(a.status) ||
-          a.room.name.localeCompare(b.room.name, 'pt-BR', { numeric: true }),
+      rooms: group.rooms.sort((a, b) =>
+        a.room.name.localeCompare(b.room.name, 'pt-BR', { numeric: true }),
       ),
     }));
 }
@@ -372,6 +416,8 @@ export type TimetableBlock = {
   endsOn: string | null;
   // Choca com uma aula de outra turma da grade.
   conflict: boolean;
+  // Horário que a pessoa reservou no montador (estágio, optativa de fora), sem turma nem sala.
+  reserved?: boolean;
 };
 
 // As aulas da grade, por dia e horário, e as turmas que não estão no semestre escolhido.
@@ -424,8 +470,16 @@ export function weeklyMinutes(blocks: TimetableBlock[]): number {
   return blocks.reduce((total, block) => total + block.end - block.start, 0);
 }
 
+// "14:00", "14h", "14h30" ou "1430" em minutos desde a meia-noite; null se não for um horário.
+export function parseTime(text: string): number | null {
+  const match = /^(\d{1,2})\s*[h:]?\s*(\d{2})?$/i.exec(text.trim());
+  if (!match) return null;
+  const minute = Number(match[1]) * 60 + Number(match[2] ?? 0);
+  return Number(match[1]) < 24 && Number(match[2] ?? 0) < 60 ? minute : null;
+}
+
 // Dia da semana de uma data "2027-03-01", com 0 = segunda.
-const weekdayOf = (date: string) => (new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7;
+export const weekdayOf = (date: string) => (new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7;
 
 // Fim da série: o último minuto do último dia de aula em São Paulo, em UTC (o formato exige UTC
 // quando o início tem fuso). São Paulo está em UTC-3 o ano todo.

@@ -267,6 +267,15 @@ export const PageMargin = 20;
 // O menor alvo de toque: 44 pontos no iOS, 48 no Android.
 export const TouchTarget = Platform.OS === 'android' ? 48 : 44;
 
+// Quadrados do mapa de salas (src/components/rooms/free-rooms.tsx), iguais no claro e no escuro. A
+// sala ocupada usa a superfície de apoio do tema.
+export const RoomColors = {
+  free: '#22704a',
+  onFree: '#ffffff',
+  short: '#ffc72c',
+  onShort: '#161c47',
+};
+
 // Cores do mapa do campus (src/components/campus-map.tsx), no tema claro e no escuro.
 export const MapColors = {
   light: {

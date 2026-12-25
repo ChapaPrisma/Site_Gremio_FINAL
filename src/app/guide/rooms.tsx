@@ -1,23 +1,31 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { Chip, ChipGroup } from '@/components/chip';
 import { DataStatus } from '@/components/data-status';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
-import { Builder } from '@/components/rooms/builder';
 import { ClassSearch } from '@/components/rooms/class-search';
 import { FreeRooms } from '@/components/rooms/free-rooms';
 import { MyTimetable } from '@/components/rooms/my-timetable';
-import { Screen } from '@/components/screen';
+import { Planner } from '@/components/rooms/planner';
+import { Screen, type ScreenScroll } from '@/components/screen';
 import { Section } from '@/components/section';
 import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { todayInSaoPaulo } from '@/lib/calendar';
-import { fetchRoomsData, readCachedRoomsData, readMyTimetable, saveMyTimetable } from '@/lib/rooms';
-import { periodOf } from '@/lib/schedule-builder';
+import {
+  fetchRoomsData,
+  readCachedRoomsData,
+  readMyTimetable,
+  saveMyTimetable,
+  type RoomsData,
+} from '@/lib/rooms';
+import type { Period } from '@/lib/schedule-builder';
+import { scrollToView } from '@/lib/scroll-to-view';
 import {
   buildSubjects,
   decodeTimetable,
@@ -26,8 +34,9 @@ import {
   type Room,
 } from '@/lib/timetable';
 
-// Quatro ferramentas em abas (src/components/rooms/). Os dados estão em src/lib/rooms.ts e a lógica
-// em src/lib/timetable.ts e src/lib/schedule-builder.ts.
+// Tudo numa página só, como no site antigo: salas livres, onde é a aula, montador e Minha grade
+// (src/components/rooms/). Os dados estão em src/lib/rooms.ts e a lógica em src/lib/timetable.ts e
+// src/lib/schedule-builder.ts.
 
 const page: PageInfo = {
   title: 'Salas e grade',
@@ -36,15 +45,6 @@ const page: PageInfo = {
 };
 
 export const generateMetadata = () => pageMetadata(page);
-
-type Tab = 'free' | 'search' | 'builder' | 'timetable';
-
-const tabs: { key: Tab; label: string }[] = [
-  { key: 'free', label: 'Salas livres' },
-  { key: 'search', label: 'Onde é a minha aula' },
-  { key: 'builder', label: 'Montador de grade' },
-  { key: 'timetable', label: 'Minha grade' },
-];
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', {
@@ -55,6 +55,31 @@ const formatDate = (iso: string) =>
     timeZone: 'America/Sao_Paulo',
   });
 
+// As turmas do semestre escolhido. Sem escolha, vale o semestre de `preferred`.
+function usePeriodSubjects(data: RoomsData | null, preferred: string | null) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const periods = useMemo(
+    () => periodsOf((data?.sections ?? []).map((section) => section.code)),
+    [data],
+  );
+  const period =
+    periods.find((item) => item.key === chosen) ??
+    periods.find((item) => item.key === preferred) ??
+    periods.at(-1) ??
+    null;
+  const key = period?.key ?? null;
+  const subjects = useMemo(() => subjectsOf(data, key), [data, key]);
+  return { periods, period, subjects, choose: setChosen };
+}
+
+const subjectsOf = (data: RoomsData | null, period: string | null) =>
+  buildSubjects(
+    data?.sections ?? [],
+    data?.classRooms ?? [],
+    new Map(Object.entries(data?.disciplineNames ?? {})),
+    period,
+  );
+
 export default function RoomsScreen() {
   const params = useLocalSearchParams<{ grade?: string }>();
   const state = useCachedData(fetchRoomsData, readCachedRoomsData);
@@ -62,10 +87,12 @@ export default function RoomsScreen() {
     const keys = decodeTimetable(params.grade);
     return keys.length > 0 ? keys : null;
   });
-  const [tab, setTab] = useState<Tab>(shared ? 'timetable' : 'free');
   const [mine, setMine] = useState<string[]>([]);
   const [now, setNow] = useState(() => new Date());
-  const [period, setPeriod] = useState<string | null>(null);
+  const scroll = useRef<ScreenScroll>(null);
+  const search = useRef<ViewInstance>(null);
+  const planner = useRef<ViewInstance>(null);
+  const timetable = useRef<ViewInstance>(null);
 
   useEffect(() => {
     readMyTimetable().then(setMine);
@@ -75,40 +102,19 @@ export default function RoomsScreen() {
   }, []);
 
   const data = state.status === 'ready' ? state.data : null;
-  const periods = useMemo(
-    () => periodsOf((data?.sections ?? []).map((section) => section.code)),
-    [data],
-  );
-  // O semestre que o USPolis cobre (o das aulas que estão acontecendo), o mais novo das salas.
-  const roomsPeriod = useMemo(
-    () => periodsOf((data?.classRooms ?? []).map((item) => item.classCode)).at(-1)?.key ?? null,
-    [data],
-  );
-  const timetableKeys = shared ?? mine;
-  // O semestre aberto, a não ser que a pessoa escolha outro: em "Onde é a minha aula", o do
-  // USPolis; na Minha grade, o das turmas dela; no montador, o mais novo (o da próxima matrícula).
-  const defaultPeriod =
-    (tab === 'search' && roomsPeriod) ||
-    (tab === 'timetable' &&
-      timetableKeys.length > 0 &&
-      periodOf(timetableKeys[0].split('|')[1] ?? '')?.key) ||
-    periods.at(-1)?.key ||
-    null;
-  const activePeriod =
-    period && periods.some((item) => item.key === period)
-      ? period
-      : defaultPeriod && periods.some((item) => item.key === defaultPeriod)
-        ? defaultPeriod
-        : (periods.at(-1)?.key ?? null);
-  const names = useMemo(() => new Map(Object.entries(data?.disciplineNames ?? {})), [data]);
-  const subjects = useMemo(
-    () => buildSubjects(data?.sections ?? [], data?.classRooms ?? [], names, activePeriod),
-    [data, names, activePeriod],
-  );
   const rooms = useMemo(
     () => new Map<number, Room>((data?.rooms ?? []).map((room) => [room.id, room])),
     [data],
   );
+  // O semestre que o USPolis cobre é o das aulas que estão acontecendo: a busca abre nele. O
+  // montador abre no mais novo, o da próxima matrícula. A Minha grade aceita turmas de qualquer um.
+  const roomsPeriod = useMemo(
+    () => periodsOf((data?.classRooms ?? []).map((item) => item.classCode)).at(-1)?.key ?? null,
+    [data],
+  );
+  const current = usePeriodSubjects(data, roomsPeriod);
+  const next = usePeriodSubjects(data, null);
+  const allSubjects = useMemo(() => subjectsOf(data, null), [data]);
 
   function updateMine(keys: string[]) {
     setMine(keys);
@@ -125,17 +131,41 @@ export default function RoomsScreen() {
     router.setParams({ grade: undefined });
   }
 
-  const today = todayInSaoPaulo(now);
-  const weekday = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
-  const currentPeriod = periods.find((item) => item.key === activePeriod);
+  const goTo = (section: RefObject<ViewInstance | null>) => () => {
+    if (scroll.current && section.current) scrollToView(scroll.current, section.current, 'start');
+  };
+
+  const timetableSection = data && (
+    <View ref={timetable}>
+      <Section tone="lilac" title="Minha grade">
+        <MyTimetable
+          keys={shared ?? mine}
+          shared={shared !== null}
+          subjects={allSubjects}
+          rooms={rooms}
+          today={todayInSaoPaulo(now)}
+          onRemove={(key) => updateMine(mine.filter((item) => item !== key))}
+          onClear={() => updateMine([])}
+          onAdoptShared={() => {
+            updateMine(shared ?? []);
+            leaveShared();
+          }}
+          onLeaveShared={leaveShared}
+        />
+      </Section>
+    </View>
+  );
 
   return (
-    <Screen title="Salas e grade" back={{ href: '/guide', label: 'Aluno' }} cover="classroom">
+    <Screen
+      title="Salas e grade"
+      back={{ href: '/guide', label: 'Aluno' }}
+      cover="classroom"
+      scrollRef={scroll}>
       <PageHead title={page.title} />
-      <Section tone="yellow">
-        <ThemedText type="lead" style={styles.intro}>
-          Salas livres agora, a sala de cada turma e um montador de grade, com dados do USPolis e do
-          JupiterWeb.
+      <Section>
+        <ThemedText type="lead" style={styles.text}>
+          Quais salas da Poli estão livres, onde é a sua aula e a sua grade com as salas certas.
         </ThemedText>
         <DataStatus
           state={state}
@@ -143,70 +173,58 @@ export default function RoomsScreen() {
           offline="Sem conexão: mostrando os dados salvos neste aparelho."
         />
         {data && (
-          <View style={styles.controls}>
-            <ChipGroup role="tablist" label="Seções">
-              {tabs.map((item) => (
-                <Chip
-                  key={item.key}
-                  role="tab"
-                  selected={tab === item.key}
-                  onPress={() => setTab(item.key)}>
-                  {item.key === 'timetable' && !shared && mine.length > 0
-                    ? `${item.label} (${mine.length})`
-                    : item.label}
-                </Chip>
-              ))}
-            </ChipGroup>
-            {tab !== 'free' && periods.length > 1 && (
-              <ChipGroup role="radiogroup" label="Semestre">
-                {periods.map((item) => (
-                  <Chip
-                    key={item.key}
-                    role="radio"
-                    selected={item.key === activePeriod}
-                    onPress={() => setPeriod(item.key)}>
-                    {`${item.term}º semestre de ${item.year}`}
-                  </Chip>
-                ))}
-              </ChipGroup>
-            )}
-          </View>
+          <ChipGroup>
+            <Chip role="button" onPress={goTo(search)}>
+              Onde é a minha aula?
+            </Chip>
+            <Chip role="button" onPress={goTo(planner)}>
+              Monte a sua grade
+            </Chip>
+            <Chip role="button" onPress={goTo(timetable)}>
+              {mine.length > 0 && !shared ? `Minha grade (${mine.length})` : 'Minha grade'}
+            </Chip>
+          </ChipGroup>
         )}
       </Section>
 
       {data && (
         <>
-          <Section>
-            <View
-              role="tabpanel"
-              aria-label={tabs.find((item) => item.key === tab)?.label}
-              style={styles.panel}>
-              {tab === 'free' && (
-                <FreeRooms
-                  data={data}
-                  today={today}
-                  minute={minuteInSaoPaulo(now)}
-                  weekday={weekday}
-                  now={now.getTime()}
-                />
-              )}
-              {tab !== 'free' && subjects.size === 0 && (
-                <ThemedText>
-                  As turmas ainda não chegaram do JupiterWeb. A busca roda de madrugada.
-                </ThemedText>
-              )}
-              {tab === 'search' && subjects.size > 0 && (
+          {/* Quem abre o link de uma grade vê a grade primeiro. */}
+          {shared && timetableSection}
+          <FreeRooms
+            data={data}
+            today={todayInSaoPaulo(now)}
+            minute={minuteInSaoPaulo(now)}
+            now={now.getTime()}
+          />
+          <View ref={search}>
+            <Section tone="ice" title="Onde é a minha aula?">
+              <PeriodChips {...current} />
+              {current.subjects.size === 0 ? (
+                <NoSections />
+              ) : (
                 <ClassSearch
-                  subjects={subjects}
+                  subjects={current.subjects}
                   rooms={rooms}
                   timetable={shared ? [] : mine}
                   onToggle={toggle}
                 />
               )}
-              {tab === 'builder' && subjects.size > 0 && (
-                <Builder
-                  subjects={subjects}
+            </Section>
+          </View>
+          <View ref={planner}>
+            <Section title="Monte a sua grade">
+              <PeriodChips {...next} />
+              {next.subjects.size === 0 ? (
+                <NoSections />
+              ) : (
+                <Planner
+                  data={data}
+                  subjects={next.subjects}
                   rooms={rooms}
+                  timetable={shared ? [] : mine}
+                  term={next.period?.term ?? 1}
+                  onToggle={toggle}
                   onUse={(codes, keys) => {
                     if (shared) leaveShared();
                     updateMine([
@@ -216,43 +234,36 @@ export default function RoomsScreen() {
                   }}
                 />
               )}
-              {tab === 'timetable' && (
-                <MyTimetable
-                  keys={timetableKeys}
-                  shared={shared !== null}
-                  subjects={subjects}
-                  rooms={rooms}
-                  today={today}
-                  onRemove={(key) => updateMine(mine.filter((item) => item !== key))}
-                  onClear={() => updateMine([])}
-                  onAdoptShared={() => {
-                    updateMine(shared ?? []);
-                    leaveShared();
-                  }}
-                  onLeaveShared={leaveShared}
-                />
-              )}
-            </View>
-          </Section>
+            </Section>
+          </View>
+          {!shared && timetableSection}
 
-          <Section tone="ice" title="De onde vêm os dados" split>
+          <Section
+            title="Quase tudo nesta página é do USPolis"
+            split
+            aside={
+              <Image
+                source={require('@/assets/images/uspolis.png')}
+                alt="Logo do USPolis"
+                contentFit="contain"
+                style={styles.logo}
+              />
+            }>
             <ThemedText>
-              Salas, ocupação e a sala de cada aula:{' '}
+              As salas, a ocupação delas e a sala de cada aula vêm do{' '}
               <TextLink href="https://www.uspolis.com.br/public/allocations">USPolis</TextLink>, o
-              sistema de alocação de salas da Poli, consultado no máximo uma vez por hora
-              {data.uspolisCheckedAt
-                ? ` (última consulta em ${formatDate(data.uspolisCheckedAt)})`
-                : ''}
-              .
+              sistema de alocação de salas da Poli. O crédito é todo deles: a gente só organiza o
+              que eles publicam. Para não sobrecarregar o sistema, a consulta é feita no máximo uma
+              vez por hora
+              {data.uspolisCheckedAt ? ` (a última em ${formatDate(data.uspolisCheckedAt)})` : ''}.
             </ThemedText>
             <ThemedText>
-              Turmas, horários e vagas: páginas públicas de turmas do JupiterWeb
-              {currentPeriod ? `, ${currentPeriod.term}º semestre de ${currentPeriod.year}` : ''}
+              Turmas, horários e vagas vêm das páginas públicas do JupiterWeb
               {data.jupiterCheckedAt
                 ? ` (última consulta em ${formatDate(data.jupiterCheckedAt)})`
                 : ''}
-              . As páginas são lidas de madrugada, aos poucos: as disciplinas com turma, em geral a
-              cada 3 dias. A ideia do montador e o caminho até as turmas vêm do{' '}
+              , lidas de madrugada, aos poucos: as disciplinas com turma, em geral a cada 3 dias. A
+              ideia do montador e o caminho até as turmas vêm do{' '}
               <TextLink href="https://github.com/matrusp/matrusp">MatrUSP</TextLink>.
             </ThemedText>
           </Section>
@@ -262,14 +273,45 @@ export default function RoomsScreen() {
   );
 }
 
+// Perto da matrícula, o JupiterWeb publica dois semestres ao mesmo tempo.
+function PeriodChips({
+  periods,
+  period,
+  choose,
+}: {
+  periods: Period[];
+  period: Period | null;
+  choose: (key: string) => void;
+}) {
+  if (periods.length < 2) return null;
+  return (
+    <ChipGroup role="radiogroup" label="Semestre">
+      {periods.map((item) => (
+        <Chip
+          key={item.key}
+          role="radio"
+          selected={item.key === period?.key}
+          onPress={() => choose(item.key)}>
+          {`${item.term}º semestre de ${item.year}`}
+        </Chip>
+      ))}
+    </ChipGroup>
+  );
+}
+
+function NoSections() {
+  return (
+    <ThemedText>As turmas ainda não chegaram do JupiterWeb. A busca roda de madrugada.</ThemedText>
+  );
+}
+
 const styles = StyleSheet.create({
-  intro: {
+  text: {
     maxWidth: MaxTextWidth,
   },
-  controls: {
-    gap: Spacing.three,
-  },
-  panel: {
-    gap: Spacing.four,
+  logo: {
+    width: 135,
+    height: 120,
+    marginTop: Spacing.two,
   },
 });
