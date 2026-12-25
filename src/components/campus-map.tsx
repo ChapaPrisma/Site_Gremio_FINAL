@@ -10,6 +10,7 @@ import {
   clampView,
   fitView,
   linePath,
+  positionAt,
   project,
   viewBox,
   zoomAt,
@@ -42,6 +43,7 @@ import { ThemedText } from './themed-text';
  *     labelBelow? (embaixo do ponto, quando ao lado cobriria outro nome) }.
  *   O label é o nome que o leitor de tela lê e o que onMarkerPress recebe junto com o id.
  * - onMarkerPress(id): chamada quando a pessoa toca num ponto. Sem ela, os pontos não reagem.
+ * - onPress(position): chamada com [lat, lon] quando a pessoa toca fora dos pontos.
  * - fitTo: pontos [lat, lon] que a vista enquadra. Quando a lista muda (outro objeto), o mapa
  *   enquadra de novo; memorize a lista para não reenquadrar a cada renderização. Vazia ou
  *   ausente: o mapa inteiro.
@@ -76,6 +78,7 @@ type CampusMapProps = {
   lines?: readonly MapLine[];
   markers?: readonly MapMarker[];
   onMarkerPress?: (id: string) => void;
+  onPress?: (position: LatLon) => void;
   fitTo?: readonly LatLon[];
   height?: number;
   credit?: boolean;
@@ -92,6 +95,7 @@ export function CampusMap({
   lines = [],
   markers = [],
   onMarkerPress,
+  onPress,
   fitTo,
   height: maxHeight = 380,
   credit = true,
@@ -132,6 +136,22 @@ export function CampusMap({
   const zoom = (factor: number, x: number, y: number) =>
     move((v) => zoomAt(v, factor, x, y, width, height));
 
+  // Com onPress, o toque é do mapa inteiro: vale o ponto mais perto do dedo ou, sem nenhum por
+  // perto, o lugar tocado.
+  const tap = (x: number, y: number) => {
+    if (!view || !onPress) return;
+    const position = positionAt(view, x, y, width, height);
+    const at = project(position);
+    const [closest] = markers
+      .map(({ id, position: where, size = 5 }) => {
+        const point = project(where);
+        return { id, gap: Math.hypot(point.x - at.x, point.y - at.y) * view.scale - size };
+      })
+      .sort((a, b) => a.gap - b.gap);
+    if (closest && closest.gap < 12) onMarkerPress?.(closest.id);
+    else onPress(position);
+  };
+
   const zoomBy = (factor: number) => zoom(factor, width / 2, height / 2);
 
   function onLayout(event: LayoutChangeEvent) {
@@ -146,10 +166,14 @@ export function CampusMap({
       <View style={[styles.frame, { height, backgroundColor: colors.background }]}>
         <View style={styles.fill} onLayout={onLayout} role="img" aria-label={accessibilityLabel}>
           {view && width > 0 && (
-            <MapGestures onPan={pan} onZoom={zoom}>
+            <MapGestures onPan={pan} onZoom={zoom} onTap={onPress && tap}>
               <Svg width={width} height={height} viewBox={viewBox(view, width, height)}>
                 <Path d={campusMap.layers.campus} fill={colors.campus} />
                 <Path d={campusMap.layers.water} fill={colors.water} />
+                <Path d={campusMap.layers.cepeusp} fill={colors.sports} />
+                <Path d={campusMap.layers.tracks} fill={colors.track} fillRule="evenodd" />
+                <Path d={campusMap.layers.courts} fill={colors.court} />
+                <Path d={campusMap.layers.pools} fill={colors.water} />
                 <Path
                   d={campusMap.layers.footpaths}
                   fill="none"
@@ -205,7 +229,9 @@ export function CampusMap({
                   return (
                     <G
                       key={marker.id}
-                      onPress={onMarkerPress ? () => onMarkerPress(marker.id) : undefined}
+                      onPress={
+                        onMarkerPress && !onPress ? () => onMarkerPress(marker.id) : undefined
+                      }
                       aria-label={marker.label}>
                       <Circle
                         cx={x}

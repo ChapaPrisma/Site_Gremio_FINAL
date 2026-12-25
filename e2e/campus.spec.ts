@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { walkingRoutesFrom } from '../src/lib/campus-routes';
 import { parsePath, toShapes } from '../src/lib/campus-scene/geometry';
 import { placeLabels, type LabelBox } from '../src/lib/campus-scene/labels';
 import { positionOn, trackInside } from '../src/lib/campus-scene/route';
 import { skyAt } from '../src/lib/campus-scene/sky';
+import { bienio, poliBuildings } from '../src/lib/poli-buildings';
 
 // Campus em 3D: primeiro as contas da maquete, sem navegador; depois a tela, com bandejões e linhas
 // simulados. O WebGL roda por software (SwiftShader), para o teste valer em máquina sem placa de vídeo.
@@ -176,6 +178,44 @@ test.describe('maquete: contas', () => {
   });
 });
 
+test.describe('caminho a pé: contas', () => {
+  const from = bienio.position;
+  const cepeusp = [-23.56202, -46.71757] as const;
+  const restaurants = [
+    [-23.55992, -46.72115],
+    [-23.56074, -46.7356],
+    [-23.56348, -46.7256],
+    [-23.55905, -46.73953],
+  ] as const;
+
+  test('chega a todos os lugares da maquete, sem atalho impossível', () => {
+    const routeTo = walkingRoutesFrom(from)!;
+    const buildings = poliBuildings.map(({ position }) => position);
+    for (const position of [...restaurants, cepeusp, ...buildings]) {
+      const straight = Math.hypot(
+        (position[0] - from[0]) * 110540,
+        (position[1] - from[1]) * 102040,
+      );
+      const { meters, points, minutes } = routeTo(position);
+      expect(meters).toBeGreaterThanOrEqual(straight * 0.999);
+      expect(meters).toBeLessThan(straight * 1.8 + 60);
+      expect(minutes).toBe(Math.max(1, Math.round(meters / 75)));
+      expect(points[0]).toEqual(from);
+      expect(points.at(-1)).toEqual(position);
+    }
+  });
+
+  test('a ida e a volta têm o mesmo tamanho', () => {
+    const there = walkingRoutesFrom(from)!(cepeusp).meters;
+    const back = walkingRoutesFrom(cepeusp)!(from).meters;
+    expect(back).toBeCloseTo(there, 3);
+  });
+
+  test('longe do campus não há caminho', () => {
+    expect(walkingRoutesFrom([-23.5, -46.6])).toBeNull();
+  });
+});
+
 test.describe('campus em 3D: tela', () => {
   test('abre com a maquete, sem erro no console, e parada não desenha nada', async ({ page }) => {
     const errors = collectErrors(page);
@@ -294,6 +334,57 @@ test.describe('campus em 3D: tela', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  test('tocar no chão traça o caminho até o bandejão mais perto, e dá para trocar o destino', async ({
+    page,
+  }) => {
+    await openCampus(page);
+    const label = page.locator('[data-place="civil"]');
+    await slow(label).toBeVisible();
+    // O chão ao lado do prédio da Civil.
+    const box = (await label.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2 + 110, box.y + 60);
+    await expect(page.getByText(/^\d+ min até o Bandejão/)).toBeVisible();
+    await expect(page.getByText('É o bandejão mais perto', { exact: false })).toBeVisible();
+    await slow(page.locator('[data-place="origin"]')).toBeVisible();
+
+    await page.getByRole('radio', { name: /^CEPEUSP, \d+ min/ }).click();
+    await expect(page.getByText(/^\d+ min até o CEPEUSP/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Abrir no Google Maps' })).toHaveAttribute(
+      'href',
+      /destination=-23\.56202,-46\.71757&travelmode=walking$/,
+    );
+    // Com o caminho aberto, um prédio da lista vira o destino.
+    await page.getByRole('button', { name: /^Mecânica, Mecatrônica e Naval/ }).click();
+    await expect(page.getByText(/^\d+ min até o prédio Mecânica/)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Apagar o caminho' }).click();
+    await expect(page.getByText(/min até o/)).toHaveCount(0);
+  });
+
+  test('pelo teclado: sair de um prédio da lista', async ({ page }) => {
+    await openCampus(page);
+    await page.getByRole('button', { name: /^Química \d+ min a pé/ }).press('Enter');
+    await page.getByRole('button', { name: 'Sair de: Química' }).press('Enter');
+    await expect(page.getByText(/^\d+ min até o Bandejão Químicas/)).toBeVisible();
+  });
+
+  test('?to abre com o caminho do Biênio até o lugar', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openCampus(page, 'guide/campus?to=restaurant-6');
+    await expect(page.getByText(/^\d+ min até o Bandejão Central/)).toBeVisible();
+    await expect(page.getByText(/saindo de: Biênio/)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('o CEPEUSP tem etiqueta e linha na lista', async ({ page }) => {
+    await openCampus(page);
+    await slow(scene(page)).toBeVisible();
+    const row = page.getByRole('button', { name: /^CEPEUSP/ });
+    await row.click();
+    await expect(row).toHaveAttribute('aria-pressed', 'true');
+    await slow(page.locator('[data-place="cepeusp"]')).toBeVisible();
   });
 
   test('a roda do mouse rola a página; com Ctrl, aproxima', async ({ page }) => {

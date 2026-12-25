@@ -29,12 +29,15 @@ export type SceneLine = {
   segments: readonly (readonly LatLon[])[];
 };
 
+// O caminho a pé escolhido. O primeiro ponto é a saída.
+export type SceneRoute = { points: readonly LatLon[] };
+
 // Para onde a maquete olha. Um objeto novo leva a câmera de novo, mesmo que o destino seja igual.
 export type SceneFocus =
   // "line": o trajeto da linha escolhida.
   | { view: 'poli' | 'campus' | 'line' }
-  // Um prédio ou um bandejão, pelo id.
-  | { view: 'place'; id: string };
+  // Um lugar da maquete ou o caminho a pé até ele, pelo id.
+  | { view: 'place' | 'route'; id: string };
 
 export type CampusSceneProps = {
   // O dia (AAAA-MM-DD) e a hora (minutos desde 0h) de São Paulo: mudam a luz.
@@ -43,6 +46,11 @@ export type CampusSceneProps = {
   buildings: readonly SceneBuilding[];
   restaurants: readonly SceneRestaurant[];
   line: SceneLine | null;
+  route: SceneRoute | null;
   focus: SceneFocus;
+  // Um dos lugares com nome.
+  onPlacePress: (id: string) => void;
+  // Qualquer outro ponto do campus.
+  onPointPress: (position: LatLon) => void;
   onFocusChange: (focus: SceneFocus) => void;
 };

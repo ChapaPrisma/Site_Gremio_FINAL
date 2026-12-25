@@ -1,6 +1,6 @@
 // Gera src/data/campus-map.json, o desenho do mapa da Cidade Universitária usado por
 // src/components/campus-map.tsx: o contorno do campus, a água, as ruas, os caminhos a pé e os
-// prédios (com os da Poli à parte), até o Metrô Butantã.
+// prédios (com os da Poli à parte), até o Metrô Butantã, e o CEPEUSP com as quadras e piscinas.
 //
 // Uso: node scripts/campus-map/build.mjs
 //
@@ -8,6 +8,8 @@
 //    tenta o próximo e depois espera).
 // 2. Projeta tudo em metros a partir do Biênio (x para leste, y para o sul, como no SVG),
 //    simplifica (Douglas-Peucker) e recorta no retângulo REGION.
+//    O ponto em que duas vias se encontram nunca é simplificado: é por ele que a rota a pé
+//    (src/lib/campus-routes.ts) passa de uma para a outra.
 // 3. Grava cada camada como um único caminho SVG (atributo `d`): a tela desenha poucos elementos,
 //    o que mantém o mapa leve no celular.
 //
@@ -52,6 +54,8 @@ const POLI_BUILDINGS = [
   'way/158960185', // Metalúrgica, Materiais e Nuclear
   'relation/6029676', // Semi-Industrial (Engenharia Química)
 ];
+// Centro de Práticas Esportivas da USP.
+const CEPEUSP = 153495125;
 const MAJOR_ROADS =
   'motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link';
 const STREETS = 'residential|unclassified|living_street|pedestrian|service';
@@ -70,6 +74,9 @@ rel(${CAMPUS_RELATION})->.campus;
   way["highway"~"^(${FOOTPATHS})$"](area.usp);
   way["building"](area.usp);
   relation["building"](area.usp);
+  way(${CEPEUSP});
+  way["leisure"~"^(pitch|swimming_pool|track)$"](area.usp);
+  relation["leisure"="track"](area.usp);
 );
 out geom;`;
 
@@ -80,7 +87,7 @@ async function overpass() {
         const response = await fetch(url, {
           method: 'POST',
           body: new URLSearchParams({ data: QUERY }),
-          headers: { 'User-Agent': 'site-gremio-poli/1.0 (mapa do campus)' },
+          headers: { 'User-Agent': 'campus-map-build/1.0' },
           signal: AbortSignal.timeout(240_000),
         });
         const text = await response.text();
@@ -248,10 +255,37 @@ function polygons(elements, tolerance) {
   return pathData(shapes, true);
 }
 
-function lines(elements, tolerance) {
-  const shapes = elements.flatMap((e) => clipLine(simplify(e.geometry.map(project), tolerance)));
+/** Simplifica cada via entre um cruzamento e outro. `junctions`: os nós com mais de uma via. */
+function lines(elements, tolerance, junctions) {
+  const shapes = elements.flatMap((e) => {
+    const points = e.geometry.map(project);
+    const kept = [points[0]];
+    let from = 0;
+    for (let i = 1; i < points.length; i++) {
+      if (i < points.length - 1 && !junctions.has(e.nodes[i])) continue;
+      kept.push(...simplify(points.slice(from, i + 1), tolerance).slice(1));
+      from = i;
+    }
+    return clipLine(kept);
+  });
   return pathData(shapes, false);
 }
+
+/** Os nós por onde passa mais de uma via. */
+function junctionsOf(ways) {
+  const seen = new Set();
+  const shared = new Set();
+  for (const way of ways) {
+    for (const node of new Set(way.nodes)) (seen.has(node) ? shared : seen).add(node);
+  }
+  return shared;
+}
+
+// Por onde não se passa a pé: a via é desenhada, mas a rota não a usa.
+const closedToWalkers = (e) =>
+  ['no', 'private'].includes(e.tags.foot) ||
+  (['no', 'private'].includes(e.tags.access) && !e.tags.foot) ||
+  /^(motorway|trunk)/.test(e.tags.highway);
 
 async function main() {
   console.log('Baixando do OpenStreetMap...');
@@ -264,6 +298,10 @@ async function main() {
       (e) => e.type === 'way' && new RegExp(`^(${pattern})$`).test(tag(e, 'highway')),
     );
   const buildings = elements.filter((e) => tag(e, 'building'));
+  const ways = highway(`${MAJOR_ROADS}|${STREETS}|${FOOTPATHS}`);
+  const junctions = junctionsOf(ways);
+  const cepeusp = elements.find((e) => e.type === 'way' && e.id === CEPEUSP);
+  const leisure = (kind) => elements.filter((e) => tag(e, 'leisure') === kind && e.id !== CEPEUSP);
   const water = elements.filter(
     (e) => tag(e, 'natural') === 'water' || tag(e, 'waterway') === 'riverbank',
   );
@@ -289,9 +327,14 @@ async function main() {
         2,
       ),
       water: polygons(water, 2),
-      majorRoads: lines(highway(MAJOR_ROADS), 2),
-      streets: lines(highway(STREETS), 2),
-      footpaths: lines(highway(FOOTPATHS), 1.5),
+      majorRoads: lines(highway(MAJOR_ROADS), 2, junctions),
+      streets: lines(highway(STREETS), 2, junctions),
+      footpaths: lines(highway(FOOTPATHS), 1.5, junctions),
+      closed: lines(ways.filter(closedToWalkers), 2, junctions),
+      cepeusp: polygons([cepeusp], 1.5),
+      courts: polygons(leisure('pitch'), 1),
+      tracks: polygons(leisure('track'), 1),
+      pools: polygons(leisure('swimming_pool'), 0.7),
       buildings: polygons(
         buildings.filter((e) => !poli.has(id(e))),
         0.7,

@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 
-import { MapColors } from '@/constants/theme';
+import { MapColors, SceneColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { LatLon } from '@/lib/campus-map';
-import { sceneBuildings } from '@/lib/campus-scene/places';
-import type { CampusSceneProps, SceneFocus, SceneLine } from '@/lib/campus-scene/types';
+import { cepeusp, sceneBuildings } from '@/lib/campus-scene/places';
+import type { CampusSceneProps, SceneFocus, SceneLine, SceneRoute } from '@/lib/campus-scene/types';
 
 import { CampusMap, type MapLine, type MapMarker } from './campus-map';
 
@@ -18,23 +18,32 @@ export function CampusSceneMap({
   buildings,
   restaurants,
   line,
+  route,
   focus,
-  onFocusChange,
+  onPlacePress,
+  onPointPress,
   height,
 }: CampusSceneProps & { height: number }) {
   const colors = MapColors[useColorScheme() === 'dark' ? 'dark' : 'light'];
-  const selected = focus.view === 'place' ? focus.id : null;
+  const selected = 'id' in focus ? focus.id : null;
 
   const places = useMemo(
-    () => new Map([...buildings, ...restaurants].map(({ id, position }) => [id, position])),
+    () =>
+      new Map([...buildings, ...restaurants, cepeusp].map(({ id, position }) => [id, position])),
     [buildings, restaurants],
   );
   // Memorizado: o mapa só reenquadra quando o destino muda.
-  const fitTo = useMemo(() => pointsOf(focus, places, line), [focus, places, line]);
+  const fitTo = useMemo(() => pointsOf(focus, places, line, route), [focus, places, line, route]);
 
-  const lines: MapLine[] = line
-    ? [{ id: line.id, segments: line.segments, color: line.color, width: 5 }]
-    : [];
+  const lines: MapLine[] = [
+    ...(line ? [{ id: line.id, segments: line.segments, color: line.color, width: 5 }] : []),
+    ...(route
+      ? [
+          { id: 'walk-casing', segments: [route.points], color: colors.markerStroke, width: 9 },
+          { id: 'walk', segments: [route.points], color: SceneColors.walk, width: 5 },
+        ]
+      : []),
+  ];
   const markers: MapMarker[] = [
     ...restaurants.map((restaurant) => ({
       id: restaurant.id,
@@ -45,14 +54,26 @@ export function CampusSceneMap({
       hollow: restaurant.state !== 'open',
       showLabel: restaurant.id === selected,
     })),
-    ...buildings.map((building) => ({
+    ...[...buildings, cepeusp].map((building) => ({
       id: building.id,
       position: building.position,
       label: building.name,
       color: colors.poliBuilding,
       size: building.id === selected ? 9 : 6,
-      showLabel: building.id === selected || building.id === 'bienio',
+      showLabel: building.id === selected || ['bienio', cepeusp.id].includes(building.id),
     })),
+    ...(route
+      ? [
+          {
+            id: 'origin',
+            position: route.points[0],
+            label: 'Saída',
+            color: SceneColors.walk,
+            size: 9,
+            showLabel: true,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -63,7 +84,8 @@ export function CampusSceneMap({
       fitTo={fitTo}
       height={height}
       credit={false}
-      onMarkerPress={(id) => onFocusChange({ view: 'place', id })}
+      onMarkerPress={(id) => id !== 'origin' && onPlacePress(id)}
+      onPress={onPointPress}
     />
   );
 }
@@ -72,10 +94,12 @@ function pointsOf(
   focus: SceneFocus,
   places: ReadonlyMap<string, LatLon>,
   line: SceneLine | null,
+  route: SceneRoute | null,
 ): readonly LatLon[] {
   if (focus.view === 'line' && line) return line.segments.flat();
+  if (focus.view === 'route' && route) return route.points;
   if (focus.view === 'campus') return [];
-  if (focus.view !== 'place') return sceneBuildings.map(({ position }) => position);
+  if (!('id' in focus)) return sceneBuildings.map(({ position }) => position);
   const at = places.get(focus.id);
   if (!at) return [];
   const [lat, lon] = at;

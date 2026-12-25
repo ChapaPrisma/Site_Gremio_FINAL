@@ -14,7 +14,7 @@ type Pointer = { x: number; y: number; startX: number; startY: number };
 // Quanto o ponteiro anda antes de virar arrasto. Até aí é um toque, que chega ao ponto do mapa.
 const dragThreshold = 4;
 
-export function MapGestures({ children, onPan, onZoom }: MapGesturesProps) {
+export function MapGestures({ children, onPan, onZoom, onTap }: MapGesturesProps) {
   const pointers = useRef(new Map<number, Pointer>());
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -56,6 +56,12 @@ export function MapGestures({ children, onPan, onZoom }: MapGesturesProps) {
   }
 
   function onPointerEnd(event: PointerEvent<HTMLDivElement>) {
+    const target = event.currentTarget;
+    // Sem captura, o ponteiro não chegou a arrastar: foi um toque.
+    if (event.type === 'pointerup' && !target.hasPointerCapture(event.pointerId)) {
+      const rect = target.getBoundingClientRect();
+      if (pointers.current.size === 1) onTap?.(event.clientX - rect.left, event.clientY - rect.top);
+    }
     pointers.current.delete(event.pointerId);
   }
 

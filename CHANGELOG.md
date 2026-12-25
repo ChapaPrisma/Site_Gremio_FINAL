@@ -4,6 +4,8 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-25
 
+- No Campus em 3D, tocar em qualquer ponto traça o caminho a pé até o bandejão mais perto, e dá para trocar o destino; o CEPEUSP ganha destaque com quadras, pistas e piscinas (#53)
+- O Cardápio mostra o caminho a pé até o bandejão escolhido e leva à maquete (#53)
 - A Loja deixa de ter o desenho de camiseta e só anuncia o que quer vender quando abrir (#52)
 - Salas e grade numa página só, como no site antigo: o número de salas livres e a curva do dia, os próximos sete dias, um quadrado por sala, montador para quem está no 1º ano e para quem escolhe as turmas, e a grade em quadro da semana (#51)
 - Grupos de extensão ganham os logos: no painel o azulejo vira e mostra o logo, e na lista é o contrário (#50)

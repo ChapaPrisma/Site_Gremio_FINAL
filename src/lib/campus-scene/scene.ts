@@ -3,6 +3,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  ConeGeometry,
   DataTexture,
   DirectionalLight,
   Group,
@@ -16,11 +17,13 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   PerspectiveCamera,
+  Plane,
   PlaneGeometry,
   Points,
   PointsMaterial,
   Raycaster,
   Scene,
+  SphereGeometry,
   SRGBColorSpace,
   Vector2,
   Vector3,
@@ -31,7 +34,7 @@ import {
 } from 'three';
 
 import { SceneColors } from '@/constants/theme';
-import { project } from '@/lib/campus-map';
+import { project, unproject, type LatLon, type Point } from '@/lib/campus-map';
 
 import {
   blendCamera,
@@ -52,9 +55,10 @@ import {
   wallGeometry,
   wallTexture,
 } from './meshes';
+import type { Shape } from './geometry';
 import { buildCampusModel, queueLength, queueOffset, type ModelBuilding } from './model';
 import { queueFigure } from './queue-figures';
-import { positionOn, trackInside, type Track } from './route';
+import { inSteps, positionOn, trackInside, type Track } from './route';
 import { skyAt } from './sky';
 import type {
   RestaurantState,
@@ -62,6 +66,7 @@ import type {
   SceneFocus,
   SceneLine,
   SceneRestaurant,
+  SceneRoute,
 } from './types';
 
 // A cena em 3D da maquete do campus. Só este arquivo e os vizinhos meshes.ts e queue-figures.ts
@@ -78,6 +83,8 @@ export type CampusScene = {
   setTime: (date: string, minutes: number) => void;
   setRestaurants: (states: ReadonlyMap<string, RestaurantState>) => void;
   setLine: (line: SceneLine | null) => void;
+  /** O caminho a pé, com um alfinete na saída. */
+  setRoute: (route: SceneRoute | null) => void;
   setBusMoving: (moving: boolean) => void;
   setCalm: (calm: boolean) => void;
   /** Leva a câmera até o destino; na primeira vez, já começa lá. */
@@ -86,8 +93,8 @@ export type CampusScene = {
   pan: (dx: number, dy: number) => void;
   /** Menor que 1 aproxima. */
   zoom: (factor: number, animated?: boolean) => void;
-  /** O lugar embaixo de um ponto da tela, em pixels. */
-  pick: (x: number, y: number) => string | null;
+  /** O que há embaixo de um ponto da tela, em pixels: um lugar (o id) ou um ponto do chão. */
+  pick: (x: number, y: number) => string | LatLon | null;
   resize: (width: number, height: number) => void;
   /** Falso: não desenha nada até voltar a ser verdadeiro. */
   setVisible: (visible: boolean) => void;
@@ -106,7 +113,11 @@ type Options = {
   onFrame: (anchors: ScreenAnchor[]) => void;
 };
 
+// A mesma faixa numa das larguras de routeWidths.
+type Ribbon = { from: number; mesh: Mesh<BufferGeometry, MeshBasicMaterial> };
+
 const flightMs = 900;
+const walkMs = 1100;
 const busSpeed = 45;
 // De longe, a faixa do trajeto engorda para continuar visível: a partir de que distância da câmera e
 // com que largura, em metros.
@@ -116,6 +127,7 @@ const routeWidths = [
   { from: 2200, width: 22 },
 ];
 const personHeight = 26;
+const pinHeight = 34;
 // O ângulo da vista de abertura: de sudoeste, com o rio ao fundo.
 const homeAngle = { heading: -0.32, tilt: 0.72 };
 const wideAngle = { heading: -0.32, tilt: 1 };
@@ -163,6 +175,14 @@ export async function createCampusScene({
     false,
     true,
   );
+  const flat = (shapes: readonly Shape[], height: number, material: Material) =>
+    add(new Mesh(flatGeometry(shapes.map((shape) => ({ shape, height }))), material), false, true);
+  const { sports } = model;
+  const sportsGround = new MeshLambertMaterial({ emissive: SceneColors.sports });
+  const sportsArea = flat(sports.area, 0.15, sportsGround);
+  flat(sports.tracks, 0.25, plain(SceneColors.track));
+  flat(sports.courts, 0.35, plain(SceneColors.court));
+  flat(sports.pools, 0.35, plain(SceneColors.water));
   const paths: [typeof model.streets, number, number, string][] = [
     [model.footpaths, 4, 0.4, SceneColors.footpath],
     [model.streets, 10, 0.7, SceneColors.road],
@@ -192,6 +212,7 @@ export async function createCampusScene({
       glows: false,
     },
     unknown: { color: SceneColors.building, walls: SceneColors.window, glows: false },
+    sports: { color: SceneColors.sportsBuilding, walls: SceneColors.sportsWindow, glows: true },
   };
   type Skin = keyof typeof skins;
   const skinTexture = ({ color, walls }: (typeof skins)[Skin]) => keep(wallTexture(color, walls));
@@ -202,6 +223,7 @@ export async function createCampusScene({
     open: skinTexture(skins.open),
     closed: skinTexture(skins.closed),
     unknown: skinTexture(skins.unknown),
+    sports: skinTexture(skins.sports),
   };
 
   function addBuildings(parts: readonly ModelBuilding[], skin: Skin) {
@@ -236,7 +258,9 @@ export async function createCampusScene({
     };
   }
 
+  roofMaterials.push(sportsGround);
   addBuildings(model.others, 'building');
+  addBuildings(sports.parts, 'sports');
   const poli = new Map(model.poli.map(({ id, parts }) => [id, addBuildings(parts, 'poli')]));
   const homes = new Map(
     model.restaurants.map(({ id, parts }) => [id, addBuildings(parts, 'unknown')]),
@@ -244,7 +268,7 @@ export async function createCampusScene({
   const edges = new LineBasicMaterial({ color: SceneColors.outline, transparent: true });
   const allParts = [
     ...model.others,
-    ...[...model.poli, ...model.restaurants].flatMap((p) => p.parts),
+    ...[...model.poli, ...model.restaurants, sports].flatMap((p) => p.parts),
   ];
   add(new LineSegments(edgeGeometry(allParts), edges));
 
@@ -313,8 +337,7 @@ export async function createCampusScene({
   const routeMaterial = new MeshBasicMaterial();
   // Contorno claro, para a faixa se destacar do chão à noite.
   const casingMaterial = new MeshBasicMaterial({ color: SceneColors.routeCasing });
-  // A mesma faixa em cada largura de routeWidths.
-  let routes: { from: number; mesh: Mesh<BufferGeometry, MeshBasicMaterial> }[] = [];
+  let routes: Ribbon[] = [];
   let track: Track | null = null;
   let traveled = 0;
   const bus = new Group();
@@ -332,6 +355,42 @@ export async function createCampusScene({
   }
   bus.visible = false;
   add(bus);
+
+  // ---- caminho a pé
+  const walkMaterial = new MeshBasicMaterial({ color: SceneColors.walk });
+  let walk: Ribbon[] = [];
+  let walkSpots: Spot[] = [];
+  // O caminho se desenha da saída ao destino. null: já está inteiro.
+  let walkStart: number | null = null;
+  const pin = new Group();
+  const tip = new Mesh(new ConeGeometry(7, pinHeight - 10, 16), walkMaterial);
+  tip.rotation.x = Math.PI;
+  tip.position.y = (pinHeight - 10) / 2;
+  const head = new Mesh(new SphereGeometry(10, 20, 14), walkMaterial);
+  head.position.y = pinHeight - 10;
+  const hole = new Mesh(new SphereGeometry(5, 14, 10), casingMaterial);
+  hole.position.y = pinHeight - 1;
+  pin.add(tip, head, hole);
+  pin.visible = false;
+  add(pin);
+
+  /** Troca uma faixa por outra, uma para cada largura de routeWidths. */
+  function redraw(
+    old: Ribbon[],
+    lines: Point[][],
+    height: number,
+    material: MeshBasicMaterial,
+  ): Ribbon[] {
+    for (const { mesh } of old) {
+      scene.remove(mesh);
+      mesh.geometry.dispose();
+    }
+    if (!lines.length) return [];
+    return routeWidths.flatMap(({ from, width: wide }) => [
+      { from, mesh: add(new Mesh(ribbonGeometry(lines, wide * 1.6, height), casingMaterial)) },
+      { from, mesh: add(new Mesh(ribbonGeometry(lines, wide, height + 0.8), material)) },
+    ]);
+  }
 
   // ---- luz
   const ambient = new HemisphereLight();
@@ -353,7 +412,7 @@ export async function createCampusScene({
   let adjusted = false;
 
   const centers = new Map(
-    [...model.poli, ...model.restaurants].map(({ id, center, height: top }) => [
+    [...model.poli, ...model.restaurants, sports].map(({ id, center, height: top }) => [
       id,
       { x: center.x, y: top, z: center.y },
     ]),
@@ -381,13 +440,17 @@ export async function createCampusScene({
           {
             x: center.x,
             z: center.z,
-            distance: 620 * Math.max(1, 0.9 / aspect),
+            distance: (target.id === sports.id ? 1300 : 620) * Math.max(1, 0.9 / aspect),
             heading: flight?.to.heading ?? view.heading,
             tilt: 0.66,
           },
           model.bounds,
         );
       }
+    }
+    if (target.view === 'route' && walkSpots.length) {
+      const fitted = fitCamera(walkSpots, homeAngle, aspect, { ...margins, x: 0.2 });
+      return { ...fitted, distance: Math.max(500, fitted.distance) };
     }
     if (target.view === 'campus') {
       const corners = model.ground.flatMap((shape) =>
@@ -432,13 +495,21 @@ export async function createCampusScene({
       view = blendCamera(flight.from, flight.to, k);
       if (k === 1) flight = null;
     }
+    if (walkStart !== null) {
+      const k = calm ? 1 : Math.min(1, Math.max(0, (time - walkStart) / walkMs));
+      for (const { mesh } of walk) {
+        const { count } = mesh.geometry.getAttribute('position');
+        mesh.geometry.setDrawRange(0, Math.ceil((count * k) / 3) * 3);
+      }
+      if (k === 1) walkStart = null;
+    }
     const riding = busMoving && track !== null && track.length > 0;
     if (riding) {
       traveled += seconds * busSpeed;
       moveBus();
     }
     render();
-    if (flight || riding) invalidate();
+    if (flight || riding || walkStart !== null) invalidate();
   }
 
   function render() {
@@ -455,9 +526,13 @@ export async function createCampusScene({
     const range = Math.max(
       ...routeWidths.map(({ from }) => from).filter((from) => view.distance >= from),
     );
-    for (const { from, mesh } of routes) mesh.visible = from === range;
-    // O ônibus também cresce de longe.
-    bus.scale.setScalar(Math.min(2.6, Math.max(1, view.distance / 1000)));
+    for (const { from, mesh } of [...routes, ...walk]) mesh.visible = from === range;
+    // O ônibus e o alfinete também crescem de longe.
+    const grown = Math.min(2.6, Math.max(1, view.distance / 1000));
+    bus.scale.setScalar(grown);
+    pin.scale.setScalar(grown);
+    const start = centers.get('origin');
+    if (start) start.y = pinHeight * grown;
     updateShadow();
     renderer.render(scene, camera);
     onFrame(anchors());
@@ -518,9 +593,10 @@ export async function createCampusScene({
   }
 
   const raycaster = new Raycaster();
-  const pickable = [...poli, ...homes].flatMap(([id, { meshes }]) =>
-    meshes.map((mesh) => [mesh, id] as const),
+  const pickable = [...poli, ...homes, [sports.id, { meshes: [sportsArea] }] as const].flatMap(
+    ([id, { meshes }]) => meshes.map((mesh) => [mesh, id] as const),
   );
+  const floor = new Plane(new Vector3(0, 1, 0));
   const idOf = new Map<Object3D, string>(pickable);
 
   // Prepara os programas da placa de vídeo sem travar a página.
@@ -565,11 +641,6 @@ export async function createCampusScene({
     },
 
     setLine(line) {
-      for (const { mesh } of routes) {
-        scene.remove(mesh);
-        mesh.geometry.dispose();
-      }
-      routes = [];
       track =
         line &&
         trackInside(
@@ -580,15 +651,26 @@ export async function createCampusScene({
       if (line && track) {
         routeMaterial.color.set(line.color);
         busPaint.color.set(line.color);
-        const lines = track.runs.map((run) => run.points);
-        routes = routeWidths.flatMap(({ from, width: wide }) => [
-          { from, mesh: add(new Mesh(ribbonGeometry(lines, wide * 1.6, 1.4), casingMaterial)) },
-          { from, mesh: add(new Mesh(ribbonGeometry(lines, wide, 2.2), routeMaterial)) },
-        ]);
       }
+      const lines = track?.runs.map((run) => run.points) ?? [];
+      routes = redraw(routes, lines, 1.4, routeMaterial);
       // A linha chega do banco depois da cena: só agora dá para enquadrar o trajeto.
       if (focus?.view === 'line' && !adjusted) flyTo(viewOf(focus));
       moveBus();
+      invalidate();
+    },
+
+    setRoute(route) {
+      const points = route?.points.map(project) ?? [];
+      walk = redraw(walk, points.length ? [inSteps(points)] : [], 2.6, walkMaterial);
+      walkStart = points.length ? performance.now() : null;
+      walkSpots = points.map((p) => ({ x: p.x, y: 0, z: p.y }));
+      pin.visible = points.length > 0;
+      centers.delete('origin');
+      if (points.length) {
+        pin.position.set(points[0].x, 1, points[0].y);
+        centers.set('origin', { ...walkSpots[0] });
+      }
       invalidate();
     },
 
@@ -604,8 +686,11 @@ export async function createCampusScene({
     setFocus(next) {
       const first = focus === null;
       focus = next;
-      const chosen = next.view === 'place' ? next.id : null;
+      const chosen = 'id' in next ? next.id : null;
       for (const [id, building] of poli) building.wear(id === chosen ? 'selected' : 'poli');
+      const ground = chosen === sports.id ? SceneColors.selectedWindow : SceneColors.sports;
+      sportsGround.color.set(ground);
+      sportsGround.emissive.set(ground);
       adjusted = false;
       if (first) {
         view = viewOf(next);
@@ -634,7 +719,9 @@ export async function createCampusScene({
     pick(x, y) {
       raycaster.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
       const hit = raycaster.intersectObjects([...idOf.keys()], false)[0];
-      return hit ? (idOf.get(hit.object) ?? null) : null;
+      if (hit) return idOf.get(hit.object) ?? null;
+      const spot = raycaster.ray.intersectPlane(floor, new Vector3());
+      return spot && unproject({ x: spot.x, y: spot.z });
     },
 
     resize(nextWidth, nextHeight) {
