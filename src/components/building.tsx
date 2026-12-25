@@ -183,7 +183,7 @@ export function Building({
             href="/union/shop"
             scene="shop"
             title="Loja"
-            detail="Desenhe a sua camiseta"
+            detail="Ainda não abriu"
           />
           <Room
             night={night}

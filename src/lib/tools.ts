@@ -99,11 +99,7 @@ export const unionTools: PageListItem[] = [
     'Projetos em andamento',
     'O que o Grêmio faz com grupos e empresas, com prazo e andamento.',
   ),
-  page(
-    '/union/shop',
-    'Loja',
-    'Ainda não abriu. Enquanto isso, desenhe a camiseta que você queria.',
-  ),
+  page('/union/shop', 'Loja', 'Ainda não abriu. Veja o que ela quer ter.'),
 ];
 
 export const visitorPages: PageListItem[] = [

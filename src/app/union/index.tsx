@@ -65,7 +65,7 @@ const fronts: SceneLink[] = [
     href: '/union/shop',
     scene: 'shop',
     title: 'Loja',
-    text: 'Ainda não abriu, mas a camiseta você já pode desenhar.',
+    text: 'Ainda não abriu. Veja o que ela quer ter.',
   },
 ];
 

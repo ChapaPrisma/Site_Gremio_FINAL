@@ -64,7 +64,7 @@ Situação: **não iniciado**, **no site** (feito no site, sem cuidado específi
 | Atlética | Pronto para app só na leitura (tabela vazia) | Feito: jogos em `public.matches`, lógica em `src/lib/matches.ts`, cópia no aparelho. Pendente: publicar com login; notificação de jogo |
 | Ex-alunos | Página e azulejo de turma prontos; rede não iniciada | O azulejo é calculado no aparelho. Baixar a imagem só existe na web (`class-tile-image.web.ts`); no app, `expo-sharing`. Pendente: rede entre ex-alunos, com envio de foto pela câmera ou galeria |
 | Vagas de estágio | Pronto para app só na leitura (tabela vazia) | Feito: `public.internships`, lógica em `src/lib/internships.ts`, cópia no aparelho; a inscrição abre o site da empresa. Pendente: publicar com login |
-| Loja | Vitrine: só o desenho da camiseta. Venda não iniciada | Confirmar as regras das lojas de apps para pagamento de produtos físicos |
+| Loja | Só o anúncio do que ela quer ter. Venda não iniciada | Confirmar as regras das lojas de apps para pagamento de produtos físicos |
 
 ## Lojas de apps
 

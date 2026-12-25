@@ -895,18 +895,6 @@
   }
 }
 
-/* ---------- Camiseta da Loja ---------- */
-@keyframes shirt-in {
-  from {
-    transform: scale(0.94) rotate(-2deg);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #root .shirt {
-    animation: shirt-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.4);
-  }
-}
-
 /* ---------- Cabeçalho e rodapé ---------- */
 #root .nav-home {
   display: none;
