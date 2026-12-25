@@ -191,10 +191,12 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 
 - **O ano acaba.** As datas de 2027 vão até 13 de dezembro de 2027. Depois disso, a lista mostra "Nenhuma data pela frente" e a grade fica sem traços, sem erro nenhum. O Calendário de 2028 precisa entrar antes, numa migração nova ([backend.md](backend.md#agenda)).
 - **A USP muda uma data no meio do ano.** O PDF pode ser republicado com outra data. Nada avisa: corrija a linha numa migração (`update`, mantendo o `id`, para o `.ics` de quem já importou atualizar em vez de duplicar).
+- **O nome de uma trilha muda.** As datas e a escolha guardada no aparelho se ligam à trilha pelo nome. Se um grupo de extensão mudar de nome, mude `events.track` na mesma migração; quem já o acompanhava precisa marcar de novo.
+- **Entra um centro acadêmico, uma modalidade ou um curso.** A lista está em [src/lib/tracks.ts](../src/lib/tracks.ts) e o logo, em [src/art/track-marks.ts](../src/art/track-marks.ts). Os grupos de extensão vêm do banco sozinhos.
 - **O endereço do PDF muda.** O link "Fonte" da tela quebra. Corrija `source_url`.
 - **Fuso.** As datas são de dia inteiro e "hoje" é calculado no fuso de São Paulo (`todayInSaoPaulo`). As contas de dia usam o meio-dia UTC, que não muda de dia em nenhum fuso. Se o motor JavaScript do app não tiver os dados de fuso, ver [Datas e fuso horário](#datas-e-fuso-horário).
 - **Calendários que leem o `.ics` de outro jeito.** O alarme da véspera (`TRIGGER:-PT15H`) funciona no calendário do iPhone; o Google Agenda ignora alarmes de arquivos importados. Um calendário que não respeite o `UID` duplica os eventos quando o arquivo é importado de novo.
-- **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 37 datas no `.ics`. Ao acrescentar ou corrigir datas, atualize esses números.
+- **Testes presos a 2027.** `e2e/agenda.spec.ts` para o relógio em 20/12/2026 e confere 28 datas no `.ics` do padrão e 37 em "Ver tudo". Ao acrescentar ou corrigir datas, atualize esses números.
 
 **Por onde começar:** `select track, min(starts_on), max(ends_on) from public.events group by track;` e `npx playwright test e2e/agenda.spec.ts`.
 

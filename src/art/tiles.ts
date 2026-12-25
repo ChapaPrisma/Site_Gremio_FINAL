@@ -73,31 +73,6 @@ export function tile({ shape, turn = 0, background, main, accent = main }: TileS
   return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${background}"/><g transform="rotate(${turn * 90} 50 50)">${shapes[shape](main, accent, background)}</g></svg>`;
 }
 
-// ---------- Agenda: um desenho por trilha ----------
-
-const trackTiles: TileSpec[] = [
-  { shape: 'leaf', background: tileColors.sky, main: tileColors.blue, accent: tileColors.blue },
-  { shape: 'dot', background: tileColors.brick, main: tileColors.white, accent: tileColors.white },
-  { shape: 'quarter', background: tileColors.yellow, main: tileColors.blue },
-  {
-    shape: 'flower',
-    background: tileColors.green,
-    main: tileColors.white,
-    accent: tileColors.yellow,
-  },
-  {
-    shape: 'corners',
-    background: tileColors.navy,
-    main: tileColors.sky,
-    accent: tileColors.yellow,
-  },
-];
-
-// index: posição da trilha em tracksOf (ordem alfabética). day: quantos dias depois do começo do
-// evento, para a semana de matrícula formar um desenho contínuo.
-export const trackTile = (index: number, day = 0): string =>
-  tile({ ...trackTiles[Math.max(0, index) % trackTiles.length], turn: day % 4 });
-
 // ---------- Grupos: a área dá as cores, o lugar na área dá a forma ----------
 
 const areaColors: [background: string, main: string, accent: string][] = [

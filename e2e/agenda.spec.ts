@@ -10,6 +10,7 @@ import {
   rangeLabel,
   type CalendarEvent,
 } from '../src/lib/calendar';
+import { allTracks, defaultFollowing, eventsFor, withLevel } from '../src/lib/tracks';
 
 // A Agenda: primeiro a lógica pura (src/lib/calendar.ts), sem navegador; depois a tela, com
 // as datas reais do banco (Calendário Escolar 2027 da USP). O relógio da página fica parado
@@ -144,20 +145,60 @@ test.describe('agenda: tela', () => {
     await expect(page.getByText('Não foi possível carregar a agenda')).toHaveCount(0);
   });
 
-  test('filtro por trilha', async ({ page }) => {
+  test('escolher o que acompanhar: busca, muda o nível e guarda no aparelho', async ({ page }) => {
     await openAgenda(page);
-    const fuvest = page.getByRole('radio', { name: 'Ingressantes pela Fuvest' });
-    await fuvest.click();
-    await expect(fuvest).toHaveAttribute('aria-checked', 'true');
-    await expect(
-      page
-        .getByRole('region', { name: 'Lista de datas' })
-        .getByText('Pré-matrícula virtual: 1ª chamada'),
-    ).toBeVisible();
-    await expect(page.getByText('Início das aulas do 1º semestre')).toHaveCount(0);
+    const list = page.getByRole('region', { name: 'Lista de datas' });
+    await expect(page.getByText(/^Você acompanha 2 trilhas, 1 como importante/)).toBeVisible();
+    await expect(list.getByText('Pré-matrícula virtual: 1ª chamada')).toHaveCount(0);
 
-    await page.getByRole('radio', { name: 'Todas as trilhas' }).click();
-    await expect(page.getByText('Início das aulas do 1º semestre')).toBeVisible();
+    await page.getByRole('button', { name: 'Escolher o que acompanhar' }).click();
+    const dialog = page.getByRole('dialog', { name: 'O que acompanhar' });
+    await dialog
+      .getByRole('radiogroup', { name: 'Ingressantes pela Fuvest' })
+      .getByRole('radio', { name: 'Discreto' })
+      .click();
+    // Uma trilha sem datas já pode ser marcada.
+    await dialog.getByRole('textbox', { name: 'Procurar' }).fill('naval');
+    await expect(
+      dialog.getByText('Centro Acadêmico de Engenharia Naval. Sem datas ainda'),
+    ).toBeVisible();
+    await expect(dialog.getByRole('radiogroup')).toHaveCount(2);
+    await dialog
+      .getByRole('radiogroup', { name: 'CEN' })
+      .getByRole('radio', { name: 'Importante' })
+      .click();
+    await dialog.getByRole('button', { name: 'Pronto' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await expect(page.getByText('Você acompanha 4 trilhas, 2 como importante.')).toBeVisible();
+    await expect(list.getByText('Pré-matrícula virtual: 1ª chamada')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Você acompanha 4 trilhas, 2 como importante.')).toBeVisible();
+  });
+
+  test('todos os tipos de trilha estão na escolha, com os grupos do banco', async ({ page }) => {
+    await openAgenda(page);
+    await page.getByRole('button', { name: 'Escolher o que acompanhar' }).click();
+    const dialog = page.getByRole('dialog', { name: 'O que acompanhar' });
+    for (const [name, track] of [
+      ['Provas', 'Provas: Mecatrônica'],
+      ['Centros acadêmicos', 'CMR'],
+      ['Atlética', 'Remo'],
+      ['Grupos de extensão', 'Poli Júnior'],
+      ['Palestras', 'Aulas Magnas'],
+    ]) {
+      await dialog.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+      await expect(dialog.getByRole('radiogroup', { name: track, exact: true })).toBeVisible();
+    }
+  });
+
+  test('"Ver tudo" mostra também o que não se acompanha', async ({ page }) => {
+    await openAgenda(page);
+    const list = page.getByRole('region', { name: 'Lista de datas' });
+    await page.getByRole('checkbox', { name: 'Ver tudo' }).click();
+    await expect(list.getByText('Pré-matrícula virtual: 1ª chamada')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Ver tudo' }).click();
+    await expect(list.getByText('Pré-matrícula virtual: 1ª chamada')).toHaveCount(0);
   });
 
   test('grade do mês: troca de mês, escolhe um dia e pula para a próxima data', async ({
@@ -180,10 +221,10 @@ test.describe('agenda: tela', () => {
 
     await page.getByRole('button', { name: 'Próximo mês' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Fevereiro de 2027' })).toBeVisible();
-    const day = page.getByRole('button', { name: /^terça, 16 de fevereiro de 2027: 2 datas$/ });
+    const day = page.getByRole('button', { name: /^terça, 2 de fevereiro de 2027: 1 data$/ });
     await day.click();
     await expect(day).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Pré-matrícula virtual: 2ª chamada')).toBeVisible();
+    await expect(page.getByText('Exclusão de disciplinas no Júpiter (1º semestre)')).toBeVisible();
 
     await page.screenshot({ path: 'screenshots/web/agenda-mes-375.png', fullPage: true });
     const pastEdge = await page.evaluate(
@@ -206,7 +247,7 @@ test.describe('agenda: tela', () => {
     await page.screenshot({ path: 'screenshots/web/agenda-mes-1440.png', fullPage: true });
   });
 
-  test('.ics: baixa as próximas datas da trilha escolhida, num arquivo válido', async ({
+  test('.ics: baixa as próximas datas do que se acompanha, num arquivo válido', async ({
     page,
   }) => {
     await openAgenda(page);
@@ -214,15 +255,16 @@ test.describe('agenda: tela', () => {
 
     const { filename, ics } = await downloadIcs(page);
     expect(filename).toBe('agenda-poli.ics');
-    // As 37 datas de 2027 estão todas pela frente em 20/12/2026; 19 são importantes.
-    expect(expectValidIcs(ics)).toBe(37);
-    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(19);
+    // Das 37 datas de 2027, 28 são das duas trilhas que já vêm marcadas: 18 de aulas, importantes, e
+    // 10 de matrícula, discretas.
+    expect(expectValidIcs(ics)).toBe(28);
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(18);
     expect(ics).toContain('SUMMARY:Início das aulas do 1º semestre\r\n');
     expect(ics).toContain('DTSTART;VALUE=DATE:20270111\r\nDTEND;VALUE=DATE:20270119\r\n');
-    await expect(page.getByText('37 datas foram para o arquivo agenda-poli.ics')).toBeVisible();
+    await expect(page.getByText('28 datas foram para o arquivo agenda-poli.ics')).toBeVisible();
 
-    await page.getByRole('radio', { name: 'Ingressantes pela Fuvest' }).click();
-    expect(expectValidIcs((await downloadIcs(page)).ics)).toBe(9);
+    await page.getByRole('checkbox', { name: 'Ver tudo' }).click();
+    expect(expectValidIcs((await downloadIcs(page)).ics)).toBe(37);
   });
 
   test('sem internet, mostra a cópia guardada; sem cópia, avisa', async ({ page, context }) => {
@@ -262,6 +304,35 @@ async function downloadIcs(page: Page) {
   return { filename: download.suggestedFilename(), ics };
 }
 
+test.describe('agenda: trilhas', () => {
+  test('a escolha da pessoa decide o que aparece e o que tem alarme', () => {
+    const events = [
+      event({ id: 1, important: false }),
+      event({ id: 2, track: 'Matrícula e prazos no Júpiter', important: true }),
+      event({ id: 3, track: 'CEC' }),
+    ];
+    const shown = (following = defaultFollowing) =>
+      eventsFor(events, following).map(({ id, important }) => [id, important]);
+    expect(shown()).toEqual([
+      [1, true],
+      [2, false],
+    ]);
+    expect(shown(withLevel(defaultFollowing, 'CEC', 'important'))).toHaveLength(3);
+    expect(shown(withLevel(defaultFollowing, 'Aulas, feriados e recessos', null))).toEqual([
+      [2, false],
+    ]);
+    expect(shown({ ...defaultFollowing, showAll: true })).toHaveLength(3);
+  });
+
+  test('nenhum nome repetido, e uma trilha desconhecida do banco não some', () => {
+    const tracks = allTracks([{ slug: 'x', name: 'Grupo X' }], [{ track: 'Trilha nova' }]);
+    const ids = tracks.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain('Grupo X');
+    expect(ids).toContain('Trilha nova');
+  });
+});
+
 test.describe('agenda: contagem', () => {
   const event = { startsOn: '2027-03-10', endsOn: '2027-03-12' };
 
@@ -274,14 +345,14 @@ test.describe('agenda: contagem', () => {
   });
 });
 
-test('agenda: no celular, tocar num azulejo troca a data em destaque', async ({ page }) => {
+test('agenda: no celular, tocar num dia do ano troca a data em destaque', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await openAgenda(page);
-  await expect(page.getByText('Faltam 22 dias')).toBeVisible();
+  await expect(page.getByText('Faltam 36 dias')).toBeVisible();
   // O calendário de julho: o toque escolhe a data mais próxima dele.
   const july = page.getByText('Julho', { exact: true }).locator('xpath=following-sibling::*');
   await july.scrollIntoViewIfNeeded();
   await july.click();
-  await expect(page.getByText('Faltam 22 dias')).toHaveCount(0);
+  await expect(page.getByText('Faltam 36 dias')).toHaveCount(0);
   await expect(page.getByText(/^Faltam (19|2\d)\d dias$/)).toHaveCount(1);
 });

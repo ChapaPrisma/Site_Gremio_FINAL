@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-25
 
+- Na Agenda, cada um escolhe o que acompanhar (calendário da USP, provas, centros acadêmicos, Atlética, grupos de extensão e palestras), como importante ou discreto, e o logo de quem marca aparece no dia (#54)
 - No Campus em 3D, tocar em qualquer ponto traça o caminho a pé até o bandejão mais perto, e dá para trocar o destino; o CEPEUSP ganha destaque com quadras, pistas e piscinas (#53)
 - O Cardápio mostra o caminho a pé até o bandejão escolhido e leva à maquete (#53)
 - A Loja deixa de ter o desenho de camiseta e só anuncia o que quer vender quando abrir (#52)
@@ -11,10 +12,10 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 - Grupos de extensão ganham os logos: no painel o azulejo vira e mostra o logo, e na lista é o contrário (#50)
 - O mata-mata de grupos passa a valer com todos, ou só com os que a pessoa marcar, mostra o chaveamento e pode parar em qualquer jogo, com os que ainda restam (#50)
 - Sai o coletivo Politécnicas (R)existem, que não existe mais (#50)
+- Créditos passa a ser uma página à parte, com a Diretoria de Tecnologia em destaque (#49)
 
 ## 2026-12-24
 
-- Créditos passa a ser uma página à parte, com a Diretoria de Tecnologia em destaque (#49)
 - O site novo passa a ser a versão principal: tudo o que foi trazido do site antigo e a identidade da Minerva entram na `main` (#26), e o material do site antigo vira a base oficial do conteúdo ([decisão 0016](docs/decisoes/0016-site-antigo-vira-base.md), #47)
 - A rolagem do Início deixa de engasgar, e as peças passam a acompanhar o dedo, indo e voltando (#44)
 - O azulejo de cada turma ganha um emblema da engenharia, nas cores do centrinho dela, e a moldura passa a dizer o ano; dá para ver a Poli inteira no mesmo ano (#45)

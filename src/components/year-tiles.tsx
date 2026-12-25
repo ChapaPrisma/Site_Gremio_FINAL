@@ -1,13 +1,14 @@
 import { useMemo, useRef, type ComponentRef } from 'react';
 import { StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 
-import { trackTile } from '@/art/tiles';
+import { markOf } from '@/art/track-marks';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, monthLabel, weekdayOf, type CalendarEvent } from '@/lib/calendar';
+import type { Following, Track } from '@/lib/tracks';
 import { webClass } from '@/lib/web-class';
 
-import { Art } from './art';
 import { ThemedText } from './themed-text';
+import { TrackMark } from './track-mark';
 
 type Marked = { event: CalendarEvent; day: number };
 type Marks = Map<string, Marked>;
@@ -15,19 +16,21 @@ type Marks = Map<string, Marked>;
 type Props = {
   year: number;
   events: CalendarEvent[];
-  tracks: string[];
+  tracks: ReadonlyMap<string, Track>;
+  levels: Following['levels'];
   selected?: CalendarEvent;
   onSelect: (event: CalendarEvent) => void;
 };
 
-// O ano inteiro em azulejos: um quadrado por dia, com desenho em cada dia que tem data. Na tela
+// O ano inteiro: um quadrado por dia. A data importante abre com o logo de quem marca e segue na cor
+// dele; a discreta é um ponto; a que a pessoa não acompanha ("Ver tudo") fica apagada. Na tela
 // larga é um painel com uma linha por mês; no celular, onde 31 quadrados não cabem lado a lado, são
 // doze calendários pequenos. Tocar (ou arrastar o dedo) escolhe a data mais próxima. É um atalho
 // visual da lista de baixo, que tem tudo escrito: por isso o leitor de tela e o teclado passam
 // direto por ele. Só aparece depois que as datas chegam; a largura já é conhecida.
 export function YearTiles(props: Props) {
   const { width } = useWindowDimensions();
-  const marks = useMemo(() => marksByDay(props.events), [props.events]);
+  const marks = useMemo(() => marksByDay(props.events, props.levels), [props.events, props.levels]);
   return width < 900 ? (
     <View aria-hidden style={styles.calendars}>
       {months.map((month) => (
@@ -39,7 +42,7 @@ export function YearTiles(props: Props) {
   );
 }
 
-function YearPanel({ year, tracks, selected, onSelect, marks }: Props & { marks: Marks }) {
+function YearPanel({ year, tracks, levels, selected, onSelect, marks }: Props & { marks: Marks }) {
   const grid = useRef<ComponentRef<typeof View>>(null);
 
   function pick({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) {
@@ -73,7 +76,7 @@ function YearPanel({ year, tracks, selected, onSelect, marks }: Props & { marks:
                 key={day}
                 date={dateOf(year, month, day)}
                 exists={day <= lastDay(year, month)}
-                {...{ marks, tracks, selected }}
+                {...{ marks, tracks, levels, selected }}
               />
             ))}
           </View>
@@ -88,6 +91,7 @@ function MonthTiles({
   year,
   month,
   tracks,
+  levels,
   selected,
   onSelect,
   marks,
@@ -125,7 +129,7 @@ function MonthTiles({
               <Day
                 date={dateOf(year, month, square - offset + 1)}
                 exists
-                {...{ marks, tracks, selected }}
+                {...{ marks, tracks, levels, selected }}
               />
             )}
           </View>
@@ -140,34 +144,42 @@ function Day({
   exists,
   marks,
   tracks,
+  levels,
   selected,
 }: {
   date: string;
   exists: boolean;
   marks: Marks;
-  tracks: string[];
+  tracks: ReadonlyMap<string, Track>;
+  levels: Following['levels'];
   selected?: CalendarEvent;
 }) {
   const theme = useTheme();
   const mark = marks.get(date);
   if (!exists) return <View style={styles.cell} />;
-  if (!mark) {
-    const weekend = weekdayOf(date) % 6 === 0;
-    return (
-      <View
-        style={[
-          styles.cell,
-          { backgroundColor: weekend ? theme.backgroundSelected : theme.backgroundElement },
-        ]}
-      />
-    );
-  }
+  const weekend = weekdayOf(date) % 6 === 0;
+  const blank = { backgroundColor: weekend ? theme.backgroundSelected : theme.backgroundElement };
+  if (!mark) return <View style={[styles.cell, blank]} />;
+  const track = tracks.get(mark.event.track)!;
+  const { color } = markOf(track);
+  const level = levels[mark.event.track];
   return (
-    <View style={styles.cell}>
-      <Art
-        svg={trackTile(tracks.indexOf(mark.event.track), mark.day)}
-        style={StyleSheet.absoluteFill}
-      />
+    <View style={[styles.cell, blank]}>
+      <View style={[StyleSheet.absoluteFill, styles.mark, !level && styles.dim]}>
+        {level === 'discreet' ? (
+          <View style={[styles.dot, { backgroundColor: color }]} />
+        ) : mark.day === 0 ? (
+          <TrackMark track={track} style={styles.logo} />
+        ) : (
+          <View
+            style={[
+              styles.logo,
+              styles.band,
+              { backgroundColor: color, borderColor: theme.border },
+            ]}
+          />
+        )}
+      </View>
       {mark.event.id === selected?.id && <View style={[styles.on, { borderColor: theme.text }]} />}
     </View>
   );
@@ -197,12 +209,15 @@ function nearestMark(
     .sort((a, b) => a.distance - b.distance)[0]?.event;
 }
 
-// Os dias de cada evento. Quando dois caem no mesmo dia, aparece o mais curto: o feriado de um dia
-// não some embaixo da semana de matrícula.
-function marksByDay(events: CalendarEvent[]): Marks {
+// Os dias de cada evento. Quando dois caem no mesmo dia, aparece o que importa mais para a pessoa e,
+// entre iguais, o mais curto: o feriado de um dia não some embaixo da semana de matrícula.
+function marksByDay(events: CalendarEvent[], levels: Following['levels']): Marks {
   const length = (event: CalendarEvent) => Date.parse(event.endsOn) - Date.parse(event.startsOn);
+  const weight = ({ track }: CalendarEvent) =>
+    levels[track] === 'important' ? 2 : levels[track] ? 1 : 0;
   const marks = new Map<string, Marked>();
-  for (const event of [...events].sort((a, b) => length(b) - length(a))) {
+  // O último a marcar um dia é o que fica nele.
+  for (const event of [...events].sort((a, b) => weight(a) - weight(b) || length(b) - length(a))) {
     let day = 0;
     for (let date = event.startsOn; date <= event.endsOn; date = addDays(date, 1)) {
       marks.set(date, { event, day: day++ });
@@ -252,6 +267,27 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     aspectRatio: 1,
+  },
+  mark: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dim: {
+    opacity: 0.4,
+  },
+  logo: {
+    width: '100%',
+    height: '100%',
+  },
+  // O fio mostra a faixa quando a cor de quem marca se confunde com o fundo (o azul no tema escuro).
+  band: {
+    borderTopWidth: 1.5,
+    borderBottomWidth: 1.5,
+  },
+  dot: {
+    width: '46%',
+    height: '46%',
+    borderRadius: 99,
   },
   on: {
     position: 'absolute',

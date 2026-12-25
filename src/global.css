@@ -441,7 +441,7 @@ body {
   }
 }
 
-/* Agenda: o ano em azulejos e o contador, que vira como um placar */
+/* Agenda: o ano e o contador, que vira como um placar */
 #root .year-grid {
   cursor: pointer;
   touch-action: pan-y;
