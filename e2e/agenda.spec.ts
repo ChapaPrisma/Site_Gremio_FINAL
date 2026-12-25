@@ -130,9 +130,15 @@ async function openAgenda(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
 }
 
+// A página abre no mês; a lista fica na outra aba.
+async function openList(page: Page) {
+  await openAgenda(page);
+  await page.getByRole('tab', { name: 'Lista' }).click();
+}
+
 test.describe('agenda: tela', () => {
   test('lista por mês, a partir de hoje, com as datas do banco', async ({ page }) => {
-    await openAgenda(page);
+    await openList(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
     // A próxima data também aparece na contagem do alto da página.
     const list = page.getByRole('region', { name: 'Lista de datas' });
@@ -146,7 +152,7 @@ test.describe('agenda: tela', () => {
   });
 
   test('escolher o que acompanhar: busca, muda o nível e guarda no aparelho', async ({ page }) => {
-    await openAgenda(page);
+    await openList(page);
     const list = page.getByRole('region', { name: 'Lista de datas' });
     await expect(page.getByText(/^Você acompanha 2 trilhas, 1 como importante/)).toBeVisible();
     await expect(list.getByText('Pré-matrícula virtual: 1ª chamada')).toHaveCount(0);
@@ -193,7 +199,7 @@ test.describe('agenda: tela', () => {
   });
 
   test('"Ver tudo" mostra também o que não se acompanha', async ({ page }) => {
-    await openAgenda(page);
+    await openList(page);
     const list = page.getByRole('region', { name: 'Lista de datas' });
     await page.getByRole('checkbox', { name: 'Ver tudo' }).click();
     await expect(list.getByText('Pré-matrícula virtual: 1ª chamada')).toBeVisible();
@@ -206,7 +212,7 @@ test.describe('agenda: tela', () => {
   }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await openAgenda(page);
-    await page.getByRole('tab', { name: 'Mês' }).click();
+    await expect(page.getByRole('tab', { name: 'Mês' })).toHaveAttribute('aria-selected', 'true');
     // Sem datas em dezembro de 2026: o mês abre na primeira de 2027. "Hoje" volta para dezembro, e o
     // atalho leva de novo à data.
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
@@ -242,7 +248,6 @@ test.describe('agenda: tela', () => {
   test('grade do mês em 1440 px', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openAgenda(page);
-    await page.getByRole('tab', { name: 'Mês' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Janeiro de 2027' })).toBeVisible();
     await page.screenshot({ path: 'screenshots/web/agenda-mes-1440.png', fullPage: true });
   });
@@ -250,7 +255,7 @@ test.describe('agenda: tela', () => {
   test('.ics: baixa as próximas datas do que se acompanha, num arquivo válido', async ({
     page,
   }) => {
-    await openAgenda(page);
+    await openList(page);
     await expect(page.getByText('Início das aulas do 1º semestre')).toBeVisible();
 
     const { filename, ics } = await downloadIcs(page);
@@ -268,11 +273,12 @@ test.describe('agenda: tela', () => {
   });
 
   test('sem internet, mostra a cópia guardada; sem cópia, avisa', async ({ page, context }) => {
-    await openAgenda(page);
+    await openList(page);
     await expect(page.getByText('Início das aulas do 1º semestre')).toBeVisible();
 
     await context.route('**/rest/v1/**', (route) => route.abort());
     await page.reload();
+    await page.getByRole('tab', { name: 'Lista' }).click();
     await expect(page.getByText('Início das aulas do 1º semestre')).toBeVisible();
     await expect(page.getByText('Sem conexão: mostrando a agenda salva')).toBeVisible({
       timeout: 15_000,
