@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-25
 
+- Na Agenda, cada um escolhe o que acompanhar (calendário da USP, provas, centros acadêmicos, Atlética, grupos de extensão e palestras), como importante ou discreto, e o logo de quem marca aparece no dia (#54)
 - No Campus em 3D, tocar em qualquer ponto traça o caminho a pé até o bandejão mais perto, e dá para trocar o destino; o CEPEUSP ganha destaque com quadras, pistas e piscinas (#53)
 - O Cardápio mostra o caminho a pé até o bandejão escolhido e leva à maquete (#53)
 - A Loja deixa de ter o desenho de camiseta e só anuncia o que quer vender quando abrir (#52)

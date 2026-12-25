@@ -149,18 +149,6 @@ export function rangeLabel(event: Pick<CalendarEvent, 'startsOn' | 'endsOn'>): s
   return `${dayNumber(startsOn)} a ${dayNumber(endsOn)} de ${monthName(endsOn)}`;
 }
 
-// As trilhas que têm datas, em ordem alfabética.
-export function tracksOf(events: CalendarEvent[]): string[] {
-  return [...new Set(events.map((event) => event.track))].sort((a, b) =>
-    a.localeCompare(b, 'pt-BR'),
-  );
-}
-
-// Com null, todas as trilhas.
-export function filterByTrack(events: CalendarEvent[], track: string | null): CalendarEvent[] {
-  return track === null ? events : events.filter((event) => event.track === track);
-}
-
 function byStart(a: CalendarEvent, b: CalendarEvent) {
   return a.startsOn.localeCompare(b.startsOn) || a.endsOn.localeCompare(b.endsOn) || a.id - b.id;
 }

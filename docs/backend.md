@@ -113,7 +113,7 @@ A migração [20261224231439_cursos_e_bixos_e_bixetes.sql](../supabase/migration
 
 ## Agenda
 
-**O que é:** as datas da aba **Agenda**, por trilha. Hoje só há o Calendário Escolar 2027 da USP, em três trilhas: aulas, feriados e recessos; matrícula e prazos no Júpiter; ingressantes pela Fuvest. Provas, Atlética, centros acadêmicos, grupos de extensão e palestras entram quando houver datas com fonte, e depois do login cada entidade cadastra as suas ([decisão 0004](decisoes/0004-modelo-de-acesso.md)).
+**O que é:** as datas da aba **Agenda**, por trilha. Hoje só há datas do Calendário Escolar 2027 da USP, em três trilhas: aulas, feriados e recessos; matrícula e prazos no Júpiter; ingressantes pela Fuvest. As trilhas de provas, centros acadêmicos, Atlética, grupos de extensão e palestras já podem ser escolhidas e aparecem como "Sem datas ainda" até haver datas com fonte. Depois do login, cada entidade cadastra as suas ([decisão 0004](decisoes/0004-modelo-de-acesso.md)).
 
 **De onde vem:** do [PDF do Calendário Escolar 2027](https://prg.usp.br/wp-content/uploads/Calendario-Escolar-2027.pdf) da Pró-Reitoria de Graduação, conferido data a data. As datas entraram pela migração `create_events`. Nenhuma busca automática: a USP publica um PDF por ano.
 
@@ -121,16 +121,17 @@ A migração [20261224231439_cursos_e_bixos_e_bixetes.sql](../supabase/migration
 
 1. Cada data é uma linha de `public.events`.
 2. Site e app buscam todas de uma vez ([src/lib/agenda.ts](../src/lib/agenda.ts)) e guardam uma cópia no aparelho, para abrir sem internet.
-3. A grade do mês, a lista, o filtro e o arquivo `.ics` são montados no aparelho ([src/lib/calendar.ts](../src/lib/calendar.ts)), com o dia de hoje no fuso de São Paulo.
+3. A pessoa escolhe o que acompanha, como importante ou discreto. A escolha fica só no aparelho dela (`agenda:following`, [src/hooks/use-following.ts](../src/hooks/use-following.ts)) e não vai para o banco.
+4. O ano, a grade do mês, a lista e o arquivo `.ics` são montados no aparelho ([src/lib/calendar.ts](../src/lib/calendar.ts)) com essa escolha ([src/lib/tracks.ts](../src/lib/tracks.ts)) e com o dia de hoje no fuso de São Paulo.
 
 **Tabela:**
 
 | Coluna | O que guarda |
 |---|---|
-| `track` | O nome da trilha, como aparece no filtro. A lista de trilhas sai das datas: trilha sem data não aparece |
+| `track` | O nome da trilha, igual ao de [src/lib/tracks.ts](../src/lib/tracks.ts): `CEC`, `Remo`, `Provas: Civil`. Para grupo de extensão, é o nome dele em `student_groups`. Um nome que não está lá vira uma trilha com o logo da Poli |
 | `title`, `note` | O que acontece e um detalhe curto (horário, a quem vale) |
 | `starts_on`, `ends_on` | Primeiro e último dia, de dia inteiro. Num evento de um dia só, os dois são iguais |
-| `important` | Prazo que, perdido, custa a vaga, a matrícula ou a disciplina, e o início e o fim das aulas. Aparece como "Importante" e ganha alarme no `.ics` |
+| `important` | Prazo que, perdido, custa a vaga, a matrícula ou a disciplina, e o início e o fim das aulas. Hoje não muda a tela: o que é importante, e o que leva alarme no `.ics`, é a pessoa que escolhe |
 | `source_name`, `source_url` | De onde vem a data. Obrigatório: data sem fonte não entra |
 
 Não há uma coluna de horário: todas as datas de hoje são de dia inteiro, e o horário vai em `note`. Um par `track` + `starts_on` + `title` não se repete.

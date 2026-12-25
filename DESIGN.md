@@ -62,7 +62,7 @@ O arquivo que manda é [src/constants/theme.ts](src/constants/theme.ts); os valo
 
 A Minerva é grande, chapada e em duas cores, como uma bandeira pendurada no prédio. Ela ocupa o topo do Início, aparece recortada no cabeçalho de todas as páginas, e a gravura do prédio antigo fecha o rodapé. Em volta dela, cada página tem uma capa colorida com a cena do seu assunto, em faixas de cor de ponta a ponta, fio grosso e texto grande alinhado à esquerda.
 
-Os desenhos entram onde têm serviço. O azulejo é o símbolo de um grupo ou de uma trilha da Agenda. A bandeja mostra o cardápio. A fila aparece quando um bandejão está servindo. Cada cena diz onde a pessoa está: o balcão é o Cardápio, a sala de aula é Salas, o pote de moedas é a Transparência.
+Os desenhos entram onde têm serviço. O azulejo é o símbolo de um grupo. Na Agenda, quem marca a data é o logo de quem a organiza *(decidido por humano)*. A bandeja mostra o cardápio. A fila aparece quando um bandejão está servindo. Cada cena diz onde a pessoa está: o balcão é o Cardápio, a sala de aula é Salas, o pote de moedas é a Transparência.
 
 **Key Characteristics:**
 
@@ -136,9 +136,10 @@ Canto reto em botão, campo, chip e moldura. Redondo só no que é redondo de ve
 - **Link** (`TextLink`): negrito e sublinhado grosso, sempre com as palavras do destino.
 - **Campo** (`TextField`): rótulo em cima, contorno azul, ajuda entre o rótulo e a caixa.
 - **Navegação**: no topo na web larga, em barra embaixo no celular.
-- **Azulejo** (`src/art/tiles.ts`): um por grupo de extensão (também na parede de parcerias) e um por trilha da Agenda. O de cada turma (`src/art/class-tiles.ts`) se lê: o miolo é a engenharia, as cores são as do centro acadêmico dela, os cantos são o final do ano e os lados, a década. Na capa do Início e na camiseta da Loja, é estampa.
+- **Azulejo** (`src/art/tiles.ts`): um por grupo de extensão (também na parede de parcerias). O de cada turma (`src/art/class-tiles.ts`) se lê: o miolo é a engenharia, as cores são as do centro acadêmico dela, os cantos são o final do ano e os lados, a década. Na capa do Início, é estampa.
 - **Capa** (`Screen cover`): o tom e a cena da página. Sem cena, a Minerva.
 - **O Prédio** (`Building`): a porta de entrada da área do aluno. Cada cômodo é uma ferramenta, o térreo dá para a rua do circular, e a hora do controle muda o céu, os balcões e as luzes: de noite só ficam acesas a oficina e a quadra. Cada cômodo tem uma ação própria ao passar o mouse ou, na tela de toque, ao chegar ao meio da tela.
+- **Logo na Agenda** (`src/art/track-marks.ts`): a versão mais simples do logo oficial, num quadrado que se lê com 11 px. Abre a data importante; os dias seguintes levam a cor dele, com um fio em cima e embaixo; a data discreta é um ponto.
 - **Portas** (`Doors`), **placas** (`Commitments`), **letreiro** (`LedSign`), **parede de parcerias** (`PartnerWall`), **azulejo de turma** (`ClassTileMaker`), **foto atrás dos azulejos** (`JoinBand`): peças do Início e das áreas. Na parede, cada azulejo diz o nome do grupo e leva a ele.
 - **Tradições** (`TraditionRows`) e **Jornal**: páginas de texto com composição própria, foto grande numa e capa de jornal na outra. Assunto com foto forte pode fugir da grade de cenas.
 - **Texto em faixas** (`SceneArticle`): página em que cada seção é um assunto com vida própria (Projetos e apoio ao aluno). Uma faixa por seção, com a cor e a cena dela, alternando o lado.
