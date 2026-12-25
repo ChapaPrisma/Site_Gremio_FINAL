@@ -964,3 +964,40 @@
     background: var(--c-onBrand);
   }
 }
+
+/* Azulejo que vira ao passar o mouse e mostra o verso (src/components/flip-tile.tsx). Em 2D, como o
+   painel do Início: em 3D, cada peça parada custaria uma camada na placa de vídeo. */
+#root .flip-front {
+  transition: transform 0.2s 0.16s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+#root .flip-back {
+  transform: scaleX(0);
+  transition: transform 0.16s cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+@media (hover: hover) {
+  #root .flip-tile:hover .flip-front {
+    transform: scaleX(0);
+    transition: transform 0.16s cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  #root .flip-tile:hover .flip-back {
+    transform: none;
+    transition: transform 0.2s 0.16s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root :is(.flip-front, .flip-back) {
+    transition: none !important;
+  }
+}
+
+/* Quem passa de fase entra na vaga do chaveamento (src/components/knockout-bracket.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  #root .slot-in {
+    animation: slot-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+}
+@keyframes slot-in {
+  from {
+    transform: scale(0.4);
+  }
+}

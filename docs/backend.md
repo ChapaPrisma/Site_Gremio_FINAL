@@ -365,7 +365,7 @@ select area, count(*) from public.extension_groups group by area order by area;
 
 **Frágil ou pendente:** links de Instagram e sites mudam sem aviso; ninguém confere se continuam no ar. A lista de áreas está na restrição da tabela: área nova pede migração.
 
-**Migração:** `20261221184433_create_extension_groups` (tabela, política e os 33 grupos).
+**Migração:** `20261221184433_create_extension_groups` (tabela, política e 33 grupos) e `20261225050024_remove_politecnicas_group` (sai o coletivo Politécnicas (R)existem, que não existe mais; ficam 32). Os logos são arquivos do app (`assets/images/groups/`), ligados pelo `slug` em `src/art/group-logos.ts`: grupo novo sem logo aparece com o azulejo.
 
 ## Projetos e parcerias
 

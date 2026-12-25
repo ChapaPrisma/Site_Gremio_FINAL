@@ -47,7 +47,7 @@ Apresentar o Grêmio (quem é, o que faz, o que quer fazer) e reunir num lugar s
 
 ## Evidence on Hand
 
-- Cardápio, horários, 37 datas de 2027, 33 grupos, salas, disciplinas e linhas de ônibus vêm do banco, com a fonte citada em cada tela.
+- Cardápio, horários, 37 datas de 2027, 32 grupos, salas, disciplinas e linhas de ônibus vêm do banco, com a fonte citada em cada tela.
 - **Não existe e não pode ser inventado:** depoimento, número de associados, lista de diretores, valores, patrocinadores, fotos de pessoas.
 
 ## Product Principles

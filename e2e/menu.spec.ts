@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { playBracket, seed } from '../src/lib/knockout';
 import { isClosedMeal, orLabel, plainNote, trayOf } from '../src/lib/tray';
 
 // Cardápio: a bandeja, o mata-mata da semana e os parâmetros do endereço. As linhas do banco são
@@ -155,13 +156,67 @@ test('cardápio: o mata-mata vai até um prato e leva à bandeja dele', async ({
   await expect(page.getByRole('listitem').filter({ hasText: name }).first()).toBeInViewport();
 });
 
-test('grupos: o mata-mata começa nas quartas e termina com os links do grupo', async ({ page }) => {
+test('grupos: o mata-mata começa com todos, para em qualquer jogo e segue até o fim', async ({
+  page,
+}) => {
   await page.goto('guide/extension-groups');
-  await page.getByRole('button', { name: 'Começar' }).click();
-  await expect(page.getByText('Quartas de final, jogo 1 de 4')).toBeVisible();
-  // 4 + 2 + 1 jogos.
+  const start = page.getByRole('button', { name: /^Começar com \d+$/ });
+  const total = Number((await start.textContent())!.match(/\d+/)![0]);
+  await start.click();
   const pair = page.getByRole('group', { name: 'Escolha uma das duas' });
-  for (let match = 0; match < 7; match++) await pair.getByRole('button').first().click();
+  const choose = async (times: number) => {
+    for (let match = 0; match < times; match++) await pair.getByRole('button').first().click();
+  };
+  // Cada jogo tira um: com quatro na disputa, é a semifinal.
+  await choose(total - 4);
+  await expect(page.getByText('Semifinal, jogo 1 de 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Parar por aqui' }).click();
+  await expect(page.getByText('Resta escolher entre 4')).toBeVisible();
+  await expect(page.locator('.focus-target:focus').getByRole('listitem')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Continuar de onde parei' }).click();
+  await choose(3);
   await expect(pair).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Sortear outros' })).toBeVisible();
+  await expect(page.locator('.focus-target:focus').getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Começar de novo' }).click();
+  await expect(start).toBeVisible();
+});
+
+test('grupos: dá para escolher quem entra no mata-mata, um a um ou por área', async ({ page }) => {
+  await page.goto('guide/extension-groups');
+  await page.getByRole('radio', { name: 'Só os que eu marcar' }).click();
+  await expect(page.getByRole('button', { name: 'Começar com 0' })).toBeDisabled();
+  await page.getByRole('checkbox', { name: 'Turing USP' }).click();
+  await page.getByRole('checkbox', { name: 'Skyrats' }).click();
+  await page.getByRole('checkbox', { name: 'Poli Júnior' }).click();
+  await page.getByRole('button', { name: 'Começar com 3' }).click();
+  // Três na disputa: um passa direto, e a primeira fase tem um jogo só.
+  await expect(page.getByText('Semifinal, jogo 1 de 1')).toBeVisible();
+});
+
+test('grupos: o azulejo do painel vira e mostra o logo; na lista, o logo vem na frente', async ({
+  page,
+}) => {
+  await page.goto('guide/extension-groups');
+  const tile = page.locator('.wall-tile .flip-tile').first();
+  const back = tile.locator('.flip-back');
+  await expect(back).toHaveCSS('transform', 'matrix(0, 0, 0, 1, 0, 0)');
+  await tile.hover();
+  await expect(back).toHaveCSS('transform', 'none');
+  await expect(back.locator('img')).toHaveAttribute('src', /groups/);
+  const row = page.getByRole('listitem').locator('.flip-tile').first();
+  await expect(row.locator('.flip-front img')).toHaveAttribute('src', /groups/);
+});
+
+test('mata-mata: as vagas nunca deixam um jogo vazio, e a conta fecha', () => {
+  for (let size = 2; size <= 40; size++) {
+    const slots = seed(Array.from({ length: size }, (_, index) => index + 1));
+    const picks: number[] = [];
+    for (let bracket = playBracket(slots, picks); bracket.next;) {
+      const { round, game } = bracket.next;
+      picks.push(bracket.rounds[round][game * 2 + 1]!);
+      bracket = playBracket(slots, picks);
+      expect(bracket.alive).toHaveLength(size - picks.length);
+    }
+    expect(picks).toHaveLength(size - 1);
+  }
 });
