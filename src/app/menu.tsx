@@ -161,9 +161,11 @@ export default function MenuScreen() {
       <Knockout
         tone="ice"
         title="Mata-mata da semana"
-        description="Não sabe em que dia ir? Escolha entre dois pratos até sobrar um. No fim, você vê onde e quando ele sai."
+        description="Não sabe em que dia ir? Escolha entre dois pratos até sobrar um, ou pare quando quiser. No fim, você vê onde e quando ele sai."
         contenders={weekDishes(days)}
-        renderWinner={(dish) => (
+        drawn={8}
+        remainingHint="Qualquer um destes serve. Veja onde e quando cada um sai e escolha pelo dia ou pelo bandejão."
+        renderDetails={(dish) => (
           <>
             <View role="list">
               {dish.servings.map((serving) => (

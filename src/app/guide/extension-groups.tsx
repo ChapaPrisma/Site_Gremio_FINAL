@@ -2,11 +2,14 @@ import { useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { groupLogos } from '@/art/group-logos';
 import { groupTile } from '@/art/tiles';
 import { Art } from '@/components/art';
 import { Chip, ChipGroup } from '@/components/chip';
 import { DataStatus } from '@/components/data-status';
+import { FlipTile } from '@/components/flip-tile';
 import { Knockout } from '@/components/knockout';
+import { Logo } from '@/components/logo';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { RuledRow } from '@/components/ruled-row';
 import { Screen, type ScreenScroll } from '@/components/screen';
@@ -25,8 +28,8 @@ import {
 import { scrollToView } from '@/lib/scroll-to-view';
 import { webClass } from '@/lib/web-class';
 
-// Os grupos de extensão e coletivos da Poli: um azulejo para cada, a lista por área e um mata-mata
-// para quem não sabe qual procurar.
+// Os grupos de extensão e coletivos da Poli: um painel de azulejos que viram e mostram o logo, a lista
+// por área (com o logo na frente) e um mata-mata para quem não sabe qual procurar.
 // Os dados vêm de public.extension_groups (src/lib/extension-groups.ts). O texto sobre extensão e
 // a Feira de Extensão ficam na página "extensao" do guia, que aponta para cá.
 
@@ -115,7 +118,11 @@ export default function ExtensionGroupsScreen() {
                     webClass('wall-tile'),
                     pressed && styles.pressed,
                   ]}>
-                  <Art svg={group.tile} style={styles.wallArt} />
+                  <FlipTile
+                    style={styles.wallArt}
+                    front={<Art svg={group.tile} style={styles.fill} />}
+                    back={logoOf(group)}
+                  />
                 </Pressable>
               ))}
             </View>
@@ -129,17 +136,17 @@ export default function ExtensionGroupsScreen() {
       <Knockout
         tone="yellow"
         title="Não sabe qual procurar?"
-        description="O site sorteia alguns grupos e você escolhe entre dois, até sobrar um para conhecer."
+        description="Escolha entre dois grupos por vez, até sobrar um para conhecer. Dá para parar quando quiser e ficar com os que ainda estão na disputa."
         square
-        contenders={shown
-          .flatMap((item) => item.groups)
-          .map((group) => ({
-            ...group,
-            key: group.slug,
-            detail: group.summary,
-            art: group.tile,
-          }))}
-        renderWinner={(group) => (
+        contenders={groups.map((group) => ({
+          ...group,
+          key: group.slug,
+          detail: group.summary,
+          art: group.tile,
+          logo: groupLogos[group.slug],
+        }))}
+        remainingHint="Antes de decidir, vale conhecer cada um um pouco mais: veja o site e as redes, converse com quem já participa e descubra como é o processo seletivo."
+        renderDetails={(group) => (
           <>
             <ThemedText>{group.summary}</ThemedText>
             <GroupLinks group={group} />
@@ -210,6 +217,10 @@ export default function ExtensionGroupsScreen() {
   );
 }
 
+// Sem logo (um grupo novo, por exemplo), o azulejo não vira.
+const logoOf = ({ slug }: Tiled) =>
+  groupLogos[slug] ? <Logo source={groupLogos[slug]} /> : undefined;
+
 function Group({
   group,
   highlighted,
@@ -220,12 +231,14 @@ function Group({
   ref: (view: ComponentRef<typeof View> | null) => void;
 }) {
   const theme = useTheme();
+  const logo = logoOf(group);
+  const tile = <Art svg={group.tile} style={styles.fill} />;
   return (
     <View
       ref={ref}
       role="listitem"
       style={[styles.group, highlighted && { backgroundColor: theme.backgroundSelected }]}>
-      <Art svg={group.tile} style={styles.tile} />
+      <FlipTile style={styles.tile} front={logo ?? tile} back={logo && tile} />
       <View style={styles.groupText}>
         <ThemedText role="heading" aria-level={3} themeColor="heading" style={styles.name}>
           {group.name}
@@ -259,10 +272,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  // Seis por linha no celular; na tela larga, onze (src/global.css): os 33 grupos de hoje fecham
-  // três fileiras.
+  // Oito por linha: os 32 grupos de hoje fecham quatro fileiras.
   wallTile: {
-    width: `${100 / 6}%`,
+    width: '12.5%',
     aspectRatio: 1,
   },
   wallArt: {
@@ -271,6 +283,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 2,
     bottom: 2,
+  },
+  fill: {
+    width: '100%',
+    height: '100%',
   },
   pressed: {
     opacity: 0.6,

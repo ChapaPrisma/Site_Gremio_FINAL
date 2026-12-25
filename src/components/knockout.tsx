@@ -3,12 +3,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Fonts, Spacing, type Tone } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { playBracket, roundName, seed, shuffle } from '@/lib/knockout';
 import { focusView } from '@/lib/scroll-to-view';
 import { webClass } from '@/lib/web-class';
 
 import { Art } from './art';
 import { Button } from './button';
 import { Chip, ChipGroup } from './chip';
+import { KnockoutBracket } from './knockout-bracket';
+import { Logo } from './logo';
 import { Section } from './section';
 import { ThemedText } from './themed-text';
 
@@ -18,129 +21,248 @@ export type Contender = {
   detail?: string;
   // Desenho de src/art/.
   art: string;
+  // Logo, no lugar do desenho.
+  logo?: number;
+  // Em que parte da lista a opção aparece, quando a pessoa escolhe quem entra.
+  area?: string;
 };
 
-// Mata-mata: o site sorteia 8 ou 4 opções e a pessoa escolhe entre duas, até sobrar uma. Serve
-// para quem não sabe o que quer: o prato da semana (Cardápio), um grupo de extensão. Começa
-// fechado, com um botão. Nada é guardado nem enviado. Com menos de quatro opções não há disputa, e a
-// seção não aparece.
+type Game<T> = { slots: (T | null)[]; picks: T[]; stopped: boolean };
+
+// Mata-mata: a pessoa escolhe entre duas opções por vez, até sobrar uma. Serve para quem não sabe o
+// que quer: o prato da semana (Cardápio), um grupo de extensão. O chaveamento fica à vista, e dá para
+// parar em qualquer jogo e ficar com quem ainda não perdeu. Começa fechado, com um botão. Nada é
+// guardado nem enviado. Com menos de quatro opções não há disputa, e a seção não aparece.
 export function Knockout<T extends Contender>({
   title,
   description,
   tone,
   contenders,
   square = false,
-  renderWinner,
+  drawn,
+  remainingHint,
+  renderDetails,
 }: {
   title: string;
   description: string;
   tone?: Tone;
   contenders: T[];
-  // Desenho quadrado (azulejo) em vez de deitado (comida).
+  // Desenho quadrado (logo, azulejo) em vez de deitado (comida).
   square?: boolean;
-  // O que mostrar do vencedor: onde ele é servido, os links do grupo.
-  renderWinner: (winner: T) => ReactNode;
+  // Quantas opções o site sorteia. Sem isso, entram todas, ou só as que a pessoa marcar.
+  drawn?: number;
+  // O conselho para quem para antes do fim, com mais de uma opção na mão.
+  remainingHint: string;
+  // O que mostrar de quem sobrou: onde o prato é servido, os links do grupo.
+  renderDetails: (item: T) => ReactNode;
 }) {
-  // Cada item é o jogo antes de uma escolha; o último é o de agora. round: quem disputa a fase
-  // atual. winners: quem já passou por ela.
-  const [games, setGames] = useState<{ round: T[]; winners: T[] }[]>([]);
-  const game = games.at(-1);
-  const winner = game?.round.length === 1 ? game.round[0] : null;
+  const [game, setGame] = useState<Game<T> | null>(null);
+  // Quem a pessoa marcou para entrar. null: todas as opções.
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const bracket = game && playBracket(game.slots, game.picks);
+  const over = bracket !== null && (game?.stopped || !bracket.next);
   const result = useRef<ComponentRef<typeof View>>(null);
-  // Os botões da final somem: o foco vai para quem ganhou.
+  // Os botões do jogo somem: o foco vai para o resultado.
   useEffect(() => {
-    if (winner && result.current) focusView(result.current);
-  }, [winner]);
+    if (over && result.current) focusView(result.current);
+  }, [over]);
   if (contenders.length < 4) return null;
 
-  const start = () => setGames([{ round: draw(contenders), winners: [] }]);
+  const entering = chosen
+    ? contenders.filter((contender) => chosen.includes(contender.key))
+    : contenders;
+  const start = () =>
+    setGame({ slots: seed(shuffle(entering).slice(0, drawn)), picks: [], stopped: false });
 
-  function choose(chosen: T) {
-    if (!game) return;
-    const winners = [...game.winners, chosen];
-    setGames([
-      ...games,
-      winners.length * 2 === game.round.length
-        ? { round: winners, winners: [] }
-        : { ...game, winners },
-    ]);
-  }
+  const pictureOf = (contender: T) =>
+    contender.logo ? (
+      <Logo source={contender.logo} />
+    ) : (
+      <Art svg={contender.art} style={styles.fill} />
+    );
+  const aspectRatio = square ? 1 : foodRatio;
 
-  const pair = game ? game.round.slice(game.winners.length * 2, game.winners.length * 2 + 2) : [];
+  const slots = bracket?.next && bracket.rounds[bracket.next.round];
+  const pair = slots ? slots.slice(bracket.next!.game * 2, bracket.next!.game * 2 + 2) : [];
 
   return (
-    <Section tone={tone} title={title} split aside={<ThemedText>{description}</ThemedText>}>
+    <Section tone={tone} title={title}>
+      <ThemedText type="lead" style={styles.description}>
+        {description}
+      </ThemedText>
+
       {!game && (
-        <View style={styles.start}>
-          <Button onPress={start}>Começar</Button>
-          {/* Uma amostra do que entra no sorteio: do começo, do meio e do fim da lista. */}
-          <View aria-hidden style={styles.sample}>
-            {[contenders[0], contenders[contenders.length >> 1], contenders.at(-1)!].map(
-              (contender) => (
-                <Art
-                  key={contender.key}
-                  svg={contender.art}
-                  style={square ? styles.sampleTile : styles.sampleFood}
-                />
-              ),
-            )}
-          </View>
-        </View>
-      )}
-      {game && !winner && (
         <>
-          <ThemedText type="bold" aria-live="polite">
-            {roundName(game.round.length)}
-            {game.round.length > 2 &&
-              `, jogo ${game.winners.length + 1} de ${game.round.length / 2}`}
+          {!drawn && <Entrants contenders={contenders} chosen={chosen} onChange={setChosen} />}
+          <Button onPress={start} disabled={entering.length < 2}>
+            {drawn ? 'Começar' : `Começar com ${entering.length}`}
+          </Button>
+        </>
+      )}
+
+      {game && bracket && !over && (
+        <>
+          <ThemedText type="heading" aria-live="polite">
+            {progress(bracket.rounds[bracket.next!.round], bracket.next!.game)}
           </ThemedText>
           <View role="group" aria-label="Escolha uma das duas" style={styles.pair}>
-            {pair.map((contender, side) => (
+            {(pair as T[]).map((contender, side) => (
               <Card
                 key={side}
                 contender={contender}
-                square={square}
-                onPress={() => choose(contender)}
+                picture={
+                  <View style={[square ? styles.tile : styles.food, { aspectRatio }]}>
+                    {pictureOf(contender)}
+                  </View>
+                }
+                onPress={() => setGame({ ...game, picks: [...game.picks, contender] })}
               />
             ))}
           </View>
           <ChipGroup>
-            {games.length > 1 && (
-              <Chip role="button" onPress={() => setGames(games.slice(0, -1))}>
+            {game.picks.length > 0 && (
+              <Chip
+                role="button"
+                onPress={() => setGame({ ...game, picks: game.picks.slice(0, -1) })}>
                 Voltar uma escolha
               </Chip>
             )}
-            <Chip role="button" onPress={() => setGames([])}>
-              Parar
+            <Chip role="button" onPress={() => setGame({ ...game, stopped: true })}>
+              Parar por aqui
             </Chip>
           </ChipGroup>
         </>
       )}
-      {winner && (
-        <View ref={result} tabIndex={-1} style={[styles.winner, webClass('focus-target')]}>
-          <Art svg={winner.art} style={square ? styles.winnerTile : styles.winnerFood} />
-          <View style={styles.winnerText}>
-            <ThemedText type="subtitle" role="heading" aria-level={3}>
-              {winner.name}
-            </ThemedText>
-            {renderWinner(winner)}
-            <Chip role="button" onPress={start}>
-              Sortear outros
-            </Chip>
+
+      {game && bracket && over && (
+        <View ref={result} tabIndex={-1} style={[styles.result, webClass('focus-target')]}>
+          {bracket.alive.length > 1 && (
+            <View style={styles.remaining}>
+              <ThemedText type="heading" role="heading" aria-level={3}>
+                {`Resta escolher entre ${bracket.alive.length}`}
+              </ThemedText>
+              <ThemedText style={styles.description}>{remainingHint}</ThemedText>
+            </View>
+          )}
+          <View role="list" style={styles.survivors}>
+            {bracket.alive.map((item) => (
+              <View key={item.key} role="listitem" style={styles.survivor}>
+                <View
+                  style={[
+                    square ? styles.survivorTile : styles.survivorFood,
+                    bracket.alive.length === 1 && (square ? styles.winnerTile : styles.winnerFood),
+                    { aspectRatio },
+                  ]}>
+                  {pictureOf(item)}
+                </View>
+                <View style={styles.survivorText}>
+                  <ThemedText
+                    type={bracket.alive.length === 1 ? 'subtitle' : 'heading'}
+                    role="heading"
+                    aria-level={bracket.alive.length === 1 ? 3 : 4}>
+                    {item.name}
+                  </ThemedText>
+                  {renderDetails(item)}
+                </View>
+              </View>
+            ))}
           </View>
+          <ChipGroup>
+            {game.stopped && (
+              <Chip role="button" onPress={() => setGame({ ...game, stopped: false })}>
+                Continuar de onde parei
+              </Chip>
+            )}
+            <Chip role="button" onPress={() => setGame(null)}>
+              Começar de novo
+            </Chip>
+          </ChipGroup>
         </View>
+      )}
+
+      {bracket && (
+        <KnockoutBracket bracket={bracket} picture={pictureOf} aspectRatio={aspectRatio} />
       )}
     </Section>
   );
 }
 
+// "Semifinal, jogo 1 de 2". Quem passa direto não conta como jogo.
+function progress(slots: unknown[], game: number) {
+  if (slots.length === 2) return roundName(2);
+  const isGame = (index: number) => slots[index * 2 + 1] !== null;
+  const games = Array.from({ length: slots.length / 2 }, (_, index) => index).filter(isGame);
+  return `${roundName(slots.length)}, jogo ${games.indexOf(game) + 1} de ${games.length}`;
+}
+
+// Todo mundo, ou só quem a pessoa marcar: um por um ou a área inteira.
+function Entrants<T extends Contender>({
+  contenders,
+  chosen,
+  onChange,
+}: {
+  contenders: T[];
+  chosen: string[] | null;
+  onChange: (keys: string[] | null) => void;
+}) {
+  const areas = [...new Set(contenders.map((contender) => contender.area))];
+  function toggle(keys: string[]) {
+    const current = chosen ?? [];
+    const all = keys.every((key) => current.includes(key));
+    const others = current.filter((key) => !keys.includes(key));
+    onChange(all ? others : [...others, ...keys]);
+  }
+  return (
+    <>
+      <ChipGroup role="radiogroup" label="Quem entra">
+        <Chip role="radio" selected={chosen === null} onPress={() => onChange(null)}>
+          {`Todos os ${contenders.length}`}
+        </Chip>
+        <Chip role="radio" selected={chosen !== null} onPress={() => onChange(chosen ?? [])}>
+          Só os que eu marcar
+        </Chip>
+      </ChipGroup>
+      {chosen &&
+        areas.map((area) => {
+          const items = contenders.filter((contender) => contender.area === area);
+          const keys = items.map((item) => item.key);
+          return (
+            <View key={area} style={styles.area}>
+              {area && (
+                <View style={styles.areaTitle}>
+                  <ThemedText type="heading" role="heading" aria-level={3}>
+                    {area}
+                  </ThemedText>
+                  <Chip role="button" label={`Marcar tudo: ${area}`} onPress={() => toggle(keys)}>
+                    {keys.every((key) => chosen.includes(key)) ? 'Tirar todos' : 'Marcar todos'}
+                  </Chip>
+                </View>
+              )}
+              <ChipGroup>
+                {items.map((item) => (
+                  <Chip
+                    key={item.key}
+                    role="checkbox"
+                    selected={chosen.includes(item.key)}
+                    onPress={() => toggle([item.key])}>
+                    {item.name}
+                  </Chip>
+                ))}
+              </ChipGroup>
+            </View>
+          );
+        })}
+    </>
+  );
+}
+
 function Card({
   contender,
-  square,
+  picture,
   onPress,
 }: {
   contender: Contender;
-  square: boolean;
+  picture: ReactNode;
   onPress: () => void;
 }) {
   const theme = useTheme();
@@ -154,7 +276,7 @@ function Card({
         pressed && { backgroundColor: theme.backgroundSelected },
         webClass('chip'),
       ]}>
-      <Art svg={contender.art} style={square ? styles.tile : styles.food} />
+      {picture}
       <ThemedText style={styles.name} themeColor="heading">
         {contender.name}
       </ThemedText>
@@ -167,40 +289,25 @@ function Card({
   );
 }
 
-const roundName = (size: number) =>
-  size === 8 ? 'Quartas de final' : size === 4 ? 'Semifinal' : 'Final';
-
-function draw<T>(items: T[]): T[] {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled.slice(0, shuffled.length >= 8 ? 8 : 4);
-}
+const foodRatio = 320 / 170;
 
 const styles = StyleSheet.create({
-  start: {
+  description: {
+    maxWidth: 680,
+  },
+  fill: {
+    width: '100%',
+    height: '100%',
+  },
+  area: {
+    gap: Spacing.two,
+  },
+  areaTitle: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    columnGap: Spacing.five,
-    rowGap: Spacing.three,
-  },
-  sample: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 1,
-    gap: Spacing.three,
-  },
-  sampleTile: {
-    width: 72,
-    height: 72,
-  },
-  sampleFood: {
-    flexShrink: 1,
-    width: 150,
-    aspectRatio: 320 / 170,
+    columnGap: Spacing.three,
+    rowGap: Spacing.two,
   },
   pair: {
     flexDirection: 'row',
@@ -216,38 +323,56 @@ const styles = StyleSheet.create({
   tile: {
     width: '46%',
     maxWidth: 120,
-    aspectRatio: 1,
   },
   food: {
     width: '100%',
     maxWidth: 260,
-    aspectRatio: 320 / 170,
   },
   name: {
     fontFamily: Fonts.bold,
-    fontSize: 20,
-    lineHeight: 24,
+    fontSize: 18,
+    lineHeight: 22,
     letterSpacing: -0.2,
   },
-  winner: {
+  result: {
+    gap: Spacing.four,
+  },
+  remaining: {
+    gap: Spacing.two,
+  },
+  survivors: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.four,
+    columnGap: 28,
+    rowGap: Spacing.four,
+  },
+  survivor: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 270,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.three,
     alignItems: 'flex-start',
+  },
+  survivorTile: {
+    width: 72,
+  },
+  survivorFood: {
+    width: 130,
   },
   winnerTile: {
     width: 150,
-    height: 150,
   },
   winnerFood: {
     width: 264,
-    height: 140,
   },
-  winnerText: {
+  survivorText: {
     flexGrow: 1,
     flexShrink: 1,
-    flexBasis: 260,
-    gap: Spacing.three,
+    flexBasis: 180,
+    gap: Spacing.two,
     alignItems: 'flex-start',
   },
 });

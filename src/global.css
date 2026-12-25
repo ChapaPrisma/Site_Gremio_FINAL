@@ -476,12 +476,6 @@ body {
   z-index: 1;
 }
 
-@media (min-width: 761px) {
-  #root .wall-tile {
-    width: calc(100% / 11);
-  }
-}
-
 /* Futebol de botão */
 #root .pitch {
   user-select: none;
