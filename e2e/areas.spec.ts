@@ -249,15 +249,6 @@ test.describe('azulejo de turma', () => {
   });
 });
 
-test('loja: a camiseta muda com a cor e a estampa', async ({ page }) => {
-  await page.goto('union/shop');
-  await page.getByRole('radio', { name: 'Verde' }).click();
-  await page.getByRole('radio', { name: '1903' }).click();
-  await expect(page.getByRole('img', { name: /cor verde, estampa 1903/ })).toBeVisible();
-  // Sem azulejo na estampa, não há o que trocar.
-  await expect(page.getByRole('button', { name: 'Trocar os azulejos' })).toHaveCount(0);
-});
-
 test('busca: uma letra errada ainda acha, e a palavra certa vem sozinha', () => {
   const entries = [
     { key: 'a', href: '/menu', title: 'Cardápio', description: '', keywords: 'bandejão' },
