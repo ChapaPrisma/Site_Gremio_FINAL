@@ -11,6 +11,8 @@ import { ThemedText } from '@/components/themed-text';
 
 // Quem ajudou a fazer o site e de onde vêm os dados. Os nomes são os que cada projeto publica como
 // autores. Pessoa nova só entra se pedir para aparecer (docs/lgpd.md).
+//
+// É a única página que cita a chapa Prisma: decisão do usuário, só para dizer quem fez o site.
 
 const page: PageInfo = {
   title: 'Créditos',
@@ -19,6 +21,11 @@ const page: PageInfo = {
 };
 
 export const generateMetadata = () => pageMetadata(page);
+
+// Quem faz o site. O primeiro vem em destaque; os outros da diretoria entram abaixo dele.
+const team: { name: string; role: string }[] = [
+  { name: 'Guilherme Novais Petrilli', role: 'Diretor' },
+];
 
 const people: {
   name: string;
@@ -52,10 +59,6 @@ const people: {
     who: 'Sistema de alocação de salas da Poli',
     what: 'As salas livres e a sala de cada aula vêm dele.',
     link: { label: 'Abrir o USPolis', href: 'https://www.uspolis.com.br/public/allocations' },
-  },
-  {
-    name: 'Guilherme Novais Petrilli',
-    what: 'Mantém o código do site.',
   },
 ];
 
@@ -103,8 +106,18 @@ const sources: { what: string; name: string; href?: string; note?: string }[] = 
 
 export default function CreditsScreen() {
   return (
-    <Screen title={page.title} back={{ href: '/guide/about', label: 'Sobre' }} cover="gears">
+    <Screen title={page.title} back={{ href: '/', label: 'Início' }} cover="gears">
       <PageHead title={page.title} />
+      <Section tone="brand" title="Diretoria de Tecnologia da chapa Prisma" split>
+        {team.map(({ name, role }, index) => (
+          <View key={name}>
+            <ThemedText type={index === 0 ? 'subtitle' : 'heading'} role="heading" aria-level={3}>
+              {name}
+            </ThemedText>
+            <ThemedText type={index === 0 ? 'lead' : 'default'}>{role}</ThemedText>
+          </View>
+        ))}
+      </Section>
       <Section title="Quem colaborou">
         <ThemedText type="lead" style={styles.lead}>
           Este site é feito por muita gente, de dentro e de fora da Poli. Aqui estão as pessoas e os

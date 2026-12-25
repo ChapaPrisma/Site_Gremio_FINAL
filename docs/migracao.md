@@ -9,7 +9,7 @@ O que vem do site antigo e como:
 - **Lógica e dados:** reaproveitados e reescritos na stack atual (Expo, Supabase, `src/lib/`), seguindo os [princípios do app](app.md#princípios-para-toda-implementação). Antes de portar, a pergunta de sempre: existe um jeito tão bom quanto e mais simples?
 - **Textos:** reaproveitados como rascunho. Fatos sobre o Grêmio (nomes, cargos, valores, datas, contatos, a dívida) vêm do tempo em que o site era a proposta da chapa e entram com o marcador visível `[A CONFERIR: ...]`, até alguém confirmar.
 - **Visual:** não é copiado. As telas seguem a identidade da Minerva, as regras de UI e texto do CLAUDE.md e passam pela skill anti-slop.
-- **Dados pessoais:** não entram no repositório (nomes em créditos, fotos de turma, e-mails).
+- **Dados pessoais:** não entram no repositório (fotos de turma, e-mails). A exceção são os autores citados na página Créditos, a pedido do usuário.
 - **Backend antigo:** os SQL de `ferramentas/supabase/` e as automações do GitHub Actions servem de referência. Tabelas e permissões são refeitas como migrações deste projeto, com as permissões checadas no servidor ([decisão 0004](decisoes/0004-modelo-de-acesso.md)).
 
 ## Mapa
