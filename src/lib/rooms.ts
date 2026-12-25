@@ -1,5 +1,5 @@
-import { todayInSaoPaulo } from './calendar';
-import type { Slot } from './schedule-builder';
+import { addDays, todayInSaoPaulo } from './calendar';
+import type { Slot, Student } from './schedule-builder';
 import { readItem, writeItem } from './storage';
 import { supabase } from './supabase';
 import type { ClassRoom, Occupation, OccupationKind, Room, SectionRow } from './timetable';
@@ -11,26 +11,43 @@ import type { ClassRoom, Occupation, OccupationKind, Room, SectionRow } from './
 
 export type RoomsData = {
   rooms: Room[];
-  // Ocupações só de `date` (hoje, quando os dados foram buscados).
+  // Ocupações de `date` (o dia em que os dados foram buscados) e dos seis dias seguintes.
   date: string;
   occupations: Occupation[];
   classRooms: ClassRoom[];
   sections: SectionRow[];
   // Nome de cada disciplina que tem turma ou sala, por código.
   disciplineNames: Record<string, string>;
+  // As obrigatórias de cada curso, por semestre (currículo EC-DCN, o que o JupiterWeb publica).
+  courses: CourseGrade[];
   // Última busca certa em cada fonte (ISO 8601).
   uspolisCheckedAt: string | null;
   jupiterCheckedAt: string | null;
 };
 
-const cacheKey = 'rooms:data';
+export type CourseGrade = {
+  id: string;
+  name: string;
+  required: { code: string; semester: number }[];
+};
+
+// Quantos dias a tela mostra. O banco guarda duas semanas (private.save_rooms).
+export const daysShown = 7;
+
+const cacheKey = 'rooms:week';
 const pageSize = 1000;
 
 // A API devolve no máximo 1000 linhas por pedido: as turmas do semestre passam disso.
-async function fetchAll<T>(table: string, columns: string, order: string[]): Promise<T[]> {
+async function fetchAll<T>(
+  table: string,
+  columns: string,
+  order: string[],
+  between?: { column: string; from: string; to: string },
+): Promise<T[]> {
   const all: T[] = [];
   for (let from = 0; ; from += pageSize) {
     let query = supabase.from(table).select(columns);
+    if (between) query = query.gte(between.column, between.from).lte(between.column, between.to);
     for (const column of order) query = query.order(column);
     const { data, error } = await query.range(from, from + pageSize - 1);
     if (error) throw error;
@@ -42,6 +59,7 @@ async function fetchAll<T>(table: string, columns: string, order: string[]): Pro
 type RoomRow = Room;
 type OccupationRow = {
   room_id: number;
+  date: string;
   starts_min: number;
   ends_min: number;
   kind: OccupationKind;
@@ -72,36 +90,47 @@ type SectionDbRow = {
 
 export async function fetchRoomsData(): Promise<RoomsData> {
   const date = todayInSaoPaulo();
-  const [checks, rooms, occupations, classRooms, sections, disciplines] = await Promise.all([
-    supabase.from('source_checks').select('source, checked_at'),
-    fetchAll<RoomRow>('rooms', 'id, building, name, capacity, floor, accessible', ['id']),
-    supabase
-      .from('room_occupations')
-      .select('room_id, starts_min, ends_min, kind, subject_code, class_code')
-      .eq('date', date)
-      .order('room_id')
-      .order('starts_min'),
-    fetchAll<ClassRoomRow>(
-      'class_rooms',
-      'subject_code, class_code, subject_name, week_day, starts_min, ends_min, room_id',
-      ['subject_code', 'class_code', 'week_day', 'starts_min', 'ends_min'],
-    ),
-    fetchAll<SectionDbRow>(
-      'class_sections',
-      'subject_code, code, kind, theory_code, schedule, seats, enrolled, seat_groups, starts_on, ends_on',
-      ['subject_code', 'code'],
-    ),
-    fetchAll<{ code: string; name: string }>('disciplines', 'code, name', ['code']),
-  ]);
+  const [checks, rooms, occupations, classRooms, sections, disciplines, courses] =
+    await Promise.all([
+      supabase.from('source_checks').select('source, checked_at'),
+      fetchAll<RoomRow>('rooms', 'id, building, name, capacity, floor, accessible', ['id']),
+      fetchAll<OccupationRow>(
+        'room_occupations',
+        'room_id, date, starts_min, ends_min, kind, subject_code, class_code',
+        ['date', 'room_id', 'starts_min', 'ends_min'],
+        { column: 'date', from: date, to: addDays(date, daysShown - 1) },
+      ),
+      fetchAll<ClassRoomRow>(
+        'class_rooms',
+        'subject_code, class_code, subject_name, week_day, starts_min, ends_min, room_id',
+        ['subject_code', 'class_code', 'week_day', 'starts_min', 'ends_min'],
+      ),
+      fetchAll<SectionDbRow>(
+        'class_sections',
+        'subject_code, code, kind, theory_code, schedule, seats, enrolled, seat_groups, starts_on, ends_on',
+        ['subject_code', 'code'],
+      ),
+      fetchAll<{ code: string; name: string }>('disciplines', 'code, name', ['code']),
+      supabase
+        .from('courses')
+        .select('id, name, course_disciplines(discipline_code, semester)')
+        .eq('course_disciplines.kind', 'required'),
+    ]);
   if (checks.error) throw checks.error;
-  if (occupations.error) throw occupations.error;
+  if (courses.error) throw courses.error;
   const checkedAt = (source: string) =>
     (checks.data as { source: string; checked_at: string | null }[]).find(
       (row) => row.source === source,
     )?.checked_at ?? null;
 
   // Só os nomes que a tela usa, para a cópia no aparelho ficar pequena.
+  const grades = courses.data as {
+    id: string;
+    name: string;
+    course_disciplines: { discipline_code: string; semester: number }[];
+  }[];
   const used = new Set([
+    ...grades.flatMap((row) => row.course_disciplines.map((item) => item.discipline_code)),
     ...sections.map((row) => row.subject_code),
     ...classRooms.map((row) => row.subject_code),
   ]);
@@ -112,8 +141,9 @@ export async function fetchRoomsData(): Promise<RoomsData> {
   const data: RoomsData = {
     rooms,
     date,
-    occupations: (occupations.data as OccupationRow[]).map((row) => ({
+    occupations: occupations.map((row) => ({
       roomId: row.room_id,
+      date: row.date,
       startsMin: row.starts_min,
       endsMin: row.ends_min,
       kind: row.kind,
@@ -142,6 +172,15 @@ export async function fetchRoomsData(): Promise<RoomsData> {
       endsOn: row.ends_on,
     })),
     disciplineNames,
+    courses: grades
+      .map((row) => ({
+        id: row.id,
+        name: row.name.replace(/^(Ciclo Básico - )?(Engenharia (de )?)?/, ''),
+        required: row.course_disciplines
+          .map((item) => ({ code: item.discipline_code, semester: item.semester }))
+          .sort((a, b) => a.semester - b.semester || a.code.localeCompare(b.code)),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     uspolisCheckedAt: checkedAt('uspolis'),
     jupiterCheckedAt: checkedAt('jupiterweb'),
   };
@@ -150,7 +189,7 @@ export async function fetchRoomsData(): Promise<RoomsData> {
 }
 
 // A última cópia guardada. As turmas valem o semestre todo; as ocupações, só no dia em que foram
-// buscadas: de outro dia, a tela não mostra salas livres.
+// buscadas e nos seis seguintes: depois disso, a tela não mostra salas livres.
 export async function readCachedRoomsData(): Promise<RoomsData | null> {
   const saved = await readItem(cacheKey);
   if (!saved) return null;
@@ -172,6 +211,21 @@ export async function readMyTimetable(): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+// O curso escolhido no montador também fica só no aparelho.
+const studentKey = 'rooms:student';
+
+export async function readStudent(): Promise<Student> {
+  try {
+    return (JSON.parse((await readItem(studentKey)) ?? '{}') as Student | null) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveStudent(student: Student): Promise<void> {
+  await writeItem(studentKey, JSON.stringify(student));
 }
 
 export async function saveMyTimetable(keys: string[]): Promise<void> {

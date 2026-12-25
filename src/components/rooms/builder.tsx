@@ -7,18 +7,23 @@ import { IconButton } from '@/components/icon-button';
 import { ThemedText } from '@/components/themed-text';
 import { MaxTextWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { CourseGrade } from '@/lib/rooms';
 import { webClass } from '@/lib/web-class';
 import {
   combine,
   openToPoli,
   groupBySchedule,
   incompatiblePairs,
+  requiredInEc3,
   optionsOf,
   scores,
   sortOrders,
   type BuilderSection,
   type BuilderSubject,
+  type Curriculum,
+  type Slot,
   type SortOrder,
+  type Student,
 } from '@/lib/schedule-builder';
 import {
   isFull,
@@ -28,19 +33,22 @@ import {
   type ClassSection,
   type Room,
   type Subject,
+  type TimetableBlock,
 } from '@/lib/timetable';
 
 import { SectionInfo, SubjectSearchInput } from './section-info';
-import { TimetableDays } from './timetable-days';
+import { ReservedTimes, type ReservedTime } from './reserved-times';
+import { Week } from './timetable-days';
 
 // Montador de grade: todas as combinações de turmas sem choque de horário, ordenáveis. A ideia
 // vem do MatrUSP (https://github.com/matrusp/matrusp). A lógica está em src/lib/schedule-builder.ts.
+// Com o curso escolhido, dá para começar pelas obrigatórias dele.
 
 const limit = 2000;
 
-// A turma passa pelos filtros "Só turmas com vaga para a Poli" e "Esconder turmas lotadas"?
-const passes = (section: ClassSection, onlyPoli: boolean, hideFull: boolean) =>
-  (!hideFull || !isFull(section)) && (!onlyPoli || openToPoli(section.groups));
+// A turma passa pelos filtros "Só turmas com vaga para mim" e "Esconder turmas lotadas"?
+const passes = (section: ClassSection, student: Student | null, hideFull: boolean) =>
+  (!hideFull || !isFull(section)) && (!student || openToPoli(section.groups, student));
 
 const toBuilder = (section: ClassSection): BuilderSection => ({
   subjectCode: section.subjectCode,
@@ -50,10 +58,16 @@ const toBuilder = (section: ClassSection): BuilderSection => ({
 });
 
 export function Builder({
+  course,
+  curriculum,
+  onCurriculum,
   subjects,
   rooms,
   onUse,
 }: {
+  course: CourseGrade | null;
+  curriculum: Curriculum | null;
+  onCurriculum: (curriculum: Curriculum) => void;
   subjects: Map<string, Subject>;
   rooms: Map<number, Room>;
   // Leva para a Minha grade as turmas escolhidas destas disciplinas.
@@ -70,6 +84,13 @@ export function Builder({
   // Turma escolhida entre as que têm o mesmo horário, por disciplina.
   const [alternative, setAlternative] = useState<Record<string, number>>({});
   const [used, setUsed] = useState(false);
+  const [reserved, setReserved] = useState<ReservedTime[]>([]);
+  // Obrigatórias do semestre puxado que não têm turma publicada.
+  const [withoutSection, setWithoutSection] = useState<string[]>([]);
+  const student = useMemo(
+    () => (onlyPoli ? { course: course?.id, curriculum } : null),
+    [onlyPoli, course, curriculum],
+  );
 
   function changed() {
     setCurrent(0);
@@ -82,7 +103,7 @@ export function Builder({
   );
   const scheduled = (code: string) =>
     (subjects.get(code)?.sections ?? []).filter((section) => section.meetings.length > 0);
-  const passesFilters = (section: ClassSection) => passes(section, onlyPoli, hideFull);
+  const passesFilters = (section: ClassSection) => passes(section, student, hideFull);
 
   // As combinações só são refeitas quando a escolha muda, e não a cada toque na navegação.
   const { list, empty, result, combos } = useMemo(() => {
@@ -92,7 +113,7 @@ export function Builder({
       );
       const accepted = sections.filter(
         (section) =>
-          passes(section, onlyPoli, hideFull) &&
+          passes(section, student, hideFull) &&
           !excluded.includes(timetableKey(code, section.code)),
       );
       return {
@@ -100,6 +121,14 @@ export function Builder({
         options: groupBySchedule(optionsOf(accepted.map(toBuilder), sections.map(toBuilder))),
       };
     });
+    // Horário reservado entra como uma disciplina de uma opção só.
+    for (const time of reserved) {
+      const schedule: Slot[] = [[time.day, time.start, time.end]];
+      list.push({
+        code: time.name,
+        options: [{ schedule, alternatives: [{ sections: [], keys: [], schedule }] }],
+      });
+    }
     const empty = list
       .filter((subject) => subject.options.length === 0)
       .map((subject) => subject.code);
@@ -113,7 +142,7 @@ export function Builder({
       }))
       .sort((a, b) => sortOrders[order].compare(a.scores, b.scores));
     return { list, empty, result, combos };
-  }, [chosen, excluded, hideFull, onlyPoli, order, subjects]);
+  }, [chosen, excluded, hideFull, order, reserved, student, subjects]);
 
   // Por que uma disciplina ficou sem turma no montador.
   function emptyReason(code: string) {
@@ -138,10 +167,92 @@ export function Builder({
 
   return (
     <View style={styles.section}>
-      <ThemedText style={styles.intro}>
-        Escolha as disciplinas que você quer cursar. O montador mostra todas as grades sem choque de
-        horário; leve a que preferir para a Minha grade. A matrícula continua no JupiterWeb.
-      </ThemedText>
+      {course && (
+        <>
+          <ThemedText type="heading" role="heading" aria-level={3}>
+            Quando você entrou na Poli?
+          </ThemedText>
+          <ChipGroup role="radiogroup" label="Quando você entrou na Poli">
+            <Chip
+              role="radio"
+              selected={curriculum === 'dcn'}
+              onPress={() => {
+                onCurriculum('dcn');
+                changed();
+              }}>
+              Em 2025 ou depois
+            </Chip>
+            <Chip
+              role="radio"
+              selected={curriculum === 'ec3'}
+              onPress={() => {
+                onCurriculum('ec3');
+                changed();
+              }}>
+              Até 2024
+            </Chip>
+          </ChipGroup>
+        </>
+      )}
+      {course && curriculum === 'dcn' && (
+        <>
+          <ThemedText>Puxe as obrigatórias de um semestre do curso:</ThemedText>
+          <ChipGroup>
+            {[...new Set(course.required.map((item) => item.semester))]
+              .filter((semester) => semester > 2)
+              .map((semester) => (
+                <Chip
+                  key={semester}
+                  role="button"
+                  label={`Puxar as obrigatórias do ${semester}º semestre`}
+                  onPress={() => {
+                    const codes = course.required
+                      .filter((item) => item.semester === semester)
+                      .map((item) => item.code);
+                    setChosen(codes.filter((code) => scheduled(code).length > 0));
+                    setWithoutSection(codes.filter((code) => scheduled(code).length === 0));
+                    setExcluded([]);
+                    changed();
+                  }}>
+                  {`${semester}º semestre`}
+                </Chip>
+              ))}
+          </ChipGroup>
+          {withoutSection.length > 0 && (
+            <ThemedText aria-live="polite" style={styles.intro}>
+              Sem turma com horário publicada agora: {withoutSection.join(', ')}. Disciplinas dos
+              semestres pares costumam abrir no segundo semestre do ano, e as dos ímpares, no
+              primeiro.
+            </ThemedText>
+          )}
+        </>
+      )}
+      {course && curriculum === 'ec3' && (
+        <>
+          <ThemedText style={styles.intro}>
+            O JupiterWeb não publica a grade do currículo EC-3. Estas são as disciplinas que
+            reservam vaga obrigatória para o seu curso nele: toque nas que vai cursar.
+          </ThemedText>
+          <ChipGroup>
+            {requiredInEc3(
+              [...subjects.values()].flatMap((subject) => subject.sections),
+              course.id,
+            )
+              .filter((code) => !chosen.includes(code))
+              .map((code) => (
+                <Chip
+                  key={code}
+                  role="button"
+                  onPress={() => {
+                    setChosen([...chosen, code]);
+                    changed();
+                  }}>
+                  {`${code} ${subjects.get(code)?.name ?? ''}`}
+                </Chip>
+              ))}
+          </ChipGroup>
+        </>
+      )}
 
       <SubjectSearchInput label="Acrescentar disciplina" value={query} onChange={setQuery} />
       {suggestions.length > 0 && (
@@ -161,6 +272,14 @@ export function Builder({
         </View>
       )}
 
+      <ReservedTimes
+        times={reserved}
+        onChange={(times) => {
+          setReserved(times);
+          changed();
+        }}
+      />
+
       {chosen.length === 0 ? (
         <ThemedText themeColor="textSecondary">Nenhuma disciplina ainda.</ThemedText>
       ) : (
@@ -173,7 +292,7 @@ export function Builder({
                 setOnlyPoli(!onlyPoli);
                 changed();
               }}>
-              Só turmas com vaga para a Poli
+              {course ? 'Só turmas com vaga para o meu curso' : 'Só turmas com vaga para a Poli'}
             </Chip>
             <Chip
               role="checkbox"
@@ -265,8 +384,11 @@ export function Builder({
                     </View>
                   );
                 })}
-                <TimetableDays
-                  blocks={timetableBlocks(keysOf(combo.choice), subjects).blocks}
+                <Week
+                  blocks={[
+                    ...timetableBlocks(keysOf(combo.choice), subjects).blocks,
+                    ...reserved.map(reservedBlock),
+                  ].sort((a, b) => a.day - b.day || a.start - b.start)}
                   rooms={rooms}
                 />
                 <View style={styles.nav}>
@@ -286,7 +408,7 @@ export function Builder({
               </>
             )}
           </View>
-          <ThemedText type="subtitle" role="heading" aria-level={2}>
+          <ThemedText type="heading" role="heading" aria-level={3}>
             Turmas de cada disciplina
           </ThemedText>
           {chosen.map((code) => {
@@ -296,7 +418,7 @@ export function Builder({
             return (
               <View key={code} style={styles.subject}>
                 <View style={styles.subjectHead}>
-                  <ThemedText type="heading" role="heading" aria-level={3} style={styles.grow}>
+                  <ThemedText type="bold" role="heading" aria-level={4} style={styles.grow}>
                     {code} {subject?.name}
                   </ThemedText>
                   <Chip
@@ -364,6 +486,20 @@ export function Builder({
     </View>
   );
 }
+
+const reservedBlock = (time: ReservedTime): TimetableBlock => ({
+  subjectCode: time.name,
+  subjectName: '',
+  sectionCode: '',
+  day: time.day,
+  start: time.start,
+  end: time.end,
+  roomId: null,
+  startsOn: null,
+  endsOn: null,
+  conflict: false,
+  reserved: true,
+});
 
 // "3 dias com aula, 1h40 de janelas na semana."
 function summary(value: { days: number; gaps: number }) {

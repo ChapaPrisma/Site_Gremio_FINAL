@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/chip';
 import { RuledRow } from '@/components/ruled-row';
 import { ThemedText } from '@/components/themed-text';
 import { MaxTextWidth, Spacing } from '@/constants/theme';
-import { searchSubjects, timetableKey, type Room, type Subject } from '@/lib/timetable';
+import { searchSubjects, type Room, type Subject } from '@/lib/timetable';
 
-import { SectionInfo, SubjectSearchInput } from './section-info';
+import { SubjectSearchInput } from './section-info';
+import { SectionToggle } from './section-toggle';
 
 const maxResults = 12;
 
-// "Onde é a minha aula": busca a disciplina e mostra as turmas, com horário e sala.
+// "Onde é a minha aula?": busca a disciplina e mostra as turmas, com horário e sala.
 export function ClassSearch({
   subjects,
   rooms,
@@ -43,25 +43,16 @@ export function ClassSearch({
               : `${found.length} ${found.length === 1 ? 'disciplina encontrada' : 'disciplinas encontradas'}.`}
       </ThemedText>
       {found.map((subject) => (
-        <RuledRow key={subject.code} title={`${subject.code} ${subject.name}`}>
-          {subject.sections.map((section) => {
-            const key = timetableKey(subject.code, section.code);
-            const inTimetable = timetable.includes(key);
-            return (
-              <View key={section.code} style={styles.item}>
-                <SectionInfo section={section} rooms={rooms} />
-                <View style={styles.actions}>
-                  <Chip
-                    role="checkbox"
-                    selected={inTimetable}
-                    label={`Turma ${section.code} de ${subject.code} na minha grade`}
-                    onPress={() => onToggle(key)}>
-                    {inTimetable ? 'Na minha grade' : 'Pôr na minha grade'}
-                  </Chip>
-                </View>
-              </View>
-            );
-          })}
+        <RuledRow key={subject.code} level={3} title={`${subject.code} ${subject.name}`}>
+          {subject.sections.map((section) => (
+            <SectionToggle
+              key={section.code}
+              section={section}
+              rooms={rooms}
+              timetable={timetable}
+              onToggle={onToggle}
+            />
+          ))}
         </RuledRow>
       ))}
     </View>
@@ -74,11 +65,5 @@ const styles = StyleSheet.create({
   },
   intro: {
     maxWidth: MaxTextWidth,
-  },
-  item: {
-    gap: Spacing.two,
-  },
-  actions: {
-    flexDirection: 'row',
   },
 });

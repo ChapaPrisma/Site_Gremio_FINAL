@@ -4,6 +4,7 @@ O que mudou no site, do mais recente ao mais antigo. Uma linha por mudança, esc
 
 ## 2026-12-25
 
+- Salas e grade numa página só, como no site antigo: o número de salas livres e a curva do dia, os próximos sete dias, um quadrado por sala, montador para quem está no 1º ano e para quem escolhe as turmas, e a grade em quadro da semana (#51)
 - Grupos de extensão ganham os logos: no painel o azulejo vira e mostra o logo, e na lista é o contrário (#50)
 - O mata-mata de grupos passa a valer com todos, ou só com os que a pessoa marcar, mostra o chaveamento e pode parar em qualquer jogo, com os que ainda restam (#50)
 - Sai o coletivo Politécnicas (R)existem, que não existe mais (#50)

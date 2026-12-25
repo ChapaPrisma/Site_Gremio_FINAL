@@ -570,7 +570,7 @@ where text ~ '\m([Pp]rof(essora?|essor\(a\)|a|ª)?|Dra?)\.?\s+[A-ZÀ-Þ]|[Dd]oce
    - a rodada fica em `private.class_section_sync_log`: aberta com `ok` vazio, fechada com o resumo.
 
    Com cerca de 1.700 disciplinas na fila (dezembro de 2026) e umas 270 páginas por noite, a primeira volta leva cerca de uma semana.
-4. Site e app leem as tabelas e os nomes de `public.disciplines` ([src/lib/rooms.ts](../src/lib/rooms.ts)), só as ocupações de hoje, e guardam uma cópia no aparelho. Salas livres, junção das turmas com as salas, busca, `.ics` e link da grade são montados no aparelho ([src/lib/timetable.ts](../src/lib/timetable.ts)); o montador, em [src/lib/schedule-builder.ts](../src/lib/schedule-builder.ts).
+4. Site e app leem as tabelas e os nomes de `public.disciplines` ([src/lib/rooms.ts](../src/lib/rooms.ts)), as ocupações de hoje e dos seis dias seguintes e as obrigatórias de cada curso (`public.course_disciplines`), e guardam uma cópia no aparelho. Salas livres, junção das turmas com as salas, busca, `.ics` e link da grade são montados no aparelho ([src/lib/timetable.ts](../src/lib/timetable.ts)); o montador, em [src/lib/schedule-builder.ts](../src/lib/schedule-builder.ts).
 
 **Tabelas:**
 
@@ -586,7 +586,7 @@ where text ~ '\m([Pp]rof(essora?|essor\(a\)|a|ª)?|Dra?)\.?\s+[A-ZÀ-Þ]|[Dd]oce
 
 **Dados pessoais:** o USPolis e o JupiterWeb publicam o nome de professores e de quem reservou cada sala, e o título de reuniões ("Reunião Prof. ..."). **Nada disso é guardado**: de reuniões e eventos fica só o tipo; de aulas e provas, os códigos. A leitura do JupiterWeb pula a coluna de professores, e os registros de erro não copiam trechos das respostas. Para passar a mostrar professores (decisão do Grêmio, ver [lgpd.md](lgpd.md), regra 10): leia a 4ª célula das linhas de horário em `parseSections`, acrescente `professors text[]` em `public.class_sections` e em `private.save_class_sections`, e mostre em `SectionInfo` ([section-info.tsx](../src/components/rooms/section-info.tsx)).
 
-**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. A Edge Function é pública (sem JWT), mas chamá-la a mais não consulta mais o JupiterWeb: fora da janela das 3h às 6h, com uma rodada em andamento ou logo depois de outra, o banco não entrega disciplina nenhuma. A "Minha grade" fica no aparelho de cada um (`rooms:my-timetable`), e o link de compartilhar leva a grade no próprio endereço público do site (`?grade=PCS3110~2027101`), sem servidor.
+**Quem pode o quê:** qualquer pessoa lê. Pela API ninguém escreve. A Edge Function é pública (sem JWT), mas chamá-la a mais não consulta mais o JupiterWeb: fora da janela das 3h às 6h, com uma rodada em andamento ou logo depois de outra, o banco não entrega disciplina nenhuma. A "Minha grade" (`rooms:my-timetable`) e o curso escolhido no montador (`rooms:student`) ficam no aparelho de cada um, e o link de compartilhar leva a grade no próprio endereço público do site (`?grade=PCS3110~2027101`), sem servidor.
 
 **Como conferir** (no SQL Editor do Supabase):
 

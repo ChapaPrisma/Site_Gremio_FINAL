@@ -7,6 +7,7 @@ import {
   groupBySchedule,
   incompatiblePairs,
   openToPoli,
+  requiredInEc3,
   optionsOf,
   periodOf,
   scores,
@@ -19,15 +20,21 @@ import {
   buildTimetableIcs,
   decodeTimetable,
   encodeTimetable,
+  filterRooms,
+  freeCurve,
+  occupationsByRoom,
+  parseTime,
   periodsOf,
   roomsByBuilding,
   roomStatus,
+  roomTone,
   searchSubjects,
   statusLabel,
   syncMinutesBetween,
   timetableBlocks,
   type Occupation,
   type Room,
+  type RoomFilter,
   type SectionRow,
 } from '../src/lib/timetable';
 
@@ -221,6 +228,7 @@ test('montador: igual à força bruta, sem choque e com a prática junto da teó
 
 const occupation = (partial: Partial<Occupation>): Occupation => ({
   roomId: 1,
+  date: '2027-03-10',
   startsMin: 560,
   endsMin: 660,
   kind: 'class',
@@ -244,10 +252,66 @@ test('salas: estado num horário, com ocupações encadeadas', () => {
   expect(statusLabel(roomStatus(day, 500))).toBe('livre até 9h20');
   expect(statusLabel(roomStatus(day, 800))).toBe('livre o resto do dia');
 
-  const buildings = roomsByBuilding(rooms, [occupation({ roomId: 2 })], 600);
+  const byRoom = occupationsByRoom(
+    [occupation({ roomId: 2 }), occupation({ roomId: 3, date: '2027-03-11' })],
+    '2027-03-10',
+  );
+  const buildings = roomsByBuilding(rooms, byRoom, 600);
   expect(buildings.map((group) => group.building)).toEqual(['Prédio A', 'Prédio B']);
-  // As livres primeiro; entre as livres, ordem natural do nome.
+  // Ordem natural do nome, e o outro dia não conta.
   expect(buildings[0].rooms.map(({ room }) => room.name)).toEqual(['Sala 9', 'Sala 10']);
+  expect(buildings[0].rooms.map(({ status }) => status.free)).toEqual([true, false]);
+
+  // Das 7h às 23h, de meia em meia hora: às 9h30 (o 6º ponto) a sala 2 está ocupada.
+  const curve = freeCurve(rooms, byRoom);
+  expect(curve).toHaveLength(32);
+  expect(curve.slice(4, 9)).toEqual([3, 2, 2, 2, 3]);
+});
+
+test('salas: filtros e a cor de cada quadrado', () => {
+  const none = { building: null, minCapacity: 0, accessible: false };
+  const ids = (filter: Partial<RoomFilter>) =>
+    filterRooms([...rooms, { ...rooms[0], id: 4, name: 'Remoto' }], { ...none, ...filter }).map(
+      (room) => room.id,
+    );
+  // Aula a distância não é sala.
+  expect(ids({})).toEqual([1, 2, 3]);
+  expect(ids({ building: 'Prédio A' })).toEqual([2, 3]);
+  // Sem capacidade publicada, a sala não aparece para quem pede um tamanho.
+  expect(ids({ minCapacity: 40 })).toEqual([1, 2]);
+  expect(ids({ accessible: true })).toEqual([2]);
+
+  const day = [occupation({ startsMin: 560, endsMin: 660 })];
+  expect(roomTone(roomStatus(day, 480), 480)).toBe('free');
+  expect(roomTone(roomStatus(day, 510), 510)).toBe('short');
+  expect(roomTone(roomStatus(day, 600), 600)).toBe('busy');
+});
+
+test('horário escrito à mão', () => {
+  expect(['14:00', '14h', '14h30', '9:05', ' 8 '].map(parseTime)).toEqual([
+    840, 840, 870, 545, 480,
+  ]);
+  expect(['', '25:00', '10:75', 'tarde'].map(parseTime)).toEqual([null, null, null, null]);
+});
+
+test('vagas: turma do meu curso e do meu currículo', () => {
+  const civil = { course: '3023-3000', curriculum: 'dcn' as const };
+  const group = (name: string) => [`Obrigatória: EP - ${name}`];
+  expect(openToPoli(group('Engenharia Civil (EC-DCN)'), civil)).toBe(true);
+  expect(openToPoli(group('Engenharia Civil - EC-3'), civil)).toBe(false);
+  expect(openToPoli(group('Engenharia Naval (EC-DCN)'), civil)).toBe(false);
+  expect(openToPoli(group('para toda a Unidade'), civil)).toBe(true);
+  expect(openToPoli(['Optativa Livre: Qualquer Unidade da USP'], civil)).toBe(true);
+  // Sem curso escolhido, qualquer turma da Poli serve.
+  expect(openToPoli(group('Engenharia Naval (EC-DCN)'))).toBe(true);
+
+  const sections = [
+    { subjectCode: 'BBB0002', groups: group('Engenharia Civil - EC 3') },
+    { subjectCode: 'AAA0001', groups: group('Engenharia Civil - EC-3') },
+    { subjectCode: 'AAA0001', groups: group('Engenharia Civil - EC-3') },
+    { subjectCode: 'CCC0003', groups: group('Engenharia Civil (EC-DCN)') },
+  ];
+  expect(requiredInEc3(sections, '3023-3000')).toEqual(['AAA0001', 'BBB0002']);
 });
 
 const sectionRow = (partial: Partial<SectionRow>): SectionRow => ({
@@ -502,6 +566,7 @@ const fixtures: Record<string, unknown[]> = {
   room_occupations: [
     {
       room_id: 1,
+      date: '2027-03-10',
       starts_min: 560,
       ends_min: 660,
       kind: 'class',
@@ -510,6 +575,7 @@ const fixtures: Record<string, unknown[]> = {
     },
     {
       room_id: 3,
+      date: '2027-03-10',
       starts_min: 660,
       ends_min: 720,
       kind: 'meeting',
@@ -617,6 +683,18 @@ const fixtures: Record<string, unknown[]> = {
       ends_on: '2027-07-07',
     },
   ],
+  courses: [
+    {
+      id: '3023-3000',
+      name: 'Engenharia Civil',
+      course_disciplines: [
+        { discipline_code: 'AAA0001', semester: 1 },
+        { discipline_code: 'DDD0004', semester: 1 },
+        { discipline_code: 'BBB0002', semester: 3 },
+        { discipline_code: 'DDD0004', semester: 3 },
+      ],
+    },
+  ],
   disciplines: [
     { code: 'AAA0001', name: 'Disciplina A de Teste' },
     { code: 'BBB0002', name: 'Laboratório B de Teste' },
@@ -632,6 +710,9 @@ async function mockDatabase(page: Page, overrides: Record<string, unknown[]> = {
     return route.fulfill({ json: overrides[table] ?? fixtures[table] ?? [] });
   });
 }
+
+// O montador fica na segunda aba de "Monte a sua grade".
+const later = (page: Page) => page.getByRole('tab', { name: 'Do 3º semestre em diante' });
 
 function elementsPastRightEdge(page: Page) {
   return page.evaluate(() =>
@@ -660,11 +741,11 @@ for (const width of [375, 1024, 1440]) {
     await mockDatabase(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('guide/rooms');
-    await expect(page.getByText('Às 10h, 2 de 3 salas')).toBeVisible();
+    await expect(page.getByText('salas livres agora, segundo o USPolis')).toBeVisible();
     await page.screenshot({ path: `screenshots/web/salas-${width}.png`, fullPage: true });
     expect(await elementsPastRightEdge(page)).toEqual([]);
 
-    await page.getByRole('tab', { name: 'Montador de grade' }).click();
+    await later(page).click();
     await page.getByLabel('Acrescentar disciplina').fill('teste');
     await page.getByRole('button', { name: 'AAA0001 Disciplina A de Teste' }).click();
     await page.getByLabel('Acrescentar disciplina').fill('BBB');
@@ -674,51 +755,119 @@ for (const width of [375, 1024, 1440]) {
     expect(await elementsPastRightEdge(page)).toEqual([]);
 
     await page.getByRole('button', { name: 'Usar esta grade' }).click();
-    await page.getByRole('tab', { name: /Minha grade/ }).click();
     await expect(page.getByRole('button', { name: 'Compartilhar o link' })).toBeVisible();
     await page.screenshot({ path: `screenshots/web/salas-grade-${width}.png`, fullPage: true });
     expect(await elementsPastRightEdge(page)).toEqual([]);
 
-    await page.getByRole('tab', { name: 'Onde é a minha aula' }).click();
-    await page.getByLabel('Disciplina').fill('disciplina a');
-    await expect(page.getByText('seg 9h20–11h, Prédio de Teste A Sala A-01')).toBeVisible();
+    await page.getByLabel('Disciplina', { exact: true }).fill('disciplina a');
+    await expect(page.getByText('seg 9h20–11h, Prédio de Teste A Sala A-01').first()).toBeVisible();
     await page.screenshot({ path: `screenshots/web/salas-busca-${width}.png`, fullPage: true });
     expect(await elementsPastRightEdge(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 }
 
-test('salas livres: por prédio, com até quando', async ({ page }) => {
+test('salas livres: a curva e os dias mudam o mapa, e a sala abre o dia dela', async ({ page }) => {
   await mockDatabase(page);
   await page.goto('guide/rooms');
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Prédio de Teste A: 1 de 2 livres' }),
-  ).toBeVisible();
-  await expect(page.getByText('livre o resto do dia')).toBeVisible();
-  await expect(page.getByText('livre até 11h')).toBeVisible();
-  // Mostrar as ocupadas.
+  await expect(page.getByText('salas livres agora, segundo o USPolis')).toBeVisible();
+  const first = page.getByRole('button', { name: /^Sala A-01:/ });
+  await expect(first).toHaveAccessibleName('Sala A-01: Aula de AAA0001 até 11h');
+  await expect(page.getByRole('button', { name: 'Sala B-01: livre até 11h' })).toBeVisible();
+
+  // Às 8h está tudo livre; "Voltar para agora" volta às 10h.
+  await page.getByRole('slider', { name: 'Horário' }).fill('480');
+  await expect(page.getByText('salas livres às 8h, segundo o USPolis')).toBeVisible();
+  await expect(first).toHaveAccessibleName('Sala A-01: livre até 9h20');
+  await page.getByRole('button', { name: 'Voltar para agora' }).click();
+  await expect(first).toHaveAccessibleName(/^Sala A-01: Aula/);
+
+  await first.click();
+  const dialog = page.getByRole('dialog', { name: 'Sala A-01' });
+  await expect(dialog.getByText('Prédio de Teste A, até 70 pessoas, 1º andar.')).toBeVisible();
+  await expect(dialog.getByRole('listitem')).toHaveText('9h20–11h Aula de AAA0001');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  // Amanhã não há nada marcado.
+  await page.getByRole('radio', { name: 'Amanhã' }).click();
+  await expect(page.getByText('salas livres amanhã, às 10h, segundo o USPolis')).toBeVisible();
+  await expect(first).toHaveAccessibleName('Sala A-01: livre o resto do dia');
+});
+
+test('salas livres: filtros de prédio, tamanho e acesso', async ({ page }) => {
+  await mockDatabase(page);
+  await page.goto('guide/rooms');
+  const tiles = page.locator('.room-tile');
+  await expect(tiles).toHaveCount(3);
   await page.getByRole('checkbox', { name: 'Só as livres' }).click();
-  await expect(page.getByText('Aula de AAA0001 até 11h')).toBeVisible();
+  await expect(tiles).toHaveCount(2);
+  await page.getByRole('radio', { name: '40 ou mais' }).click();
+  await page.getByRole('checkbox', { name: 'Acessível' }).click();
+  await expect(page.getByText('de 2 com os filtros escolhidos')).toBeVisible();
   await page.getByRole('radio', { name: 'Prédio de Teste B' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: /Prédio de Teste A/ })).toHaveCount(0);
+  await expect(tiles).toHaveCount(1);
+  await page.getByRole('radio', { name: '80 ou mais' }).click();
+  await expect(page.getByText('Nenhuma sala com esses filtros.')).toBeVisible();
+});
+
+test('1º ano: marca a turma de cada obrigatória do curso', async ({ page }) => {
+  await mockDatabase(page);
+  await page.goto('guide/rooms');
+  await page.getByRole('radio', { name: 'Civil' }).click();
+  await expect(page.getByText('São 2 obrigatórias no 1º semestre.')).toBeVisible();
+  await expect(page.getByText('Sem turma publicada neste semestre.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Turma 2027101 de AAA0001 na minha grade' }).click();
+  await expect(page.getByText('1 de 2 obrigatórias já estão na sua grade.')).toBeVisible();
+  // O curso fica guardado no aparelho.
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Civil' })).toBeChecked();
+});
+
+test('montador: puxa as obrigatórias e respeita o horário reservado', async ({ page }) => {
+  await mockDatabase(page);
+  await page.goto('guide/rooms');
+  await later(page).click();
+  await page.getByRole('radio', { name: 'Civil' }).click();
+  await page.getByRole('radio', { name: 'Em 2025 ou depois' }).click();
+  await page.getByRole('button', { name: 'Puxar as obrigatórias do 3º semestre' }).click();
+  await expect(page.getByText('Sem turma com horário publicada agora: DDD0004.')).toBeVisible();
+  await expect(page.getByText('2 grades sem choque de horário')).toBeVisible();
+
+  // Estágio na terça de manhã: sobra a prática de quarta.
+  await page.getByRole('button', { name: 'Reservar um horário' }).click();
+  await page.getByLabel('O que é').fill('Estágio');
+  await page.getByRole('radio', { name: 'terça' }).click();
+  await page.getByRole('button', { name: 'Reservar', exact: true }).click();
+  await expect(page.getByText('Escreva o começo e o fim')).toBeVisible();
+  await page.getByLabel('Das').fill('9:00');
+  await page.getByLabel('Às', { exact: true }).fill('12h');
+  await page.getByRole('button', { name: 'Reservar', exact: true }).click();
+  await expect(page.getByText('1 grade sem choque de horário')).toBeVisible();
+  await page.getByRole('button', { name: 'Tirar Estágio' }).click();
+  await expect(page.getByText('2 grades sem choque de horário')).toBeVisible();
 });
 
 test('onde é a minha aula, minha grade, .ics e link', async ({ page }) => {
   await mockDatabase(page);
   await page.goto('guide/rooms');
-  await page.getByRole('tab', { name: 'Onde é a minha aula' }).click();
-  await page.getByLabel('Disciplina').fill('disciplina a');
+  await page.getByLabel('Disciplina', { exact: true }).fill('disciplina a');
   await expect(page.getByText('seg 9h20–11h, Prédio de Teste A Sala A-01')).toBeVisible();
   await expect(page.getByText('60 matriculados de 60 vagas (lotada)')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Turma 2027101 de AAA0001 na minha grade' }).click();
-  await expect(page.getByRole('tab', { name: 'Minha grade (1)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Minha grade (1)' })).toBeVisible();
 
-  await page.getByRole('tab', { name: 'Minha grade (1)' }).click();
-  await expect(
-    page.getByText(/9h20–11h AAA0001 Disciplina A de Teste, turma 2027101/).first(),
-  ).toBeVisible();
+  // Na tela larga, o quadro da semana; no celular, a lista por dia.
+  await page.getByRole('button', { name: 'Minha grade (1)' }).click();
+  const monday = page.getByRole('list', { name: 'segunda' }).getByRole('listitem');
+  await expect(monday).toHaveText('AAA00019h20–11h, Prédio de Teste A Sala A-01');
+  await expect(monday).toBeInViewport();
+  const line = page.getByText(/9h20–11h AAA0001 Disciplina A de Teste, turma 2027101/).first();
+  await expect(line).toBeHidden();
 
   await page.setViewportSize({ width: 375, height: 900 });
+  await expect(line).toBeVisible();
+  await expect(monday).toBeHidden();
   await page.screenshot({ path: 'screenshots/web/salas-grade-375.png' });
   expect(await elementsPastRightEdge(page)).toEqual([]);
 
@@ -728,16 +877,16 @@ test('onde é a minha aula, minha grade, .ics e link', async ({ page }) => {
 
   // A grade fica no aparelho: some e volta com a página.
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Minha grade (1)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Minha grade (1)' })).toBeVisible();
 });
 
 test('link compartilhado: mostra a grade de outra pessoa sem trocar a sua', async ({ page }) => {
   await mockDatabase(page);
   await page.goto('guide/rooms?grade=BBB0002~2027101.BBB0002~2027111');
   await expect(page.getByText('Esta grade veio de um link.')).toBeVisible();
-  await expect(
-    page.getByText(/14h–15h40 BBB0002 Laboratório B de Teste, turma 2027111/),
-  ).toBeVisible();
+  await expect(page.getByRole('list', { name: 'quarta' }).getByRole('listitem')).toHaveText(
+    'BBB000214h–15h40, sala a definir',
+  );
   await page.getByRole('button', { name: 'Voltar para a minha' }).click();
   await expect(page.getByText('Sua grade está vazia.')).toBeVisible();
 });
@@ -745,7 +894,7 @@ test('link compartilhado: mostra a grade de outra pessoa sem trocar a sua', asyn
 test('montador: ordena, troca de grade e leva para a minha grade', async ({ page }) => {
   await mockDatabase(page);
   await page.goto('guide/rooms');
-  await page.getByRole('tab', { name: 'Montador de grade' }).click();
+  await later(page).click();
   await page.getByLabel('Acrescentar disciplina').fill('AAA');
   await page.getByRole('button', { name: 'AAA0001 Disciplina A de Teste' }).click();
   await page.getByLabel('Acrescentar disciplina').fill('BBB');
@@ -767,7 +916,7 @@ test('montador: ordena, troca de grade e leva para a minha grade', async ({ page
   await page.getByRole('button', { name: 'Tirar CCC0003 do montador' }).click();
 
   await page.getByRole('button', { name: 'Usar esta grade' }).click();
-  await expect(page.getByRole('tab', { name: 'Minha grade (3)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Minha grade (3)' })).toBeVisible();
 });
 
 test('sem internet: usa a cópia guardada; sem cópia, avisa', async ({ page, context }) => {
@@ -781,12 +930,12 @@ test('sem internet: usa a cópia guardada; sem cópia, avisa', async ({ page, co
   await context.unroute('**/rest/v1/**');
   await mockDatabase(page);
   await page.reload();
-  await expect(page.getByText('Às 10h, 2 de 3 salas')).toBeVisible();
+  await expect(page.getByText('salas livres agora, segundo o USPolis')).toBeVisible();
 
   await page.unroute('**/rest/v1/**');
   await context.route('**/rest/v1/**', (route) => route.abort());
   await page.reload();
-  await expect(page.getByText('Às 10h, 2 de 3 salas')).toBeVisible();
+  await expect(page.getByText('salas livres agora, segundo o USPolis')).toBeVisible();
   await expect(page.getByText('Sem conexão: mostrando os dados salvos')).toBeVisible({
     timeout: 15_000,
   });
@@ -803,7 +952,7 @@ test('salas livres: aviso de atraso do USPolis sem contar a madrugada', async ({
   await page.unroute('**/rest/v1/**');
   await mockDatabase(page);
   await page.reload();
-  await expect(page.getByText('Às 10h, 2 de 3 salas')).toBeVisible();
+  await expect(page.getByText('salas livres agora, segundo o USPolis')).toBeVisible();
   await expect(page.getByText(/O USPolis não responde desde/)).toHaveCount(0);
 });
 
@@ -826,10 +975,10 @@ test('semestre: a busca abre no do USPolis, o montador no mais novo', async ({ p
     ],
   });
   await page.goto('guide/rooms');
-  await page.getByRole('tab', { name: 'Onde é a minha aula' }).click();
-  await expect(page.getByRole('radio', { name: '1º semestre de 2027' })).toBeChecked();
-  await page.getByRole('tab', { name: 'Montador de grade' }).click();
-  await expect(page.getByRole('radio', { name: '2º semestre de 2027' })).toBeChecked();
+  // Dois grupos de semestre: o da busca e o do montador.
+  const periods = page.getByRole('radiogroup', { name: 'Semestre', exact: true });
+  await expect(periods.nth(0).getByRole('radio', { name: '1º semestre de 2027' })).toBeChecked();
+  await expect(periods.nth(1).getByRole('radio', { name: '2º semestre de 2027' })).toBeChecked();
 });
 
 test('montador: disciplina sem turma com horário', async ({ page }) => {
@@ -851,7 +1000,7 @@ test('montador: disciplina sem turma com horário', async ({ page }) => {
     ],
   });
   await page.goto('guide/rooms');
-  await page.getByRole('tab', { name: 'Montador de grade' }).click();
+  await later(page).click();
   await page.getByLabel('Acrescentar disciplina').fill('DDD');
   await page.getByRole('button', { name: 'DDD0004 Disciplina sem turma' }).click();
   await expect(page.getByText(/DDD0004 não tem turma com horário neste semestre/)).toBeVisible();
@@ -872,11 +1021,11 @@ test('minha grade: a impressão leva só a grade', async ({ page }) => {
   for (const hidden of [
     page.getByRole('heading', { level: 1, name: 'Salas e grade' }),
     page.getByRole('link', { name: '← Aluno' }),
-    page.getByRole('tab', { name: /Minha grade/ }),
+    page.getByRole('heading', { name: 'Salas livres' }),
     page.getByRole('button', { name: 'Imprimir ou salvar em PDF' }),
     page.getByRole('button', { name: 'Tirar AAA0001 da grade' }),
     page.getByRole('navigation').first(),
-    page.getByText('De onde vêm os dados'),
+    page.getByText('Quase tudo nesta página é do USPolis'),
   ]) {
     await expect(hidden).toBeHidden();
   }

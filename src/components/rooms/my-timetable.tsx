@@ -16,7 +16,7 @@ import {
   type Subject,
 } from '@/lib/timetable';
 
-import { TimetableDays } from './timetable-days';
+import { Week } from './timetable-days';
 
 // "Minha grade": fica só neste aparelho, sem servidor. Sai daqui pelo link (a grade vai no próprio
 // endereço), pelo arquivo .ics (aulas semanais) e pela versão para imprimir ou salvar em PDF. Na
@@ -99,8 +99,8 @@ export function MyTimetable({
 
       {keys.length === 0 ? (
         <ThemedText type="heading" style={styles.intro}>
-          Sua grade está vazia. Procure a disciplina em &quot;Onde é a minha aula&quot; ou use o
-          montador.
+          Sua grade está vazia. Procure a disciplina em &quot;Onde é a minha aula?&quot; ou monte a
+          sua grade.
         </ThemedText>
       ) : (
         <>
@@ -115,11 +115,11 @@ export function MyTimetable({
             </ThemedText>
             {missing.length > 0 && (
               <ThemedText>
-                Fora das turmas deste semestre:{' '}
+                O JupiterWeb não mostra mais estas turmas:{' '}
                 {missing.map((key) => key.replace('|', ', turma ')).join('; ')}.
               </ThemedText>
             )}
-            <TimetableDays blocks={blocks} rooms={rooms} />
+            <Week blocks={blocks} rooms={rooms} />
           </View>
 
           {!shared && (
