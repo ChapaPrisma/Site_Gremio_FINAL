@@ -4,13 +4,10 @@
 -- aluno/tradicoes/bixos-e-bixetes/). Fatos que vêm de lá estão com [A CONFERIR: ...]; o que falta
 -- de todo, com [A PREENCHER: ...]. Ver docs/migracao.md.
 --
--- NÃO APLICADA EM PRODUÇÃO: a main lê public.pages, e estas páginas só valem quando a branch
--- feat/migracao-site-antigo virar a principal.
---
 -- Só cria páginas novas, filhas de cursos e de tradicoes (que já existem desde
 -- 20261218220514_create_pages.sql). Não mexe em nenhuma página que já exista: com
 -- "on conflict do nothing", uma página com o mesmo slug, criada ou editada no painel, fica como
--- está. Pode rodar mais de uma vez, antes ou depois de 20261220224957 e 20261220225239.
+-- está. Pode rodar mais de uma vez.
 --
 -- Os cursos seguem os 11 guias do site antigo: Materiais, Metalúrgica e Nuclear ficam numa página,
 -- e Minas e Petróleo noutra, porque começam juntos num ciclo básico comum. Sem fotos de turma e sem

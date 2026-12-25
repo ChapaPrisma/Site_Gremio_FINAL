@@ -63,7 +63,7 @@ test('grupos de extensão: por área, com links, e sem internet mostra a cópia'
 });
 
 test('serviços: a página do guia ganha o mapa com o Biênio', async ({ page }) => {
-  // A página "servicos" só existe na migração ainda não aplicada; aqui ela é simulada.
+  // O texto da página é simulado, para o teste não mudar quando alguém o editar no banco.
   await mockTable(page, 'pages', [
     {
       slug: 'servicos',

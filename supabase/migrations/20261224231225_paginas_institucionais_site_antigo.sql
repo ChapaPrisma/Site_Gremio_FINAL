@@ -8,9 +8,6 @@
 -- Só conteúdo, nenhuma mudança de estrutura. Pode rodar de novo sem efeito: as páginas novas
 -- não sobrescrevem uma linha que já exista, e Conexão com empresas e Contato só mudam se ainda
 -- tiverem o texto provisório da criação da tabela (assim não apaga um texto editado no painel).
---
--- NÃO aplicada em produção: public.pages é lida pela main. Entra quando a branch de migração
--- virar a principal.
 
 insert into public.pages (slug, parent_slug, position, title, description, body) values
 ('gremio', null, 9, 'O Grêmio',

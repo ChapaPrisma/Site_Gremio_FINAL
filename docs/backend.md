@@ -54,7 +54,7 @@ select private.sync_menus();
 
 ## Páginas de conteúdo
 
-**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas e, com a migração dos textos do site antigo, matrícula e bolsas), cursos e CAs, tradições (com a migração, uma página para o BichUSP, o InterUSP e o IntegraPoli), extensão, Minerva, parcerias, contato, festas, esportes e cultura, e O Grêmio e suas páginas (projetos, serviços, representação discente, jornal O Politécnico). Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
+**O que é:** os textos da aba **Guia**: o guia do ingressante e suas páginas (semana de recepção, documentos, bandejões, salas, matrícula e bolsas), cursos e CAs, tradições (uma página para o BichUSP, o InterUSP e o IntegraPoli), extensão, Minerva, parcerias, contato, festas, esportes e cultura, e O Grêmio e suas páginas (projetos, serviços, representação discente, jornal O Politécnico). Por que no banco, e não em arquivos: [decisão 0008](decisoes/0008-conteudo-no-banco.md).
 
 **Por onde passa:**
 
@@ -101,9 +101,9 @@ select slug from public.pages where body like '%[A PREENCHER%';
 select slug from public.pages where body like '%[A CONFERIR%';
 ```
 
-**Textos do site antigo (só na branch de migração):** a migração [20261220225239_guia_textos_site_antigo.sql](../supabase/migrations/20261220225239_guia_textos_site_antigo.sql) reescreve os textos do guia do ingressante, de cursos e CAs, tradições, extensão e Minerva a partir do site antigo, e cria as páginas de matrícula, bolsas, BichUSP, InterUSP e IntegraPoli. Ela **não está aplicada em produção**, porque a `main` lê a mesma tabela: só deve ser aplicada quando a branch `feat/migracao-site-antigo` virar a principal. Só reescreve uma página que já existe se o texto dela ainda for o de `20261218220514_create_pages.sql` (conferido pelo md5): uma edição feita no painel não se perde. Pode rodar mais de uma vez e não mexe em `parcerias` nem em `contato`. Ao aplicar, renomeie o arquivo para a versão que o Supabase registrar.
+**Textos do site antigo:** a migração [20261224231437_guia_textos_site_antigo.sql](../supabase/migrations/20261224231437_guia_textos_site_antigo.sql) reescreve os textos do guia do ingressante, de cursos e CAs, tradições, extensão e Minerva a partir do site antigo, e cria as páginas de matrícula, bolsas, BichUSP, InterUSP e IntegraPoli. Só reescreveu páginas que ainda tinham o texto da criação da tabela (conferido pelo md5).
 
-A migração [20261221184416_cursos_e_bixos_e_bixetes.sql](../supabase/migrations/20261221184416_cursos_e_bixos_e_bixetes.sql), também **não aplicada**, cria a página de cada curso, filhas de `cursos` (11 páginas: Materiais, Metalúrgica e Nuclear numa só, e Minas e Petróleo noutra, como no site antigo), e Bixos e bixetes, filha de `tradicoes`. Cada página de curso tem o centro acadêmico, as matérias do primeiro semestre do JupiterWeb, o prédio e lugares `[A PREENCHER]` para as dicas do CA. Ela só cria páginas (`on conflict do nothing`): não mexe em nenhuma que já exista e dá o mesmo resultado antes ou depois das outras duas migrações de textos. Aplique as três juntas.
+A migração [20261224231439_cursos_e_bixos_e_bixetes.sql](../supabase/migrations/20261224231439_cursos_e_bixos_e_bixetes.sql) cria a página de cada curso, filhas de `cursos` (11 páginas: Materiais, Metalúrgica e Nuclear numa só, e Minas e Petróleo noutra, como no site antigo), e Bixos e bixetes, filha de `tradicoes`. Cada página de curso tem o centro acadêmico, as matérias do primeiro semestre do JupiterWeb, o prédio e lugares `[A PREENCHER]` para as dicas do CA. As páginas de O Grêmio, Festas, esportes e cultura, Conexão com empresas e Contato vieram em `20261224231225_paginas_institucionais_site_antigo`. As três, e a `20261224231442_guia_salas_liga_ferramenta`, foram aplicadas em 2026-12-24, no merge do site novo (#26).
 
 **Frágil ou pendente:**
 
