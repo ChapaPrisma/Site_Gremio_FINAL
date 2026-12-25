@@ -38,7 +38,8 @@ import { canSaveFile, saveFile } from '@/lib/save-file';
 import { allTracks, eventsFor, type Following, type Track } from '@/lib/tracks';
 
 // A pessoa escolhe o que acompanha (src/lib/tracks.ts) e vê as mesmas datas de três jeitos: quanto
-// falta para a próxima, o ano inteiro com os logos e a lista (ou a grade de um mês). A lógica está em src/lib/calendar.ts e os dados em src/lib/agenda.ts.
+// falta para a próxima, o ano inteiro com os logos e um mês em grade (ou a
+// lista). A lógica está em src/lib/calendar.ts e os dados em src/lib/agenda.ts.
 
 const page: PageInfo = {
   title: 'Agenda',
@@ -48,14 +49,14 @@ const page: PageInfo = {
 
 export const generateMetadata = () => pageMetadata(page);
 
-type ViewMode = 'list' | 'month';
+type ViewMode = 'month' | 'list';
 
 export default function AgendaScreen() {
   const state = useCachedData(fetchEvents, readCachedEvents);
   // Calculado a cada render: no app a aba fica aberta por dias. Só aparece depois que os
   // dados chegam, já no aparelho, porque o HTML estático não sabe que dia é.
   const today = todayInSaoPaulo();
-  const [view, setView] = useState<ViewMode>('list');
+  const [view, setView] = useState<ViewMode>('month');
   const groups = useCachedData(fetchExtensionGroups, readCachedExtensionGroups);
   const [following, setFollowing] = useFollowing();
   const [choosing, setChoosing] = useState(false);
@@ -174,11 +175,11 @@ export default function AgendaScreen() {
 
           <Section>
             <ChipGroup role="tablist" label="Como ver">
-              <Chip role="tab" selected={view === 'list'} onPress={() => setView('list')}>
-                Lista
-              </Chip>
               <Chip role="tab" selected={view === 'month'} onPress={() => setView('month')}>
                 Mês
+              </Chip>
+              <Chip role="tab" selected={view === 'list'} onPress={() => setView('list')}>
+                Lista
               </Chip>
             </ChipGroup>
             {view === 'list' ? (
