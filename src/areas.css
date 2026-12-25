@@ -1008,7 +1008,7 @@
 }
 #root .room-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
 }
 #root .room-tile {
   transition: background-color 0.2s;

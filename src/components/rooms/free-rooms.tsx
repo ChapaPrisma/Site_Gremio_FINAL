@@ -237,7 +237,10 @@ export function FreeRooms({
                   {group.free} de {group.total} livres
                 </ThemedText>
               }>
-              <View role="list" aria-label={`Salas: ${group.building}`} style={[styles.tiles, webClass('room-tiles')]}>
+              <View
+                role="list"
+                aria-label={`Salas: ${group.building}`}
+                style={[styles.tiles, webClass('room-tiles')]}>
                 {group.rooms.map(({ room, status }) => (
                   <RoomTile
                     key={room.id}
@@ -457,7 +460,7 @@ const styles = StyleSheet.create({
   },
   cell: {
     // Na web, a grade de CSS decide a largura (src/areas.css, .room-tiles).
-    minWidth: 106,
+    minWidth: 124,
   },
   tile: {
     minHeight: 88,
