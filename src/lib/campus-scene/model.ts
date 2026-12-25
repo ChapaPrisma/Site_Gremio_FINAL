@@ -11,6 +11,7 @@ import {
   toShapes,
   type Shape,
 } from './geometry';
+import { cepeusp } from './places';
 import type { SceneBuilding, SceneRestaurant } from './types';
 
 // A maquete antes de virar desenho: o que há em cada lugar do campus e com que altura. A planta é a
@@ -35,6 +36,7 @@ export type CampusModel = {
   others: ModelBuilding[];
   poli: ModelPlace[];
   restaurants: (ModelPlace & { queue: Point })[];
+  sports: ModelPlace & { area: Shape[]; courts: Shape[]; tracks: Shape[]; pools: Shape[] };
   trees: ModelTree[];
   lamps: Point[];
   bounds: Box;
@@ -169,6 +171,18 @@ export function buildCampusModel(
   });
   const homeBuildings = new Set(homes.map(({ building }) => building));
 
+  // O CEPEUSP: o terreno inteiro, com o que há dentro dele.
+  const area = toShapes(parsePath(layers.cepeusp));
+  const inSports = (shape: Shape) =>
+    area.some((ring) => pointInShape(ring, centerOf(shape.outline)));
+  const sportsShapes = (layer: string) => toShapes(parsePath(layer)).filter(inSports);
+  const courts = sportsShapes(layers.courts);
+  const tracks = sportsShapes(layers.tracks);
+  const pools = sportsShapes(layers.pools);
+  const sportsBuildings = others.filter(
+    (building) => inSports(building.shape) && !homeBuildings.has(building),
+  );
+
   const outline = ground.flatMap((shape) => shape.outline);
   const bounds = {
     minX: Math.min(...outline.map((p) => p.x)),
@@ -180,6 +194,7 @@ export function buildCampusModel(
   for (const { shape } of others) occupied.area(shape, 6);
   for (const parts of partsOf.values()) for (const { shape } of parts) occupied.area(shape, 6);
   for (const shape of water) occupied.area(shape, 6);
+  for (const shape of [...courts, ...tracks, ...pools]) occupied.area(shape, 6);
   // A fila pode ficar na calçada ou no caminho, então ela procura lugar antes de marcar as ruas.
   const places = homes.map(({ id, building }) => {
     const center = centerOf(building.shape.outline);
@@ -216,13 +231,25 @@ export function buildCampusModel(
     majorRoads,
     streets,
     footpaths,
-    others: others.filter((building) => !homeBuildings.has(building)),
+    others: others.filter(
+      (building) => !homeBuildings.has(building) && !sportsBuildings.includes(building),
+    ),
     poli: poli.map(({ id, at }) => {
       const parts = partsOf.get(id) ?? [];
       const height = Math.max(8, ...parts.map((part) => part.height));
       return { id, parts, center: centerOfParts(parts) ?? at, height };
     }),
     restaurants: places,
+    sports: {
+      id: cepeusp.id,
+      parts: sportsBuildings,
+      center: centerOf(area[0].outline),
+      height: 12,
+      area,
+      courts,
+      tracks,
+      pools,
+    },
     trees,
     lamps: majorRoads.flatMap((road) => road.filter((point, i) => i % 2 === 0 && inside(point))),
     bounds,

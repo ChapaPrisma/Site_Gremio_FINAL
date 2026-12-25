@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { StyleSheet, View } from 'react-native';
 
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import type { LatLon } from '@/lib/campus-map';
 import { listenToGestures } from '@/lib/campus-scene/gestures';
 import { placeLabels, type LabelBox, type Rect } from '@/lib/campus-scene/labels';
 import type { CampusScene as Scene3D, ScreenAnchor } from '@/lib/campus-scene/scene';
+import { cepeusp } from '@/lib/campus-scene/places';
 import type { CampusSceneProps } from '@/lib/campus-scene/types';
 import { webClass } from '@/lib/web-class';
 
@@ -34,7 +36,8 @@ type Label = {
 const turn = Math.PI / 8;
 
 export function CampusScene(props: CampusSceneProps) {
-  const { date, minutes, buildings, restaurants, line, focus, onFocusChange } = props;
+  const { date, minutes, buildings, restaurants, line, route, focus, onFocusChange } = props;
+  const { onPlacePress, onPointPress } = props;
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
   const [scene, setScene] = useState<Scene3D | null>(null);
@@ -53,14 +56,14 @@ export function CampusScene(props: CampusSceneProps) {
   // O último quadro: se só o texto de uma etiqueta muda, ela é posta de novo sem redesenhar.
   const anchors = useRef<ScreenAnchor[]>([]);
 
-  const selected = focus.view === 'place' ? focus.id : null;
+  const selected = 'id' in focus ? focus.id : null;
   const labels: Label[] = [
-    ...buildings.map(({ id, name, shortName }) => ({
+    ...[...buildings, cepeusp].map(({ id, name, shortName }) => ({
       id,
       title: id === selected ? name : shortName,
       look: id === selected ? ('selected' as const) : ('building' as const),
       // Longe, quando os nomes da Poli não cabem todos, o Biênio fica.
-      priority: id === selected ? 3 : id === 'bienio' ? 1.5 : 1,
+      priority: id === selected ? 3 : id === 'bienio' || id === cepeusp.id ? 1.5 : 1,
     })),
     ...restaurants.map(({ id, name, state, status: detail }) => ({
       id,
@@ -69,6 +72,7 @@ export function CampusScene(props: CampusSceneProps) {
       look: state === 'open' ? ('open' as const) : ('closed' as const),
       priority: id === selected ? 3 : state === 'open' ? 2 : 0,
     })),
+    ...(route ? [{ id: 'origin', title: 'Saída', look: 'selected' as const, priority: 4 }] : []),
   ];
 
   function arrangeLabels() {
@@ -104,8 +108,8 @@ export function CampusScene(props: CampusSceneProps) {
     }
   }
 
-  // Um toque vale para a etiqueta embaixo dele ou, sem ela, para o prédio.
-  function placeAt(x: number, y: number, current: Scene3D) {
+  // Um toque vale para a etiqueta embaixo dele ou, sem ela, para o prédio ou o ponto do chão.
+  function tapAt(x: number, y: number, current: Scene3D) {
     const { left, top } = layer.current?.getBoundingClientRect() ?? { left: 0, top: 0 };
     const label = [...(layer.current?.children ?? [])].find((element) => {
       if ((element as HTMLElement).style.visibility !== 'visible') return false;
@@ -117,13 +121,17 @@ export function CampusScene(props: CampusSceneProps) {
         y <= box.bottom - top + 6
       );
     });
-    return (label as HTMLElement | undefined)?.dataset.place ?? current.pick(x, y);
+    const found: string | LatLon | null =
+      (label as HTMLElement | undefined)?.dataset.place ?? current.pick(x, y);
+    if (typeof found !== 'string') {
+      if (found) onPointPress(found);
+    } else if (found !== 'origin') onPlacePress(found);
   }
 
   // A cena vive fora do React; estas referências levam a ela as funções da última renderização.
-  const latest = useRef({ arrangeLabels, placeAt, onFocusChange });
+  const latest = useRef({ arrangeLabels, tapAt });
   useLayoutEffect(() => {
-    latest.current = { arrangeLabels, placeAt, onFocusChange };
+    latest.current = { arrangeLabels, tapAt };
     arrangeLabels();
   });
 
@@ -202,8 +210,7 @@ export function CampusScene(props: CampusSceneProps) {
           pan: created.pan,
           zoom: created.zoom,
           tap(x, y) {
-            const id = latest.current.placeAt(x, y, created);
-            if (id) latest.current.onFocusChange({ view: 'place', id });
+            latest.current.tapAt(x, y, created);
           },
         });
         cleanups.push(() => {
@@ -234,8 +241,9 @@ export function CampusScene(props: CampusSceneProps) {
 
   useEffect(() => scene?.setCalm(reducedMotion), [scene, reducedMotion]);
   useEffect(() => scene?.setTime(date, minutes), [scene, date, minutes]);
-  // A linha antes do foco: enquadrar o trajeto depende dela.
+  // A linha e o caminho antes do foco: enquadrar depende deles.
   useEffect(() => scene?.setLine(line), [scene, line]);
+  useEffect(() => scene?.setRoute(route), [scene, route]);
   useEffect(() => scene?.setFocus(focus), [scene, focus]);
   useEffect(() => scene?.setBusMoving(busMoving), [scene, busMoving]);
   useEffect(

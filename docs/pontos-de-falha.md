@@ -300,6 +300,8 @@ Confira também o status do projeto e o verificador de segurança (*Advisors*) n
 - **Gerar o mapa de novo.** Prédios, ruas e trajetos vêm dos mesmos dados: confira as duas telas.
 - **Computador sem placa de vídeo.** A página reconhece o desenho por software pelo nome (SwiftShader, llvmpipe) e tira sombras e movimento. Um nome fora da lista cai no modo completo, que fica lento.
 - **Celular simples.** Numa simulação de aparelho 4 vezes mais lento, a maquete levou de 3 a 7 s para abrir, com o mapa em 2D na tela enquanto isso. Ainda não foi testada num celular de verdade, nem no Safari ou no Firefox.
+- **O caminho a pé dá uma volta estranha ou não chega.** Ele usa as ruas e os caminhos do `campus-map.json` ([campus-routes.ts](../src/lib/campus-routes.ts)). Duas vias só se ligam se passam pelo mesmo ponto do desenho, e o script guarda todo cruzamento por isso: se a simplificação mudar, a malha se parte. Via fechada a pedestres no OpenStreetMap não entra. As subidas não contam.
+- **A entrada do CEPEUSP** em [places.ts](../src/lib/campus-scene/places.ts) é aproximada e precisa ser conferida.
 
 **Por onde começar:** `npx playwright test e2e/campus.spec.ts` e abrir `/guide/campus`.
 

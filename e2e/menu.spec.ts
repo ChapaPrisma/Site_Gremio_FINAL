@@ -101,7 +101,7 @@ test('cardápio: o recado da USP sai sem os asteriscos', () => {
 test('cardápio: bandeja do dia, e o fechado não aparece como prato', async ({ page }) => {
   await mockMenus(page);
   await page.goto('menu');
-  await expect(page.getByRole('heading', { level: 2, name: 'Central' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Central', exact: true })).toBeVisible();
   await expect(page.getByText('Almoço, hoje, das 11h às 14h')).toBeVisible();
   const dishes = page.getByRole('listitem');
   await expect(dishes.filter({ hasText: 'Prato A' })).toContainText('ou PVT A');
@@ -110,10 +110,10 @@ test('cardápio: bandeja do dia, e o fechado não aparece como prato', async ({ 
   const other = page.getByRole('button', { name: /Prefeitura/ });
   await expect(other).toContainText('Fechado');
   await other.click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Prefeitura' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prefeitura', exact: true })).toBeVisible();
   await expect(page.getByText('Prefeitura: sem almoço neste dia.')).toBeVisible();
   // A tela volta à bandeja, com o foco nela, e a escolha fica no endereço.
-  await expect(page.getByRole('heading', { level: 2, name: 'Prefeitura' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Prefeitura', exact: true })).toBeInViewport();
   await expect(page.locator('.focus-target:focus')).toContainText('Prefeitura');
   await expect(page).toHaveURL(/[?&]restaurant=7/);
 
@@ -125,9 +125,22 @@ test('cardápio: bandeja do dia, e o fechado não aparece como prato', async ({ 
 test('cardápio: o endereço abre no dia, na refeição e no bandejão pedidos', async ({ page }) => {
   await mockMenus(page);
   await page.goto('menu?day=2027-03-02&meal=dinner&restaurant=7');
-  await expect(page.getByRole('heading', { level: 2, name: 'Prefeitura' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prefeitura', exact: true })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Jantar' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText('Prato C')).toBeVisible();
+});
+
+test('cardápio: o caminho até o bandejão escolhido leva à maquete', async ({ page }) => {
+  await mockMenus(page);
+  await page.goto('menu?day=2027-03-02&meal=dinner&restaurant=7');
+  await expect(
+    page.getByRole('heading', { name: 'Como chegar ao bandejão Prefeitura' }),
+  ).toBeVisible();
+  await expect(page.getByText(/^\d+ min a pé do Biênio$/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver o caminho em 3D' })).toHaveAttribute(
+    'href',
+    /\/guide\/campus\?to=restaurant-7$/,
+  );
 });
 
 test('cardápio: o mata-mata vai até um prato e leva à bandeja dele', async ({ page }) => {

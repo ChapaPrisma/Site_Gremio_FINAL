@@ -6,6 +6,7 @@ import {
   usePanGesture,
   usePinchGesture,
   useSimultaneousGestures,
+  useTapGesture,
 } from 'react-native-gesture-handler';
 
 // Gestos do mapa do campus no iOS e no Android (na web, map-gestures.web.tsx).
@@ -19,9 +20,11 @@ export type MapGesturesProps = {
   onPan: (dx: number, dy: number) => void;
   // Fator de zoom desde o último evento e o ponto da tela que fica parado.
   onZoom: (factor: number, x: number, y: number) => void;
+  // Um toque parado, no ponto da tela.
+  onTap?: (x: number, y: number) => void;
 };
 
-export function MapGestures({ children, onPan, onZoom }: MapGesturesProps) {
+export function MapGestures({ children, onPan, onZoom, onTap }: MapGesturesProps) {
   const sideways = usePanGesture({
     runOnJS: true,
     maxPointers: 1,
@@ -38,7 +41,12 @@ export function MapGestures({ children, onPan, onZoom }: MapGesturesProps) {
     runOnJS: true,
     onUpdate: (event) => onZoom(event.scaleChange, event.focalX, event.focalY),
   });
-  const gesture = useSimultaneousGestures(sideways, twoFingers, pinch);
+  const tap = useTapGesture({
+    runOnJS: true,
+    enabled: onTap !== undefined,
+    onActivate: (event) => onTap?.(event.x, event.y),
+  });
+  const gesture = useSimultaneousGestures(sideways, twoFingers, pinch, tap);
 
   return (
     <GestureHandlerRootView style={styles.fill}>

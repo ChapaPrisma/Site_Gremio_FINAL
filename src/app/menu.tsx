@@ -1,21 +1,25 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, type ComponentRef, type Ref } from 'react';
+import { useMemo, useRef, type ComponentRef, type Ref } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { food } from '@/art/food';
 import { cook } from '@/art/people';
 import { Art } from '@/components/art';
 import { Chip, ChipGroup } from '@/components/chip';
+import { CampusMap } from '@/components/campus-map';
 import { DataStatus } from '@/components/data-status';
 import { Knockout, type Contender } from '@/components/knockout';
 import { PageHead, pageMetadata, type PageInfo } from '@/components/page-head';
 import { Screen, type ScreenScroll } from '@/components/screen';
 import { Section } from '@/components/section';
+import { TextLink } from '@/components/text-link';
 import { ThemedText } from '@/components/themed-text';
 import { Tray } from '@/components/tray';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Fonts, SceneColors, Spacing } from '@/constants/theme';
 import { useCachedData } from '@/hooks/use-cached-data';
 import { useTheme } from '@/hooks/use-theme';
+import { distanceLabel, walkingRoutesFrom } from '@/lib/campus-routes';
+import { restaurantPlaceId, restaurantPlaces } from '@/lib/campus-scene/places';
 import { longDay, shortDay, todayInSaoPaulo } from '@/lib/calendar';
 import {
   fetchWeekMenus,
@@ -27,6 +31,7 @@ import {
   type MenuDay,
   type RestaurantDay,
 } from '@/lib/menus';
+import { bienio } from '@/lib/poli-buildings';
 import { formatTime, joinNames, nowInSaoPaulo } from '@/lib/restaurants-now';
 import { focusView, scrollToView } from '@/lib/scroll-to-view';
 import { orLabel, trayOf } from '@/lib/tray';
@@ -158,6 +163,8 @@ export default function MenuScreen() {
         </Section>
       )}
 
+      {restaurant && <WayThere id={restaurant.restaurantId} name={restaurant.name} />}
+
       <Knockout
         tone="ice"
         title="Mata-mata da semana"
@@ -189,6 +196,60 @@ export default function MenuScreen() {
         )}
       />
     </Screen>
+  );
+}
+
+// O caminho a pé do Biênio até o bandejão escolhido. Outra saída, só na maquete.
+function WayThere({ id, name }: { id: number; name: string }) {
+  const place = restaurantPlaces.find((item) => item.id === id);
+  const route = useMemo(
+    () => (place ? walkingRoutesFrom(bienio.position)?.(place.position) : null),
+    [place],
+  );
+  if (!place || !route) return null;
+  return (
+    <Section title={`Como chegar ao bandejão ${name}`}>
+      <View style={styles.way}>
+        <View style={styles.wayText}>
+          <ThemedText type="lead">{route.minutes} min a pé do Biênio</ThemedText>
+          <ThemedText>
+            São {distanceLabel(route.meters)}, sem contar as subidas. Na maquete do campus dá para
+            sair de qualquer outro ponto.
+          </ThemedText>
+          <TextLink
+            href={{ pathname: '/guide/campus', params: { to: restaurantPlaceId(id) } }}
+            type="strong">
+            Ver o caminho em 3D
+          </TextLink>
+        </View>
+        <View style={styles.wayMap}>
+          <CampusMap
+            accessibilityLabel={`Mapa do caminho a pé do Biênio até o bandejão ${name}`}
+            height={300}
+            lines={[{ id: 'walk', segments: [route.points], color: SceneColors.walk, width: 5 }]}
+            markers={[
+              {
+                id: 'bienio',
+                position: bienio.position,
+                label: bienio.name,
+                color: SceneColors.walk,
+                size: 8,
+                showLabel: true,
+              },
+              {
+                id: 'restaurant',
+                position: place.position,
+                label: `Bandejão ${name}`,
+                color: SceneColors.restaurantOpen,
+                size: 8,
+                showLabel: true,
+              },
+            ]}
+            fitTo={route.points}
+          />
+        </View>
+      </View>
+    </Section>
   );
 }
 
@@ -416,6 +477,23 @@ const styles = StyleSheet.create({
     fontSize: 25,
     lineHeight: 29,
     letterSpacing: -0.5,
+  },
+  way: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: Spacing.five,
+    rowGap: Spacing.three,
+  },
+  wayText: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 280,
+    gap: Spacing.two,
+  },
+  wayMap: {
+    flexGrow: 2,
+    flexShrink: 1,
+    flexBasis: 320,
   },
   others: {
     flexDirection: 'row',

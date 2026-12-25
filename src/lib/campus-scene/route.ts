@@ -11,6 +11,17 @@ const step = 8;
 // Pedaços menores que isto são o traçado raspando a borda do campus.
 const minRun = 60;
 
+/** A mesma linha com um ponto a cada poucos metros, para ela se desenhar num ritmo só. */
+export const inSteps = (points: readonly Point[]): Point[] =>
+  points.flatMap((end, index) => {
+    const start = points[index - 1] ?? end;
+    const pieces = Math.max(1, Math.ceil(distance(start, end) / step));
+    return Array.from({ length: pieces }, (_, i) => {
+      const k = (i + 1) / pieces;
+      return { x: start.x + (end.x - start.x) * k, y: start.y + (end.y - start.y) * k };
+    });
+  });
+
 /** Corta o trajeto na borda do campus. `inside` diz se um ponto está no campus. */
 export function trackInside(
   segments: readonly (readonly Point[])[],

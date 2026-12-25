@@ -26,6 +26,25 @@ export function project([lat, lon]: LatLon): Point {
   return { x: (lon - originLon) * metersPerLon, y: (originLat - lat) * metersPerLat };
 }
 
+/** O contrário de project. */
+export const unproject = ({ x, y }: Point): LatLon => [
+  originLat - y / metersPerLat,
+  originLon + x / metersPerLon,
+];
+
+/** O ponto do desenho, em latitude e longitude, em (px, py) da tela. */
+export const positionAt = (
+  view: MapView,
+  px: number,
+  py: number,
+  width: number,
+  height: number,
+): LatLon =>
+  unproject({
+    x: view.cx + (px - width / 2) / view.scale,
+    y: view.cy + (py - height / 2) / view.scale,
+  });
+
 /** A menor caixa que contém os pontos, com uma folga opcional em metros. Sem pontos, o mapa inteiro. */
 export function boxAround(points: readonly LatLon[], margin = 0): Box {
   if (!points.length) return campusMap.bounds;
