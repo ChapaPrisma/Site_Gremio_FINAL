@@ -22,11 +22,8 @@ const marks: Record<string, Mark> = {
   cee: { color: '#3a4694', image: require('@/assets/images/marks/cee.webp') },
   cen: { color: '#14171c', image: require('@/assets/images/marks/cen.webp') },
   cmr: { color: '#ff8412', image: require('@/assets/images/marks/cmr.webp') },
-  // [A PREENCHER: logo da Atlética] Enquanto ele não chega, um A nas cores dela.
-  atletica: {
-    color: '#ffc72c',
-    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffc72c"/><path d="M20 84L50 18L80 84M32 62H68" fill="none" stroke="#222e84" stroke-width="15"/></svg>',
-  },
+  // Só o rosto, sem o círculo, para se reconhecer nos quadrados pequenos.
+  atletica: { color: '#f4bb40', image: require('@/assets/images/marks/atletica.svg') },
 };
 
 // Grupo sem logo: um azulejo liso com um ponto.
